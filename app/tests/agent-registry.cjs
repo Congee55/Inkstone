@@ -35,10 +35,13 @@ async function shell(){
    }
   }`)
  const bundle=await build({stdin:{contents:main,resolveDir:path.resolve('src'),sourcefile:'main.js'},bundle:true,format:'iife',target:'chrome108',write:false,
+  // This harness makes its own bundle. Omit About media just like a
+  // redacted test fixture rather than running without build-time literals.
+  define:{__INKSTONE_DONATION_IMAGE__:'null',__INKSTONE_WISH_PAGE__:'""'},
   loader:{'.svg':'text','.png':'dataurl'}})
  const js=bundle.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')
  const hash=createHash('sha256').update(js).digest('base64')
- return read('src/index.html').replace('__HASH__',hash).replace('__LOGO__','').replace('__STYLES__',()=>read('src/app.css')).replace('__JS__',()=>js)
+ return read('src/index.html').replace('__HASH__',hash).replace('__WISH_HASHES__','').replace('__LOGO__','').replace('__STYLES__',()=>read('src/app.css')).replace('__JS__',()=>js)
 }
 ;(async()=>{
  const html=await shell()
