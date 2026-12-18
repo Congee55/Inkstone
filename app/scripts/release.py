@@ -1,5 +1,6 @@
 """Package a built app without copying any browser profile, test vault or dependencies."""
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -77,7 +78,13 @@ assert 'github.com/jchv/go-winloader' not in info and './third_party/go-webview2
 assert b'CreateWebViewEnvironmentWithOptionsInternal' in exe
 assert b'WebView2Loader.dll' not in exe and b'WebView2Loader.dll'.decode().encode('utf-16le') not in exe
 assert b'__INKSTONE_DONATION_IMAGE__' not in web and b'__INKSTONE_WISH_PAGE__' not in web
-print('PASS pure Go source loader, no SDK loader fallback, no private About asset')
+gift=root/'src/about-donation.png'
+if gift.is_file():
+    gift_bytes=gift.read_bytes()
+    assert hashlib.sha256(gift_bytes).hexdigest()=='ee7851267ab13b3d5b3dfdc6421bc92dc53ef57d01ecc1207abc47d3a0133bfd'
+    assert b'data:image/png;base64,'+base64.b64encode(gift_bytes) in web
+    assert not (root/'src/about-avatar.js').exists() and not (root/'src/about-moonlight.html').exists()
+print('PASS pure Go source loader, no SDK loader fallback; exact local donation asset if present')
 assert (version+'.0').encode('utf-8') in exe
 assert 'Inkstone.exe'.encode('utf-16le') in exe
 print('PASS PE32+ Windows x64 GUI, complete offline renderer embedded')

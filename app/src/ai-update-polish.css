@@ -169,7 +169,7 @@
 #ink-update .release-auto>input:checked+i::before{transform:translateX(15px)}
 #ink-update .release-auto>input:focus-visible+i{outline:2px solid var(--brand);outline-offset:3px}
 #ink-update .release-auto>input:disabled+i{opacity:.58}
-#ink-update :is(#update-project,#update-feedback,#release-github-page,#release-retry):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+#ink-update :is(#update-donate,#update-project,#update-feedback,#release-github-page,#release-retry):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 #ink-update .about-footer{align-items:center;flex-wrap:wrap}
 #ink-update .about-footer button{display:inline-flex;align-items:center;gap:5px}
 #ink-update .about-author{flex-wrap:wrap}
@@ -199,3 +199,29 @@
 
 
 #ink-update .about-project-avatar{width:38px;height:38px;object-fit:contain;border-radius:12px;flex:none}
+
+#ink-update .about-link .about-support{
+ background:#fbe8f0;color:#873550;cursor:pointer;
+}
+#ink-update .about-support svg{color:#c7527c}
+#ink-update .about-support:hover{background:#f9dce9}
+[data-theme=dark] #ink-update .about-link .about-support{background:#47293a;color:#ffd2e2}
+[data-theme=dark] #ink-update .about-support svg{color:#ff9cbd}
+[data-theme=dark] #ink-update .about-support:hover{background:#582e46}
+
+/* The QR card controls the outer aspect ratio; the image never letterboxes or crops. */
+.ink-about-donate{
+ position:fixed;inset:0;margin:auto;padding:0;border:0;border-radius:18px;
+ width:min(378px,calc(100vw - 48px),calc(75vh - 48px));
+ width:min(378px,calc(100vw - 48px),calc(75dvh - 48px));
+ max-height:none;overflow:hidden;background:var(--paper);
+}
+.ink-about-donate img{display:block;width:100%;height:auto}
+.ink-about-donate .about-donate-close{
+ position:absolute;z-index:1;top:10px;right:10px;
+ display:grid;place-items:center;padding:0;width:32px;height:32px;min-width:0;
+ border-radius:50%;border:1px solid #31442128;
+ background:#fffffff0;color:#243522;
+}
+.ink-about-donate .about-donate-close:hover{background:#fff}
+.ink-about-donate .about-donate-close:focus-visible{outline:2px solid #435a2a;outline-offset:2px}

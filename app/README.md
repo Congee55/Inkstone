@@ -2,7 +2,7 @@
 
 砚记是 Windows 本地笔记与 AI 工作台。产品介绍、使用提示和下载开放状态见[项目主页](../README.md)；此目录提供开发、重建和安装所需源码。
 
-本树基于 0.2.22 开发为下一测试候选 0.2.23。公开候选移除了私人头像、捐赠图、旧样机动画，以及 Windows 二进制内嵌的 Microsoft SDK loader。没有更改项目自有代码的 GPL‑3.0-only 权利，也未声称此候选已发布或签名。Go/WebView2 宿主的纯 Go loader 和 COM 接线见 [本地依赖说明](third_party/go-webview2/00-PROVENANCE.md)。
+本树基于 0.2.22 开发为下一测试候选 0.2.23。公开候选移除了私人头像、旧样机动画，以及 Windows 二进制内嵌的 Microsoft SDK loader。捐赠图只随明确授权的私有交付提供；不含该文件的源码快照不渲染捐赠按钮。收款图由项目方单独提供用于应用内捐赠；程序代码的 GPL‑3.0-only 不视为对该收款图授予另行公开或再许可。没有更改项目自有代码的 GPL‑3.0-only 权利，也未声称此候选已发布或签名。Go/WebView2 宿主的纯 Go loader 和 COM 接线见 [本地依赖说明](third_party/go-webview2/00-PROVENANCE.md)。
 
 ## 重建
 
