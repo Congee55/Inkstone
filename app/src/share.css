@@ -23,7 +23,7 @@
 .share-row>button,.share-row>input,.share-row>select,.share-row>span{flex-shrink:0}
 .share-window :is(.neutral,.primary,.danger,.share-danger){padding:6px 12px;min-height:32px;font-size:13px}
 .share-window .share-danger{color:var(--danger)}
-.share-window .share-danger:hover{outline:1px solid currentColor;outline-offset:-2px}
+.share-window .share-danger:enabled:hover{color:var(--danger);text-decoration:underline}
 .share-actions,.share-input-line{display:flex;gap:8px;align-items:center;min-width:0}
 .share-actions{justify-content:flex-end;flex-wrap:wrap}
 .share-input-line{color:var(--muted)}

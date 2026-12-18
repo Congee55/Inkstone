@@ -27,7 +27,7 @@ const presentation=(s,edition)=>{
  const lab=(s.prerelease?'测试版 ':'')+v
  switch(s.state){
   case 'notice':return ['发现新版本 '+lab,'这是版本提醒。未验证发布者签名，不能应用内安装。']
-  case 'listed':return ['版本一致 · '+lab,'GitHub 发布版本与当前一致。没有可信签名，不会运行任何安装包。']
+  case 'listed':return ['版本一致 · '+lab,'']
   case 'ahead':return ['当前版本较新','最新正式版为 '+lab+'；不会降级。']
   case 'no-release':return ['没有适用的版本','没有可见正式版。']
   case 'checking':return ['正在检查…','正在读取发行信息；如已配置官方签名，也会核对发布者签名。']

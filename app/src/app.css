@@ -64,7 +64,7 @@ kbd{font-family:var(--ui);font-size:11px;color:var(--faint);white-space:nowrap}
 .search kbd{background:var(--sidebar);padding:1px 5px;border:1px solid var(--edge);border-radius:4px}
 .create-line{background:var(--brand);color:white;font-size:13px;font-weight:500;box-shadow:0 1px 2px #3c137715}
 .create-line button{height:100%;color:white}
-.create-line button:hover{outline:1px solid currentColor;outline-offset:-2px}
+.create-line button:enabled:hover{color:white;background:#00000012}
 .create-line .new{flex:1;gap:8px;border-radius:8px 0 0 8px}
 .create-line .icon-btn{width:37px;border-radius:0 8px 8px 0;position:relative}
 .create-line .icon-btn:before{content:"";width:1px;background:#ffffff55;height:17px;position:absolute;left:0}
@@ -298,8 +298,8 @@ dialog footer{display:flex;align-items:center;gap:9px;justify-content:flex-end;m
 dialog footer>span{margin-right:auto}
 .primary,.danger,.neutral{border-radius:7px;padding:7px 16px;min-height:34px;font-size:13px}
 .primary,.danger{background:var(--brand);color:white}
-.primary:enabled:hover{color:white;outline:1px solid currentColor;outline-offset:-3px}
-.danger{background:#b93c37}.danger:enabled:hover{color:white;outline:1px solid currentColor;outline-offset:-3px}
+.primary:enabled:hover{color:white;background:color-mix(in srgb,var(--brand) 94%,#000)}
+.danger{background:#b93c37}.danger:enabled:hover{color:white;background:#ab3732}
 .neutral{border:1px solid var(--line-strong)}
 .empty,.subtle{color:var(--muted);font-size:13px}
 .empty{text-align:center;margin:18px 0;padding:20px 10px}

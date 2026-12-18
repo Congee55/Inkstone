@@ -1,4 +1,4 @@
-﻿砚记 Inkstone 0.2.23 · Windows x64 本地测试候选
+﻿砚记 Inkstone 0.2.23 · Windows x64
 
 安装及升级：
 1. 独立装 Microsoft Edge WebView2 Evergreen Runtime；安装器不打包或下载它。

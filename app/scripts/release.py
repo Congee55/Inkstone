@@ -83,8 +83,14 @@ if gift.is_file():
     gift_bytes=gift.read_bytes()
     assert hashlib.sha256(gift_bytes).hexdigest()=='ee7851267ab13b3d5b3dfdc6421bc92dc53ef57d01ecc1207abc47d3a0133bfd'
     assert b'data:image/png;base64,'+base64.b64encode(gift_bytes) in web
-    assert not (root/'src/about-avatar.js').exists() and not (root/'src/about-moonlight.html').exists()
-print('PASS pure Go source loader, no SDK loader fallback; exact local donation asset if present')
+moon=(root/'src/about-moonlight.html').read_bytes()
+avatar=(root/'src/about-avatar.js').read_bytes()
+assert hashlib.sha256(moon).hexdigest()=='8a7c426cba46155179ec97037fb53ba4ee0ed097124cbd160319b890baf33c8a'
+assert hashlib.sha256(avatar).hexdigest()=='41cbf5bb9d000185f6a12bd659f025eea43d6a4b120251be9c850751e4609874'
+assert b'__WISH_HASHES__' not in web and b'allow-scripts' in web and b"frame-src 'none'" in web
+datamark=avatar.split(b'data:image/webp;base64,',1)[1].split(b'"',1)[0]
+assert b'data:image/webp;base64,'+datamark in web
+print('PASS pure Go loader without SDK fallback; verified local About images and sandbox')
 assert (version+'.0').encode('utf-8') in exe
 assert 'Inkstone.exe'.encode('utf-16le') in exe
 print('PASS PE32+ Windows x64 GUI, complete offline renderer embedded')

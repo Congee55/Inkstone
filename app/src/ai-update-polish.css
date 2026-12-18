@@ -169,7 +169,7 @@
 #ink-update .release-auto>input:checked+i::before{transform:translateX(15px)}
 #ink-update .release-auto>input:focus-visible+i{outline:2px solid var(--brand);outline-offset:3px}
 #ink-update .release-auto>input:disabled+i{opacity:.58}
-#ink-update :is(#update-donate,#update-project,#update-feedback,#release-github-page,#release-retry):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+#ink-update :is(#update-author,#update-donate,#update-project,#update-feedback,#release-github-page,#release-retry):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 #ink-update .about-footer{align-items:center;flex-wrap:wrap}
 #ink-update .about-footer button{display:inline-flex;align-items:center;gap:5px}
 #ink-update .about-author{flex-wrap:wrap}
@@ -198,7 +198,8 @@
 @media(prefers-reduced-motion:reduce){#ink-update .release-auto>i::before{transition:none}}
 
 
-#ink-update .about-project-avatar{width:38px;height:38px;object-fit:contain;border-radius:12px;flex:none}
+#ink-update #update-author{padding:0;min-width:0;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;overflow:hidden;flex:none}
+#ink-update #update-author img{display:block;object-fit:cover;border-radius:50%}
 
 #ink-update .about-link .about-support{
  background:#fbe8f0;color:#873550;cursor:pointer;
@@ -225,3 +226,12 @@
 }
 .ink-about-donate .about-donate-close:hover{background:#fff}
 .ink-about-donate .about-donate-close:focus-visible{outline:2px solid #435a2a;outline-offset:2px}
+
+/* Native modal; the frame has a distinct opaque, script-only sandbox. */
+.ink-about-wish{
+ position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0;
+ width:100%;height:100%;max-width:none;max-height:none;
+ background:#080b22;overflow:hidden;box-shadow:none
+}
+.ink-about-wish::backdrop{background:#080b22}
+.ink-about-wish iframe{display:block;width:100%;height:100%;border:0}
