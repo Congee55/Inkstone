@@ -1,0 +1,75 @@
+@media screen{
+ /* The unobstructed active tab shares its surface with the paper. Its
+    shoulders are transparent cut-outs, not a painted strip across the bar. */
+ #tabs-line{--tab-h:38px;--tab-space:3px;--tab-rows:3;padding-top:5px;padding-left:8px;gap:2px}
+ /* Overlap the paper by one physical edge to avoid a fractional-DPI seam. */
+ #tabs-line #tabs{position:relative;top:1px;z-index:1;align-items:flex-end;gap:var(--tab-space);
+  padding-inline:8px;scroll-padding-inline:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+  flex:0 1 auto;max-height:100%;min-height:var(--tab-h)}
+ #tabs-line #tabs:is(.earlier,.later){
+  mask-image:linear-gradient(to right,var(--tab-from,black),black 8px,black calc(100% - 8px),var(--tab-to,black))}
+ #tabs.earlier{--tab-from:transparent}
+ #tabs.later{--tab-to:transparent}
+ #tabs .tab{height:var(--tab-h);color:var(--muted);min-width:min(106px,100%);max-width:min(218px,100%);
+  padding:0 6px 0 12px;border-radius:9px;gap:4px;position:relative}
+ #tabs .tab>button:first-child{max-width:none;gap:7px}
+ #tabs .tab>button:first-child:focus-visible{outline-offset:-3px}
+ #tabs .tab .icon-btn{width:23px;height:23px}
+ #tabs .tab:not(.selected):hover{color:var(--title)}
+ #tabs .tab.selected{background:var(--paper);color:var(--title);font-weight:600;box-shadow:inset 0 -2px var(--brand)}
+ #tabs .tab.selected.seated{border-radius:10px 10px 0 0;box-shadow:none}
+ #tabs .tab.selected.seated:before,#tabs .tab.selected.seated:after{
+  content:'';position:absolute;bottom:0;width:8px;height:8px;pointer-events:none;
+  background:radial-gradient(circle at 0 0,transparent 7.5px,var(--paper) 8px)}
+ #tabs .tab.selected.seated:before{right:100%}
+ #tabs .tab.selected.seated:after{left:100%;transform:scaleX(-1)}
+ #tabs-line>.icon-btn{flex:none;align-self:flex-start;margin:3px 0 0}
+ #tabs-line #tabs:empty{display:none!important}
+ /* With many tabs, preserve a dedicated drag surface between + and the
+    native controls. The backdrop between tabs is also draggable. */
+ .ink-integrated-frame #tabs-line #caption-drag{min-width:clamp(24px,5vw,64px)}
+ /* Keep the controls outside the scrollport. When titles overflow several
+    rows, cap only the strip height and preserve room for the editor. */
+ :root:is([data-tab-layout=columns],[data-tab-layout=titles]) #tabs-line{height:auto;min-height:44px}
+ :root:is([data-tab-layout=columns],[data-tab-layout=titles]) #tabs-line #tabs{
+  height:auto;overflow:hidden auto;align-content:flex-start;
+  max-height:calc((var(--tab-h) + var(--tab-space))*var(--tab-rows) - var(--tab-space));
+  scrollbar-width:auto;scroll-padding-block:0}
+ :root[data-tab-layout=titles] #tabs{flex-wrap:wrap}
+ :root[data-tab-layout=columns] #tabs-line #tabs{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(min(145px,100%),1fr));flex:1 1 auto}
+ :root[data-tab-layout=columns] #tabs .tab{min-width:0;max-width:none}
+ :root[data-tab-layout=columns] #app:not(.focus) #tabs-line>.spacer{flex:0 0 12px}
+ /* Fixed-height, sticky selection actions replace the tree heading without
+    shifting the mouse target. Only the explicit range carries a check. */
+ #sidebar .tree-head.batching{position:sticky;top:0;z-index:3;background:var(--tabs);padding:0}
+ #sidebar .tree-head.batching>:not(.library-batch){display:none}
+ .library-batch{display:flex;width:100%;align-items:center;gap:2px;border-radius:8px;
+  background:var(--brand-soft);color:var(--brand-ink);padding:2px 3px 2px 9px;font-size:13px}
+ .library-batch span{flex:1;min-width:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+ .library-batch button{width:28px;height:28px}
+ #tree.batching .note-line{scroll-margin-top:40px}
+ #tree.batching .note-line[aria-pressed=false]{background:none;color:var(--ink);font-weight:400}
+ #tree.batching .note-line[aria-pressed=false]:hover{color:var(--brand-ink)}
+ #tree.batching .note-line[aria-pressed=true]{color:var(--brand-ink);background:var(--brand-soft)}
+ #tree.batching .note-line[aria-pressed=true]>svg:first-child{visibility:hidden}
+ #tree.batching .note-line[aria-pressed=true]:before{position:absolute;left:14px;top:10px;content:"";width:15px;
+  height:15px;background:var(--brand);border-radius:4px}
+ #tree.batching .note-line[aria-pressed=true]>span:before{content:"";position:absolute;left:19px;top:12px;
+  width:4px;height:8px;border:solid white;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+ #tree.batching .note-line.moving,#tree.batching:has(.moving) .note-line[aria-pressed=true]{opacity:.52}
+}
+@media screen and (max-height:640px){#tabs-line{--tab-rows:2}}
+@media screen and (max-height:460px){#tabs-line{--tab-rows:1}}
+@container workspace (width<480px){
+ #tabs-line{padding-left:1px;gap:0}
+ #tabs-line>.icon-btn{width:28px}
+ #tabs .tab{min-width:min(88px,100%);max-width:min(164px,100%);padding-left:8px}
+ #tabs .tab>button:first-child{gap:4px}
+ :root[data-tab-layout=columns] #tabs-line #tabs{grid-template-columns:repeat(auto-fill,minmax(min(117px,100%),1fr))}
+}
+@media(forced-colors:active){
+ #tree.batching .note-line[aria-pressed=true],#tabs .tab.selected{outline:2px solid Highlight;outline-offset:-2px}
+ #tree.batching .note-line[aria-pressed=true]:before{background:Highlight;forced-color-adjust:none}
+ #tree.batching .note-line[aria-pressed=true]>span:before{border-color:HighlightText;forced-color-adjust:none}
+}

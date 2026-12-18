@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src blob:; style-src 'unsafe-inline'; script-src 'sha256-__HASH__'; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'">
+<title>砚记 · 本地笔记</title>
+<link id="inkstone-brand-icon" rel="icon" type="image/png" href="data:image/png;base64,__LOGO__">
+<style>__STYLES__</style>
+</head>
+<body>
+<div id="app" class="boot"><div class="loading">正在打开本机笔记库…</div></div>
+<div id="popup" hidden></div>
+<dialog id="modal" aria-labelledby="modal-title"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="files" accept=".md,.markdown,.txt,.json" multiple hidden>
+<input type="file" id="attachments" multiple hidden>
+<input type="file" id="picture" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+<script>__JS__</script>
+</body>
+</html>

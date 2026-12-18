@@ -1,0 +1,10 @@
+.ink-work-tools { width:min(580px,calc(100vw - 28px)); }
+.ink-tool-tabs { display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px }
+.ink-tool-tabs button,.ink-work-tools #work-tool-outline { display:inline-flex;gap:6px;align-items:center }
+.ink-tool-tabs button[aria-pressed=true] { background:var(--brand-soft);color:var(--brand-ink); border-color:var(--brand-ink) }
+.ink-work-tools .ink-setting-field { margin:12px 0 }
+#work-tool-notes { max-height:240px;overflow:auto;margin-bottom:12px }
+.ink-work-note { display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px;padding:6px 0 }
+.ink-work-note span { overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
+#work-tool-result { padding:12px;border:1px solid var(--edge);border-radius:10px }
+#work-tool-result pre { white-space:pre-wrap;overflow-wrap:anywhere;max-height:170px;overflow:auto }

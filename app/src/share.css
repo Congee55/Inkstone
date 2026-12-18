@@ -1,0 +1,67 @@
+/* Snapshot sharing. Keep actions and labels visible in narrow WebView2 windows. */
+#modal.ink-share{width:min(560px,calc(100vw - 28px));max-height:min(88vh,820px)}
+.ink-share header{padding:17px 21px 13px;border-bottom:0}
+.ink-share #modal-title{display:flex;align-items:center;gap:10px;color:var(--title)}
+.ink-share #modal-title svg{color:var(--brand-ink)}
+.ink-share .modal-body{padding-top:7px}
+.share-window{font-size:13px;line-height:1.6;color:var(--ink)}
+.share-window :is(section,.share-group){min-width:0}
+.share-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:4px;background:var(--sidebar);border-radius:11px}
+.share-tabs button{font-size:13px;min-height:33px;color:var(--muted);gap:6px;border-radius:8px}
+.share-tabs button[aria-selected=true]{background:var(--paper);box-shadow:0 1px 5px #160c3014;color:var(--brand-ink);font-weight:600}
+.share-title{display:flex;align-items:center;gap:8px;padding:17px 2px 11px;color:var(--muted)}
+.share-title strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;color:var(--title);font-weight:600}
+.share-title svg,.share-title small{flex:none}
+.share-title small{margin-left:auto}
+.share-window small,.share-hint{display:block;color:var(--muted);font-size:12px;font-weight:400;line-height:1.65}
+.share-window p.share-hint{margin:10px 2px}
+.share-group,#share-confirm:not(:empty){border:1px solid var(--edge);border-radius:12px;padding:1px 15px;margin-bottom:12px}
+.share-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px 0}
+.share-row+.share-row{border-top:1px solid var(--edge)}
+.share-row>div{min-width:0;overflow-wrap:anywhere}
+.share-row strong{font-size:13px;color:var(--title);font-weight:600;line-height:1.8}
+.share-row>button,.share-row>input,.share-row>select,.share-row>span{flex-shrink:0}
+.share-window :is(.neutral,.primary,.danger,.share-danger){padding:6px 12px;min-height:32px;font-size:13px}
+.share-window .share-danger{color:var(--danger)}
+.share-window .share-danger:hover{outline:1px solid currentColor;outline-offset:-2px}
+.share-actions,.share-input-line{display:flex;gap:8px;align-items:center;min-width:0}
+.share-actions{justify-content:flex-end;flex-wrap:wrap}
+.share-input-line{color:var(--muted)}
+.share-input-line input{flex:1}
+div.share-actions{margin:8px 0 13px}
+.share-window h3{font-size:14px;font-weight:600;margin:14px 0 10px}
+.share-window label{display:grid;gap:5px;margin:12px 0 7px;font-weight:550;color:var(--title)}
+.share-window input:not([type=checkbox]),.share-window textarea,.share-window select{width:100%;min-width:0;background:var(--paper);color:var(--ink);border:1px solid var(--line-strong);padding:8px 10px;border-radius:7px;font-size:13px;line-height:1.5;font-weight:400}
+.share-window input::placeholder{color:var(--muted)}
+.share-window input[readonly]{background:var(--sidebar)}
+.share-window textarea{resize:vertical;font-family:var(--font);max-height:34vh;display:block;line-height:1.7}
+.share-window select{width:auto;min-width:114px}
+.share-window input[role=switch]{appearance:none;position:relative;width:33px;height:19px;border-radius:99px;background:var(--line-strong);cursor:pointer;margin:0}
+.share-window input[role=switch]:before{content:'';display:block;position:absolute;left:3px;top:3px;width:13px;height:13px;border-radius:50%;background:white;box-shadow:0 1px 3px #15103220}
+.share-window input[role=switch]:checked{background:var(--brand)}
+.share-window input[role=switch]:checked:before{left:17px}
+.share-window input[role=switch]:disabled{cursor:default;opacity:.6}
+.share-window input[role=switch]:focus-visible,.share-window textarea:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.share-window[aria-busy=true] button{opacity:.55;cursor:wait}
+#share-message:not(:empty),.share-offline,#share-confirm:not(:empty){padding:12px 14px;border-radius:10px;background:var(--brand-wash);color:var(--brand-ink);overflow-wrap:anywhere;margin:10px 0 0}
+#share-message.error{color:var(--danger);background:color-mix(in srgb,var(--danger) 7%,var(--paper))}
+.share-offline{display:flex;align-items:flex-start;gap:9px}
+.share-offline svg{flex:none;margin-top:3px}
+.share-options{margin-top:12px}
+#share-confirm strong{color:var(--title);overflow-wrap:anywhere}
+#share-confirm p{color:var(--muted);font-size:12px}
+#share-confirm .share-actions{margin:12px 0 0}
+@media(max-width:500px){
+ .ink-share .modal-body{padding:8px 14px 16px}
+ .share-tabs button{font-size:12px;gap:4px}
+ .share-row{gap:8px;flex-wrap:wrap}
+ .share-row>div{flex:1 1 130px}
+ .share-window :is(.primary,.neutral,.danger,.share-danger){padding-inline:9px}
+ .share-input-line{flex-wrap:wrap}
+ .share-input-line input{min-width:108px}
+}
+@media(forced-colors:active){
+ .share-window input[role=switch]{appearance:auto}
+ .share-window input[role=switch]:before{display:none}
+ .share-tabs button[aria-selected=true]{outline:2px solid Highlight}
+}

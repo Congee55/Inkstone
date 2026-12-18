@@ -1,0 +1,81 @@
+/* The automatic policy belongs to the vault, not to the selected manual tab. */
+.ink-sync-panel .ink-schedule-card{
+  margin:0 0 16px;padding:12px 15px;border:1px solid var(--edge);
+  background:var(--sidebar);border-radius:13px;min-width:0;
+}
+.ink-sync-panel .ink-schedule-card>header{padding:0;min-height:30px}
+.ink-sync-panel .ink-schedule-state{
+  border-radius:99px;padding:2px 8px;line-height:1.6;
+  background:var(--paper);font-weight:550;
+}
+.ink-sync-panel .ink-schedule-state:is([data-phase=已开启],[data-phase=运行中]){
+  color:var(--success);background:rgba(42,168,112,.11)
+}
+.ink-sync-panel .ink-schedule-state:is([data-phase=已暂停],[data-phase=未确认关闭]){
+  color:var(--danger);background:rgba(216,66,71,.09)
+}
+.ink-sync-panel .ink-schedule-recover{margin-left:auto}
+.ink-sync-panel .ink-schedule-state[data-phase=状态待核对]{color:var(--danger)}
+.ink-sync-panel #ink-schedule-card+#sync-status:not(:empty){margin:-5px 0 16px}
+.ink-sync-panel .ink-schedule-switch{padding-inline:5px 0}
+.ink-sync-panel .ink-schedule-channel{
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:4px 0;color:var(--muted)
+}
+.ink-sync-panel .ink-schedule-channel strong{color:var(--title);font-weight:600}
+.ink-sync-panel .ink-schedule-channel small{font-size:12px;font-variant-numeric:tabular-nums}
+.ink-sync-panel .ink-schedule-target{font-size:12px;color:var(--muted);line-height:1.55;margin:3px 0 5px;user-select:text}
+.ink-sync-panel .ink-schedule-options{gap:8px 13px;margin-top:10px}
+.ink-sync-panel .ink-schedule-options>div{display:flex;align-items:center;gap:6px}
+.ink-sync-panel .ink-schedule-options label{white-space:nowrap}
+.ink-sync-panel #sync-schedule-channel{width:114px}
+.ink-sync-panel #sync-schedule-interval{width:76px;font-variant-numeric:tabular-nums}
+.ink-sync-panel #sync-schedule-unit{width:77px}
+.ink-sync-panel .ink-schedule-options .check-field{margin:0}
+.ink-sync-panel .ink-schedule-card p.subtle{margin:7px 0 0}
+.ink-sync-panel .ink-schedule-card .ink-settings-actions{margin-top:10px}
+.ink-sync-panel .ink-schedule-confirm{background:var(--paper);margin-bottom:0}
+.ink-sync-panel #sync-schedule-now{margin-left:auto}
+.ink-sync-panel #ink-sync-manual h4{font-size:14px;margin:0 0 10px}
+.ink-sync-panel .ink-sync-tabs{gap:6px;margin-bottom:10px}
+.ink-sync-panel .ink-sync-tabs button{gap:6px;min-height:34px;padding:6px 11px}
+.ink-sync-panel .ink-sync-tabs button[data-auto-sync]::before{
+  content:'';display:inline-block;width:7px;height:7px;border-radius:50%;flex:none;background:#22a16a
+}
+.ink-sync-panel .ink-sync-tabs button[data-auto-sync=paused]::before{background:var(--gold)}
+.ink-sync-panel .ink-sync-warning{
+  display:flex;align-items:flex-start;gap:9px;padding:10px 12px;margin:0 0 10px;
+  border:1px solid #f1de9c;border-radius:9px;background:#fff8df;color:#765000;
+  font-size:13px;line-height:1.65;
+}
+.ink-sync-panel .ink-sync-warning svg{flex:none;margin-top:2px}
+.ink-sync-panel .ink-sync-warning strong{display:block;font-weight:650}
+:root[data-theme=dark] .ink-sync-panel .ink-sync-warning{background:#382e1d;color:#ffdc87;border-color:#66502b}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]) .ink-sync-panel .ink-sync-warning{background:#382e1d;color:#ffdc87;border-color:#66502b}
+}
+.ink-sync-panel #sync-connection .ink-sync-local :is(#sync-save,#sync-forget){
+  box-sizing:border-box;width:132px;max-width:100%;min-height:34px;padding:6px 9px;
+  border:1px solid var(--edge);border-radius:8px;line-height:1.5;font-size:13px;font-weight:500;
+}
+.ink-sync-panel #sync-connection .ink-sync-local #sync-forget{
+  border-color:rgba(196,65,60,.22);color:var(--danger);background:rgba(216,66,71,.07)
+}
+.ink-sync-panel #sync-connection .ink-sync-local #sync-forget[data-confirm]{
+  background:rgba(216,66,71,.14);border-color:var(--danger)
+}
+.ink-sync-panel .ink-sync-more{margin-top:10px;font-size:13px}
+.ink-sync-panel .ink-sync-more summary{cursor:pointer;display:list-item;width:fit-content;color:var(--brand-ink);padding:4px 2px}
+.ink-sync-panel .ink-sync-more .ink-settings-actions{margin-top:6px}
+.ink-sync-panel .ink-sync-more :is(#sync-clear,#sync-legacy,#git-old){margin-left:0}
+.ink-sync-panel #sync-connection .ink-sync-actions #sync-pull{margin-left:0}
+.ink-sync-panel .ink-sync-more summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
+@media(max-width:650px){
+  .ink-sync-panel .ink-schedule-card{padding:10px}
+  .ink-sync-panel #sync-schedule-now{margin-left:0}
+  .ink-sync-panel .ink-sync-tabs button{padding:6px 9px}
+  .ink-sync-panel .ink-sync-local label.check-field{flex-basis:100%}
+}
+@media(forced-colors:active){
+  .ink-sync-panel .ink-sync-tabs button[data-auto-sync]::before{border:2px solid Highlight}
+  .ink-sync-panel .ink-sync-warning{border-color:CanvasText}
+}

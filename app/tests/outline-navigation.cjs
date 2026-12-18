@@ -1,0 +1,103 @@
+// Real offline Tiptap view, imported fixtures only. No native credentials or remote traffic.
+const assert=require('node:assert/strict')
+const {chromium}=require('playwright')
+const {pathToFileURL}=require('node:url')
+const {resolve}=require('node:path')
+const entry=pathToFileURL(resolve(process.env.INKSTONE_ENTRY||'dist/index.html')).href
+const fixture=['# 写作计划','先定下主线。','## 资料准备','第一轮摘录','### 阅读笔记','标注需要补充的引文。','## 章节草稿','先写第一稿。','# 复盘','按周回顾。'].join('\n\n')
+const longNote=Array.from({length:16},(_,n)=>[
+  '# 第'+(n+1)+'章','这一章的前言。','## '+(n===11?'一条中文 QX908 检索标题':'章节摘要 '+(n+1)), '这一章要记录的内容。'
+].join('\n\n')).join('\n\n')
+
+;(async()=>{
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined})
+ try{
+  const page=await browser.newPage({offline:true,viewport:{width:1280,height:820}})
+  const $=s=>page.locator(s),trigger=$('.context-actions [data-act=outline]'),editor=$('#editor .ProseMirror')
+  const nav=$('#popup .ink-outline'),items=nav.locator('[data-outline=jump]'),errs=[],remote=[]
+  const shot=async name=>{if(process.env.INKSTONE_SHOTS)await page.screenshot({path:resolve(process.env.INKSTONE_SHOTS,name+'.png')})}
+  const importNote=async (title,doc)=>{
+    await $('#files').setInputFiles({name:title+'.md',mimeType:'text/markdown',buffer:Buffer.from('# '+title+'\n\n'+doc)})
+    await $('#modal form button[type=submit]').click()
+    await page.waitForFunction(t=>document.querySelector('#title')?.value===t&&document.querySelector('#save-state')?.textContent.includes('已保存'),title)
+  }
+  const settle=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+  page.on('request',r=>{if(/^https?:/.test(r.url()))remote.push(r.url())})
+  page.on('pageerror',e=>errs.push(e.message))
+  page.setDefaultTimeout(5000)
+  await page.goto(entry);await editor.waitFor()
+  await importNote('阅读与写作',fixture)
+  const before=await editor.textContent()
+  await editor.getByText('第一轮摘录',{exact:true}).click()
+  await trigger.click()
+  assert.equal(await trigger.getAttribute('aria-expanded'),'true')
+  assert.equal(await nav.locator('[aria-current=location] .ink-outline-name').innerText(),'资料准备')
+  assert.deepEqual(await nav.locator('.ink-outline-level').allTextContents(),['H1','H2','H3','H2','H1'])
+  assert.ok(await nav.locator('input').count()===0,'short outlines must stay compact')
+  await items.nth(1).focus()
+  await page.keyboard.press('ArrowLeft')
+  assert.ok(await editor.getByText('第一轮摘录',{exact:true}).isHidden())
+  assert.ok(await editor.getByText('先写第一稿。',{exact:true}).isVisible())
+  const folded=editor.locator('h2.ink-heading-folded')
+  assert.equal(await folded.evaluate(e=>getComputedStyle(e,'::after').content),'none','no fake ellipsis after the heading')
+  await shot('outline-location-folded')
+  await page.keyboard.press('ArrowRight')
+  assert.ok(await editor.getByText('第一轮摘录',{exact:true}).isVisible())
+  await nav.getByRole('button',{name:'折叠全部标题区段'}).click()
+  await settle()
+  assert.equal(await editor.locator('.ink-heading-folded:visible').count(),2,'only the top headings stay visible')
+  assert.equal(await items.count(),5,'nested headings remain navigable')
+  assert.equal(await editor.textContent(),before)
+  await nav.getByRole('button',{name:'展开全部标题区段'}).click()
+  assert.ok(await editor.getByText('第一轮摘录',{exact:true}).isVisible())
+  assert.equal(await editor.textContent(),before)
+  await page.keyboard.press('Escape')
+  assert.equal(await trigger.getAttribute('aria-expanded'),'false')
+  const handles=await editor.locator('.ink-heading-toggle').evaluateAll(ns=>ns.map(n=>{
+    const r=n.getBoundingClientRect(),h=n.parentElement.getBoundingClientRect(),line=parseFloat(getComputedStyle(n.parentElement).lineHeight)
+    return [r.width,r.height,Math.round(Math.abs(r.top+r.height/2-h.top-line/2))]
+  }))
+  for(const [w,h,offset] of handles){assert.equal(w,24);assert.equal(h,24);assert.ok(offset<=1)}
+  console.log('PASS active section, keyboard folds, collapse/expand all, unchanged source, fixed-size gutter controls')
+  await importNote('长文导航',longNote)
+  await page.setViewportSize({width:760,height:530})
+  const theme=$('[data-act=theme]').first()
+  await theme.click()
+  if(await $('html').getAttribute('data-theme')!=='dark')await theme.click()
+  await trigger.click()
+  const search=nav.getByRole('searchbox',{name:'筛选标题'})
+  await search.fill('qx908')
+  assert.deepEqual(await nav.locator('.ink-outline-name:visible').allTextContents(),['第12章','一条中文 QX908 检索标题'])
+  await shot('outline-filter-dark')
+  await search.fill('找不到的标题')
+  assert.ok(await nav.getByText('没有匹配的标题').isVisible())
+  await page.keyboard.press('Escape')
+  assert.equal(await search.inputValue(),'')
+  assert.equal(await items.count(),32)
+  const bounds=await nav.boundingBox()
+  assert.ok(bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=760&&bounds.y+bounds.height<=530)
+  await search.fill('一条中文')
+  await page.keyboard.press('Enter')
+  assert.ok(await nav.isHidden())
+  await page.waitForFunction(()=>{const h=[...document.querySelectorAll('#editor h2')].find(h=>h.textContent.includes('QX908'));return h.getBoundingClientRect().top<460})
+  await page.waitForFunction(()=>new Promise(resolve=>{
+    const p=document.querySelector('#paper'),initial=p.scrollTop
+    requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(Math.abs(p.scrollTop-initial)<0.1)))
+  }))
+  await trigger.click()
+  assert.match(await nav.locator('[aria-current=location]').innerText(),/QX908/)
+  assert.ok(await nav.locator('[aria-current=location]').evaluate(row=>{
+    const area=row.closest('.ink-outline-list').getBoundingClientRect(),box=row.getBoundingClientRect()
+    return box.top>=area.top&&box.bottom<=area.bottom
+  }),'opening a long outline should reveal the current chapter')
+  await shot('outline-active-dark')
+  await nav.getByRole('button',{name:'折叠全部标题区段'}).click()
+  await settle()
+  assert.ok(await nav.isVisible(),'the menu stays open if folding reduces the scrollable paper height')
+  await nav.getByRole('button',{name:'展开全部标题区段'}).click()
+  await trigger.click()
+  assert.equal(await trigger.getAttribute('aria-expanded'),'false')
+  assert.deepEqual(errs,[]);assert.deepEqual(remote,[])
+  console.log('PASS long-outline search, case-insensitive matching, parent retention, Enter jump, focus, dark narrow bounds and stable scroll')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

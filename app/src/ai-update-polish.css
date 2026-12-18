@@ -1,0 +1,201 @@
+/* Model suggestions are just endpoints. Keep draft and verified UI distinct. */
+#ink-ai-pane .ag-badge{display:inline-flex;align-items:center;gap:6px;line-height:1.5;padding:3px 9px;white-space:nowrap}
+#ink-ai-pane .ag-badge[data-state=ok]{background:#33b88419;color:var(--success)}
+#ink-ai-pane .ag-badge[data-state=ok]::before{content:'';width:6px;height:6px;border-radius:50%;background:#35b987;flex:none}
+#ink-ai-pane .ink-ai-provider{padding:16px 18px;container-type:inline-size}
+.ink-ai-provider .ag-hero>div:first-of-type{display:block;min-width:145px}
+.ink-ai-provider .ag-hero p{line-height:1.6}
+#ai-config .ai-presets{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:12px 0 10px}
+#ai-config .ai-presets button{color:var(--muted);border:1px solid var(--edge);font-size:12.5px;padding:5px 10px;min-height:30px;border-radius:8px}
+#ai-config .ai-presets button[aria-pressed=true]{border-color:var(--guide);background:var(--brand-wash);color:var(--brand-ink);font-weight:600}
+#ai-config .ink-setting-field{margin:12px 0}
+#ai-config .ink-model-field .ink-setting-field{margin:0}
+#ai-config :is(#ai-preset-hint,.ink-ai-probe-hint){font-size:12px;color:var(--muted);line-height:1.65;margin:8px 0}
+#ai-config .ink-settings-actions{padding-top:12px;border-top:1px solid var(--edge);margin-top:12px}
+#ai-config .ink-settings-actions button{padding:6px 12px}
+#ai-config .ai-open-assistant{margin-left:auto;color:var(--brand-ink);border-color:transparent}
+#ai-config .ai-open-assistant:hover{color:var(--brand-ink)}
+#ai-config .ai-key-clear,#ink-update :is(#release-forget,#release-gh-reset){
+  color:var(--danger);border:1px solid #d658581f;background:#d658580c
+}
+#ai-config .ai-key-clear:hover,#ink-update :is(#release-forget,#release-gh-reset):hover{color:var(--danger);border-color:var(--danger)}
+#ai-config #ai-connection:not(:empty){margin-top:8px;font-size:12.5px;line-height:1.6}
+#ink-ai-pane [data-ag-scope]{
+  justify-self:end;justify-content:space-between;width:min(100%,190px);min-height:34px;
+  border:1px solid var(--line-strong);padding:6px 10px;border-radius:8px;background:var(--paper);font-size:13px
+}
+#ink-ai-pane [data-ag-scope] svg{color:var(--muted)}
+#ink-ai-pane [data-ag-scope]:hover{border-color:var(--guide)}
+#ink-ai-pane [data-ag-scope][aria-expanded=true]{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+#ink-ai-pane [data-ag-scope][aria-expanded=true] svg{transform:rotate(180deg)}
+#ink-ai-pane [data-ag-hint]{color:var(--muted);line-height:1.6;font-size:12px}
+@container(max-width:425px){
+  #ink-ai-pane [data-ag-scope]{justify-self:start;width:100%}
+  #ink-ai-pane [data-ag-hint]{margin-left:0}
+  #ink-ai-pane [data-ag-row=permission] .ag-options{justify-content:flex-start}
+  #ai-config .ink-settings-actions button{padding-inline:9px}
+  #ai-config .ai-presets button{padding-inline:8px}
+  #ai-config .ink-model-field{flex-wrap:wrap}
+  #ai-config .ink-model-field .ink-setting-field{flex-basis:100%}
+}
+
+/* About: use the offline product icon. Low-frequency controls are opt-in
+   disclosures; their underlying signed-update and offline gates are separate. */
+#ink-update{container-type:inline-size}
+#ink-update .update-head{gap:14px;margin:3px 0 20px;flex-wrap:nowrap}
+#ink-update img.update-mark{display:block;object-fit:contain;flex:none;width:56px;height:56px;background:transparent;border-radius:0}
+#ink-update .ink-about{font-size:20px;letter-spacing:.1px;color:var(--title)}
+#ink-update .update-head small{margin-top:2px;font-size:12.5px}
+#ink-update .release-overview{padding:15px 16px;margin-bottom:16px;border-radius:12px;border:1px solid var(--edge);background:var(--paper)}
+#ink-update #release-description{margin:10px 0 0;font-size:13px;color:var(--muted)}
+#ink-update #release-error,#ink-update #release-dirty,#ink-update #release-progress{margin:8px 0 0}
+#ink-update #release-dirty{color:var(--brand-ink)}
+#ink-update #release-last{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+#ink-update #release-last:empty{display:none}
+#ink-update #release-startup{font-size:12.5px;margin-top:12px;color:var(--ink)}
+#ink-update :is(#release-automatic,#release-gh-preview,#release-gh-remember){margin-left:0}
+#ink-update .update-fold{margin:10px 0;border-radius:12px;background:var(--paper);border:1px solid var(--edge);color:var(--ink);font-size:13px}
+#ink-update .update-fold>summary{display:flex;align-items:center;gap:9px;padding:13px 15px;cursor:pointer;list-style:none;border-radius:11px}
+#ink-update .update-fold>summary::-webkit-details-marker{display:none}
+#ink-update .update-fold>summary svg{color:var(--muted);flex:none}
+#ink-update .update-fold>summary strong{font-weight:550;color:var(--title)}
+#ink-update .update-fold>summary small{color:var(--muted);font-size:12px;margin-left:auto}
+#ink-update .update-fold>summary:hover{color:var(--brand-ink)}
+#ink-update .update-fold>summary:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+#ink-update .update-fold[open]>summary svg:last-child{transform:rotate(180deg)}
+#ink-update .update-fold>div{border-top:1px solid var(--edge);padding:13px 15px}
+#ink-update .release-details{margin:0}
+#ink-update .release-details strong{font-size:12.5px}
+#ink-update .release-details #release-detail{color:var(--muted)}
+#ink-update #update-guide{margin:0 0 14px;color:var(--muted);font-size:12.5px}
+#ink-update .update-links{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap;margin-top:13px}
+#ink-update .update-links button{padding:5px 7px;color:var(--muted);font-size:12.5px}
+#ink-update .update-links button:hover{color:var(--brand-ink)}
+@container(max-width:370px){
+  #ink-update .update-fold>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 8px}
+  #ink-update .update-fold>summary small{grid-column:2;margin-left:0}
+  #ink-update .update-fold>summary svg:last-child{grid-area:1/3/3/4}
+  #ink-update .update-line button{min-width:0;white-space:normal}
+  #ink-update .release-overview,#ink-update .update-fold>div{padding:12px}
+}
+@media(forced-colors:active){
+  #ink-ai-pane .ag-badge[data-state=ok]::before{background:CanvasText}
+  #ink-ai-pane .ai-presets [aria-pressed=true]{outline:2px solid Highlight;outline-offset:-2px}
+}
+
+/* About: a quiet branded hero, then one actionable update card. */
+#ink-update .about-hero{overflow:hidden;position:relative;border-radius:18px;padding:18px 19px;
+ background:linear-gradient(115deg,var(--brand-wash),color-mix(in srgb,var(--paper) 69%,var(--brand-soft)));
+ border:1px solid color-mix(in srgb,var(--brand) 15%,var(--edge))}
+#ink-update .about-scene{position:absolute;inset:0 0 0 auto;width:60%;pointer-events:none;color:var(--brand);opacity:.7}
+#ink-update .about-scene svg{width:100%;height:100%}
+#ink-update .about-hero .update-head{position:relative;margin:0;gap:14px;align-items:center}
+#ink-update .update-head .update-mark{width:59px;height:59px}
+#ink-update .about-hero .ink-about{font-size:clamp(17px,2.2vw,24px);color:var(--title);letter-spacing:-.022em}
+#ink-update .about-version{font-size:12px;padding:3px 7px;display:inline-block;border-radius:20px;margin-left:2px;
+ background:var(--brand-soft);color:var(--brand-ink);font-weight:650;vertical-align:2px;white-space:nowrap}
+#ink-update .about-hero p{margin:5px 0 0;color:var(--muted);font-size:12.5px}
+#ink-update #release-channel{margin:13px 0;border:0;padding:0;background:none}
+#ink-update .release-overview{border:1px solid var(--edge);background:var(--paper);border-radius:15px;padding:13px 14px}
+#ink-update .release-main{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:11px;align-items:center}
+#ink-update .release-symbol{display:grid;width:38px;height:38px;place-items:center;border-radius:11px;background:var(--brand-soft);color:var(--brand-ink)}
+#ink-update .release-summary strong{overflow-wrap:anywhere;color:var(--title);font-size:16px}
+#ink-update #release-description{margin:3px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
+#ink-update .release-main .release-buttons{justify-content:flex-end;gap:4px}
+#ink-update .release-context{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;margin:8px 0 0}
+#ink-update #release-github-page,#ink-update .about-footer button{font-size:12px;color:var(--brand-ink);padding:4px 0}
+#ink-update .release-policy{display:flex;flex-wrap:wrap;gap:6px 10px;border-top:1px solid var(--edge);margin-top:8px;padding-top:8px}
+#ink-update .release-policy label{flex:1 0 min(193px,100%);min-height:25px;margin:0}
+#ink-update .release-policy small{color:var(--muted);font-size:11px}
+#ink-update .release-policy input{margin-left:auto}
+#ink-update .release-meter{margin:9px 0 5px}
+#ink-update #release-progress{width:100%;height:8px;accent-color:var(--brand);display:block}
+#ink-update #release-stats{font:12px var(--ui);font-variant-numeric:tabular-nums;color:var(--muted);margin-top:5px}
+#ink-update .about-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#ink-update .about-link{display:flex;justify-content:flex-start;align-items:center;min-width:0;gap:9px;text-align:left;padding:11px;
+ border-radius:12px;border:1px solid var(--edge);background:var(--paper);color:var(--ink)}
+#ink-update .about-link small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+#ink-update .about-link>svg{color:var(--brand-ink);flex:none}
+#ink-update .about-link span{min-width:0;white-space:normal;flex:1}
+#ink-update .about-footer{display:flex;justify-content:center;gap:19px;margin:9px 0 2px}
+#ink-update .about-footer button:hover,#ink-update #release-github-page:hover{text-decoration:underline}
+@container (max-width:450px){#ink-update .release-main{grid-template-columns:38px minmax(0,1fr)}#ink-update .release-buttons{grid-column:1/-1}}
+@media(max-width:730px){
+ #ink-update .release-main{grid-template-columns:38px minmax(0,1fr)}
+ #ink-update .release-main .release-buttons{grid-column:1/-1;justify-content:flex-start}
+ #ink-update .about-hero{padding:12px}
+ #ink-update .about-hero .update-head{gap:7px}
+ #ink-update .update-head .update-mark{width:39px;height:39px}
+}
+@media(max-width:565px){#ink-update .about-links{grid-template-columns:1fr}}
+
+.update-link-dialog .update-link-target { overflow-wrap:anywhere; padding:10px 12px; border:1px solid var(--line); border-radius:8px; user-select:text }
+.update-link-dialog footer { display:flex; justify-content:flex-end; gap:8px; margin-top:16px }
+#release-privacy { margin-block:6px 0 }
+
+/* About 0.2.19: one continuous hero gradient and compact update notice. */
+#ink-update .about-scene{background:transparent;mask-image:linear-gradient(to right,transparent,#000 32%)}
+#ink-update .about-scene svg{display:block;background:transparent}
+#ink-update #release-last{margin:6px 0 0}
+#ink-update .release-context{justify-content:flex-end}
+#ink-update .release-context.has-warning{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+ gap:8px 12px;padding:8px 10px;border-radius:10px;
+ border:1px solid color-mix(in srgb,#c68632 30%,var(--edge));
+ background:color-mix(in srgb,#e9a74e 9%,var(--paper))
+}
+#ink-update .release-warning{display:flex;gap:7px;align-items:flex-start;min-width:0}
+#ink-update .release-warning>svg{color:#9b611e;flex:none;margin-top:1px}
+[data-theme=dark] #ink-update .release-warning>svg{color:#ffc983}
+#ink-update .release-warning strong{font-size:12px;color:var(--title)}
+#ink-update .release-warning #release-error{margin:2px 0 0;font-size:11.5px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+#ink-update .release-actions{display:flex;flex-shrink:0;justify-content:flex-end;align-items:center;gap:6px;flex-wrap:wrap}
+#ink-update :is(#release-github-page,#release-retry){
+ display:inline-flex;align-items:center;gap:4px;flex-shrink:0;width:auto;min-height:30px;padding:5px 8px;font-size:11.5px;
+ white-space:normal;border-radius:7px;line-height:1.25
+}
+#ink-update #release-github-page{background:var(--paper);border:1px solid var(--edge)}
+#ink-update #release-github-page:hover{background:var(--brand-wash);text-decoration:none}
+#ink-update #release-context:not(.has-warning) #release-github-page{background:transparent;border-color:transparent}
+#ink-update #release-startup{margin-top:8px;padding-top:7px}
+#ink-update #release-startup .release-auto{display:flex;gap:8px;position:relative;width:100%;margin:0}
+#ink-update .release-auto>input{position:absolute;right:0;opacity:0;width:35px;height:20px}
+#ink-update .release-auto>i{
+ flex:none;width:34px;height:19px;border-radius:20px;border:1px solid var(--edge);
+ background:color-mix(in srgb,var(--muted) 35%,var(--paper));margin-left:auto;position:relative;pointer-events:none
+}
+#ink-update .release-auto>i::before{content:'';position:absolute;top:2px;left:2px;width:13px;height:13px;background:white;border-radius:100%;transition:transform .14s ease}
+#ink-update .release-auto>input:checked+i{background:var(--brand);border-color:var(--brand)}
+#ink-update .release-auto>input:checked+i::before{transform:translateX(15px)}
+#ink-update .release-auto>input:focus-visible+i{outline:2px solid var(--brand);outline-offset:3px}
+#ink-update .release-auto>input:disabled+i{opacity:.58}
+#ink-update :is(#update-project,#update-feedback,#release-github-page,#release-retry):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+#ink-update .about-footer{align-items:center;flex-wrap:wrap}
+#ink-update .about-footer button{display:inline-flex;align-items:center;gap:5px}
+#ink-update .about-author{flex-wrap:wrap}
+#ink-update .about-link .about-pill{
+ display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;
+ min-height:30px;min-width:0;padding:0 10px;border:0;border-radius:999px;
+ font-size:11.5px;font-weight:600;line-height:1;white-space:nowrap;
+}
+#ink-update .about-link .about-pill svg{flex:none}
+#ink-update .about-link .about-visit{color:var(--brand-ink);background:var(--brand-soft)}
+#ink-update #update-project:hover .about-visit{
+ background:color-mix(in srgb,var(--brand) 15%,var(--paper))
+}
+#ink-update #update-link-error{font-size:12px;color:var(--muted)}
+#ink-update #update-link-error{overflow-wrap:anywhere;text-align:center;user-select:text;margin:4px 0}
+@container (max-width:495px){
+ #ink-update .release-context.has-warning{grid-template-columns:minmax(0,1fr)}
+ #ink-update .has-warning .release-actions{justify-content:flex-start}
+}
+@media(forced-colors:active){
+ #ink-update .release-auto>i{border:1px solid ButtonText;forced-color-adjust:none}
+ #ink-update .release-auto>i::before{background:ButtonText}
+ #ink-update .release-auto>input:checked+i{background:Highlight}
+ #ink-update .release-auto>input:checked+i::before{background:HighlightText}
+}
+@media(prefers-reduced-motion:reduce){#ink-update .release-auto>i::before{transition:none}}
+
+
+#ink-update .about-project-avatar{width:38px;height:38px;object-fit:contain;border-radius:12px;flex:none}

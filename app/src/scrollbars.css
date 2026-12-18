@@ -1,0 +1,28 @@
+/* Chromium ignores ::-webkit-scrollbar colors and geometry if either
+   standard scrollbar property has a non-auto value. Keep this rendering
+   path consistent in WebView2, including when Windows always shows bars. */
+:root{
+ --ink-scroll-thumb:color-mix(in srgb,var(--muted) 45%,transparent);
+ --ink-scroll-active:color-mix(in srgb,var(--muted) 73%,transparent);
+}
+*::-webkit-scrollbar{-webkit-appearance:none;width:6px;height:6px;background-color:transparent}
+*::-webkit-scrollbar-track,*::-webkit-scrollbar-track-piece,*::-webkit-scrollbar-corner{background-color:transparent}
+*::-webkit-scrollbar-button,
+*::-webkit-scrollbar-button:single-button,
+*::-webkit-scrollbar-button:double-button{
+ -webkit-appearance:none;display:none;width:0;height:0;background-color:none
+}
+*::-webkit-scrollbar-thumb{-webkit-appearance:none;border-radius:999px;background-color:transparent}
+[data-ink-scroll-visible]::-webkit-scrollbar-thumb{background-color:var(--ink-scroll-thumb)}
+[data-ink-scroll-visible]::-webkit-scrollbar-thumb:hover,
+[data-ink-scroll-visible]::-webkit-scrollbar-thumb:active{background-color:var(--ink-scroll-active)}
+/* The tab strip has its own wheel and keyboard navigation. In single-row
+   mode it intentionally reserves no horizontal track under the active tab. */
+@supports not selector(::-webkit-scrollbar){
+ *{scrollbar-width:thin;scrollbar-color:transparent transparent}
+ [data-ink-scroll-visible]{scrollbar-color:var(--ink-scroll-thumb) transparent}
+}
+@media(forced-colors:active){
+ *::-webkit-scrollbar-thumb{background-color:CanvasText!important}
+ *::-webkit-scrollbar-track{background-color:Canvas}
+}

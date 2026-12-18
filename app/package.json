@@ -1,0 +1,35 @@
+{
+  "name": "inkstone-offline",
+  "version": "0.2.23",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node tests/run.cjs",
+    "test:all": "node scripts/test-all.mjs"
+  },
+  "dependencies": {
+    "@tiptap/core": "3.35.2",
+    "@tiptap/extension-image": "3.35.2",
+    "@tiptap/extension-list": "3.35.2",
+    "@tiptap/extension-placeholder": "3.35.2",
+    "@tiptap/extension-table": "3.35.2",
+    "@tiptap/extension-text-style": "3.35.2",
+    "@tiptap/pm": "3.35.2",
+    "@tiptap/starter-kit": "3.35.2",
+    "buffer": "6.0.3",
+    "docx": "9.5.1",
+    "dompurify": "3.5.1",
+    "esbuild": "0.27.1",
+    "fflate": "0.8.2",
+    "html2canvas": "1.4.1",
+    "lucide": "0.468.0",
+    "marked": "16.4.2",
+    "pdfjs-dist": "4.10.38",
+    "turndown": "7.2.5",
+    "turndown-plugin-gfm": "1.0.2"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

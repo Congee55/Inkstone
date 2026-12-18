@@ -1,0 +1,40 @@
+/* Unified compact chrome. The system caption is still available when the
+   native host reports high contrast, or the standalone HTML has no bridge. */
+#window-caption{display:flex;flex:none;align-self:flex-start;align-items:stretch;margin:0 0 0 2px;height:34px;color:var(--ink)}
+#window-caption[hidden]{display:none!important}
+#window-caption button{display:grid;place-items:center;width:clamp(31px,4.1vw,45px);padding:0;border-radius:5px;color:inherit}
+#window-caption button:enabled:hover{color:var(--brand-ink)}
+#window-caption button[data-window=close]:hover{color:var(--danger)}
+#window-caption button:focus-visible{outline:2px solid var(--brand);outline-offset:-3px}
+#caption-drag{min-width:7px;align-self:stretch;user-select:none}
+.ink-integrated-frame #tabs-line{padding-right:4px}
+.ink-integrated-frame #app.focus #tabs-line{display:flex;height:37px;min-height:37px;padding-block:1px;align-items:flex-start}
+.ink-integrated-frame #app.focus #tabs-line > :not(#caption-drag,#window-caption){display:none}
+:is(.ProseMirror,.ink-editor-preview,.ink-style-preview,.ink-combined-preview) u{ text-underline-offset:4px!important;text-decoration-thickness:1.5px }
+#status-bar #save-state{order:-1;padding-inline:4px;min-width:0;max-width:min(150px,28vw);gap:5px;margin:0;color:var(--muted);font-size:inherit;overflow:hidden;text-overflow:ellipsis}
+#status-bar #save-state[data-phase=saved]{display:none}
+#status-bar #save-state.failed{color:var(--danger);padding:0 4px}
+#status-bar{gap:8px}
+#status-bar #word-count::before,#status-bar .reader-zoom::before{content:none}
+#status-bar #link-count{gap:4px}
+#status-bar #status-sync[hidden]{display:none}
+#status-bar #status-sync{border-radius:5px;justify-content:center;width:27px;margin-inline-start:3px;color:var(--muted)}
+#status-sync:focus-visible{background:var(--brand-soft)}
+#status-bar #status-sync[data-sync=verified]{color:var(--success)}
+#status-bar #status-sync:is([data-sync=error],[data-sync=paused]){color:var(--danger)}
+#status-bar #status-sync[data-sync=busy] svg{animation:ink-status-cycle 1.5s linear infinite}
+@keyframes ink-status-cycle{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#status-bar #status-sync[data-sync=busy] svg{animation:none}}
+#status-bar .reader-zoom{position:relative;gap:0}
+#status-bar .reader-zoom-controls{position:absolute;z-index:4;inset-inline-end:0;bottom:100%;display:grid;grid-template-columns:repeat(2,max-content);padding:3px;background:var(--paper);border:1px solid var(--edge);border-radius:7px;visibility:hidden;pointer-events:none;box-shadow:0 3px 16px #18122315}
+#status-bar .reader-zoom:is(:hover,:focus-within) .reader-zoom-controls{visibility:visible;pointer-events:auto}
+#status-bar .reader-zoom-controls .icon-btn{width:28px;height:27px;opacity:1;justify-content:center}
+#status-bar .reader-zoom-controls .icon-btn:disabled{opacity:.42}
+@media(max-width:480px){
+ #status-bar{gap:4px}
+ #status-bar #status-sync{margin-inline-start:0;width:24px}
+}
+@media print{#window-caption,#status-sync,.reader-zoom-controls{display:none!important}}
+@media(max-width:699px){
+ .ink-integrated-frame body.cp-open #ink-copilot{top:39px;height:calc(100% - 39px)}
+}

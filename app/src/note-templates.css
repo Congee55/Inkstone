@@ -1,0 +1,27 @@
+.nt-dialog h3{margin:10px 0;font-size:14px}
+.nt-head,.nt-row{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.nt-row{border-bottom:1px solid var(--edge);padding:3px 0}
+.nt-row .template{flex:1;min-width:0;justify-content:flex-start}
+.nt-row strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nt-row .icon-btn{flex:none}
+.nt-editor textarea{min-width:0;resize:vertical;width:100%;box-sizing:border-box}
+.nt-generator,.nt-preview{border:1px solid var(--edge);border-radius:10px;padding:10px;margin-block:9px}
+.nt-generator summary{cursor:pointer}
+.nt-generator summary svg{vertical-align:middle;margin-right:5px}
+.nt-preview [data-nt-rendered]{max-height:160px;overflow:auto;overflow-wrap:anywhere;user-select:text}
+.nt-preview pre{white-space:pre-wrap}
+
+/* Fill the chooser rather than reserving an unused right half. */
+dialog.nt-dialog:not(.nt-editor){box-sizing:border-box;width:min(560px,calc(100vw - 30px));max-width:none;max-height:min(72vh,580px)}
+.nt-dialog:not(.nt-editor) .modal-body{padding:9px 16px 12px}
+.nt-dialog:not(.nt-editor) .modal-body>p{margin:0 0 7px}
+.nt-dialog .templates{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.nt-dialog .templates .template{display:flex;align-items:center;gap:8px;min-width:0;text-align:left;min-height:36px;padding:5px 10px}
+.nt-dialog .templates .template>svg{flex:none}
+.nt-dialog .templates .template>strong{min-width:0;overflow-wrap:anywhere}
+.nt-home h3{margin:8px 0;font-size:13px}
+.nt-home [data-nt=create]{border-radius:999px;padding:4px 11px;min-height:27px;color:var(--brand-ink);background:var(--brand-soft);border-color:var(--brand-soft);white-space:nowrap}
+.nt-home [data-nt=create]:disabled{opacity:.45}
+.nt-home .nt-list>p{margin:4px 0 1px}
+@media(max-width:520px){.nt-dialog .templates{grid-template-columns:1fr}}
+@media(max-height:480px){dialog.nt-dialog:not(.nt-editor){max-height:calc(100dvh - 22px)}}

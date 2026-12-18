@@ -1,0 +1,29 @@
+node_modules/
+dist/
+*.syso
+.env
+*.bin
+.inkstone/
+Profile/
+
+# 本机配置、密钥、测试产物与用户数据不进入仓库。
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+*.log
+*.sqlite
+*.sqlite-*
+*.backup.zip
+*.exe
+*.zip
+coverage/
+private/
+
+# Real Cloudflare deployment files remain local.
+scripts/share-worker/.dev.vars*
+scripts/share-worker/.wrangler/
+scripts/share-worker/wrangler.toml
+scripts/share-worker/wrangler.json*

@@ -1,0 +1,47 @@
+const assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url')
+const {chromium}=require('playwright')
+;(async()=>{
+ const b=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined})
+ try{
+  const context=await b.newContext({offline:true,viewport:{width:1320,height:870}})
+  const p=await context.newPage()
+  p.setDefaultTimeout(8000)
+  const notes=new Map()
+  let meta=null
+  const responses=new Map()
+  await p.exposeFunction('inkVaultIndex',()=>({meta,ids:[...notes.keys()],cacheId:'finder-race'}))
+  await p.exposeFunction('inkVaultRead',id=>notes.get(id))
+  await p.exposeFunction('inkVaultWrite',data=>{
+    for(const n of data.notes)notes.set(n.id,n)
+    meta=data.meta
+  })
+  await p.exposeFunction('inkVaultSearch',query=>new Promise(resolve=>responses.set(query,resolve)))
+  const app=process.argv[2]||path.resolve(__dirname,'../dist/index.html')
+  await p.goto(pathToFileURL(app).href)
+  await p.locator('#save-state[data-phase=saved]').waitFor({state:'attached'})
+  const waitNative=async query=>{for(let i=0;i<40&&!responses.has(query);i++)await p.waitForTimeout(25);assert.ok(responses.has(query),query)}
+  const open=()=>p.locator('#sidebar [data-act=search]').click()
+  const query=p.locator('#query')
+  await open()
+  const prev=await p.locator('#results [data-act=open]').first().getAttribute('data-id')
+  const candidates=[...notes.values()].filter(n=>n.id!==prev&&n.title)
+  assert.ok(candidates.length>=2)
+  const [first,second]=candidates
+  await query.fill(first.title)
+  await waitNative(first.title)
+  await query.press('Enter')
+  assert.equal(await p.locator('#results button').count(),0,'loading must not expose the previous query')
+  assert.equal(await p.locator('#modal[open]').count(),1)
+  await query.fill(second.title)
+  await waitNative(second.title)
+  responses.get(first.title)({ready:true,hits:[{id:first.id,excerpt:'stale first reply'}]})
+  await p.waitForTimeout(45)
+  assert.equal(await p.locator('#modal[open]').count(),1,'old queued Enter must be discarded when query changes')
+  assert.equal(await p.locator('#results button').count(),0,'stale reply must not publish')
+  await query.press('Enter')
+  responses.get(second.title)({ready:true,hits:[{id:second.id,excerpt:'fresh reply'}]})
+  await p.locator('#modal').waitFor({state:'hidden'})
+  assert.equal(await p.locator('#title').inputValue(),second.title)
+  console.log('PASS slow native finder: old hits disappear, stale answers ignored, Enter honors only the matching query')
+ }finally{await b.close()}
+})().catch(err=>{console.error(err);process.exitCode=1})

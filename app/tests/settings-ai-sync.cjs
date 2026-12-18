@@ -1,0 +1,136 @@
+const {chromium}=require('playwright')
+const {pathToFileURL}=require('node:url')
+const path=require('node:path')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--disable-dev-shm-usage']})
+ try{
+  const ctx=await b.newContext({offline:true,viewport:{width:1400,height:900}})
+  await ctx.addInitScript(()=>{
+   window.aiCalls=[];window.syncCalls=[]
+   window.inkAI=async request=>{
+    window.aiCalls.push(request)
+    if(request.action==='models')return {ok:true,models:['unit-test','alternative']}
+    if(request.action==='test')return {ok:true}
+    if(request.messages[0].content.includes('"action":"edit"'))return {ok:true,text:JSON.stringify({action:'edit',changes:[{id:0,text:'改写后的文字'}]})}
+    if(request.messages[0].content.includes('"action":"append"'))return {ok:true,text:JSON.stringify({action:'append',text:'追加的三项要点'})}
+    return {ok:true,text:'这是普通模型回复。'}
+   }
+   const initial=JSON.stringify({kind:'inkstone-vault',version:1,folders:['远端演示'],notes:[
+    {id:'1355a539-42a1-40ed-ae09-a44eba60e425',title:'远端测试笔记',folder:'远端演示',doc:{type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'远端样例'}]}]},tags:[],star:false,trash:false}
+   ]})
+   window.inkSync=async arg=>{
+    window.syncCalls.push(arg)
+    if(arg.action==='pull')return {ok:true,snapshot:initial,revision:'"fixture-1"'}
+    if(arg.action==='git-log')return {ok:true,path:'C:/dev/demo.git',commits:[{id:'a'.repeat(40),message:'测试提交',at:Date.now()}]}
+    if(arg.action==='git-read')return {ok:true,snapshot:initial}
+    return {ok:true}
+   }
+  })
+  const p=await ctx.newPage();p.setDefaultTimeout(8000);const err=[], network=[]
+  const dock=require('./ai-controls.js').default(p)
+  p.on('pageerror',e=>err.push(e.message));p.on('request',r=>{if(r.url().startsWith('http'))network.push(r.url())})
+  await p.goto(pathToFileURL(path.resolve(__dirname,'../dist/index.html')).href)
+  await p.locator('#editor .ProseMirror').waitFor()
+  await p.locator('#sidebar [data-act=settings]').click()
+  await p.locator('[data-settings-cat=editor]').click()
+  await p.locator('[data-setting=size]').focus()
+  await p.locator('[data-setting=size]').press('End')
+  assert.equal(await p.locator('#editor .ProseMirror').evaluate(el=>getComputedStyle(el).fontSize),'30px')
+  await p.locator('[data-settings-cat=ai]').click()
+  await p.locator('#ai-config [name=key]').fill('local-mock-key')
+  await p.locator('#ai-config [name=key]').press('Tab')
+  await p.locator('#ai-model-list').waitFor()
+  assert.equal(await p.locator('#ai-config [name=model]').inputValue(),'unit-test')
+  await p.locator('#ai-test').click()
+  await p.locator('#ai-connection[data-state=ok]').filter({hasText:'连接成功'}).waitFor()
+  const probes=await p.evaluate(()=>window.aiCalls.splice(0))
+  assert.deepEqual(probes.map(o=>o.action),['models','test'])
+  assert.ok(probes.every(o=>!o.messages&&o.key==='local-mock-key'))
+  await p.locator('#ai-config button[type=submit]').click()
+  await p.locator('#ai-config [data-act=ai]').click()
+  const panel=p.locator('#ink-copilot')
+  await panel.waitFor()
+  assert.ok(await p.locator('#modal').isHidden(),'AI not in modal')
+  assert.equal(await dock.readMode(),'chat')
+  await p.locator('#ai-prompt').fill('模拟普通对话')
+  await p.locator('#ai-send').click()
+  await p.getByText('这是普通模型回复。',{exact:true}).waitFor()
+  const calls=await p.evaluate(()=>window.aiCalls)
+  assert.equal(calls.length,1);assert.equal(calls[0].key,'local-mock-key')
+  assert.ok(!calls[0].messages[1].content.includes('你的本地笔记库'))
+  await panel.locator('[data-copilot=new]').first().click()
+  assert.equal(await panel.getByText('模拟普通对话',{exact:true}).count(),0,'history must not clutter the empty canvas')
+  await dock.open('history')
+  await panel.getByText('模拟普通对话',{exact:true}).waitFor()
+  await p.keyboard.press('Escape')
+  await panel.locator('[data-copilot=close]').click()
+  const body=p.locator('#editor .ProseMirror>p').first()
+  const r=await body.evaluate(el=>{
+    const range=document.createRange(),t=el.firstChild
+    range.setStart(t,0);range.setEnd(t,7)
+    const r=range.getBoundingClientRect();return {x:r.x,y:r.y+r.height/2,w:r.width}
+  })
+  await p.mouse.move(r.x+.5,r.y);await p.mouse.down();await p.mouse.move(r.x+r.w-.5,r.y,{steps:8});await p.mouse.up()
+  assert.equal(await p.evaluate(()=>getSelection().toString()),'这里是你的本地')
+  await p.locator('.context-actions [data-act=ai]').click()
+  await panel.waitFor()
+  await dock.quote()
+  assert.equal((await p.evaluate(()=>window.aiCalls)).length,1,'selecting and attaching a quote does not send')
+  await panel.locator('#ai-prompt').fill('先用普通对话核对')
+  await panel.locator('#ai-send').click()
+  await panel.getByText('这是普通模型回复。',{exact:true}).waitFor()
+  await dock.mode('quick');await dock.permission('auto')
+  assert.equal(await panel.locator('#cp-policy').getAttribute('data-value'),'auto')
+  assert.equal(await panel.locator('[data-copilot=selection]').count(),1)
+  await panel.locator('#ai-prompt').fill('润色选区')
+  await panel.locator('#ai-send').click()
+  await panel.locator('#ai-undo').waitFor()
+  const writing=(await p.evaluate(()=>window.aiCalls)).at(-1)
+  assert.match(writing.messages.at(-1).content,/这里是你的本地/)
+  assert.ok(!writing.messages.at(-1).content.includes('左边放目录'))
+  assert.match(await body.innerText(),/^改写后的文字笔记库/)
+  await panel.locator('#ai-undo').click()
+  assert.match(await body.innerText(),/^这里是你的本地笔记库/)
+  await panel.locator('[data-copilot=close]').click()
+  await p.locator('#editor .ProseMirror').press('ArrowRight')
+  await p.locator('.context-actions [data-act=ai]').click()
+  await dock.permission('safe')
+  await p.locator('#ai-prompt').fill('在文末追加三项要点')
+  await dock.references('notes')
+  await p.locator('[data-cp-find]').fill('砚记使用手册')
+  await p.locator('[data-cp-list] [data-cp-add]').first().click()
+  await p.keyboard.press('Escape')
+  const before=await p.locator('#editor').innerText()
+  await p.locator('#ai-send').click()
+  await p.locator('#ai-apply').waitFor()
+  assert.equal(await p.locator('#editor').innerText(),before)
+  await p.locator('#ai-apply').click()
+  await p.waitForFunction(()=>document.querySelector('#editor').innerText.includes('追加的三项要点'))
+  await panel.locator('[data-copilot=close]').click()
+  await p.locator('#sidebar [data-act=settings]').click()
+  await p.locator('[data-settings-cat=sync]').click()
+  await p.locator('[name=endpoint]').fill('https://example.test/dav/vault.json')
+  await p.locator('[name=username]').fill('local-test')
+  await p.locator('[name=password]').fill('test-password')
+  await p.locator('#sync-pull').click()
+  await p.locator('#sync-apply').waitFor()
+  assert.equal(await p.locator('#tree').getByText('远端测试笔记',{exact:true}).count(),0)
+  await p.locator('#sync-apply').click()
+  await p.locator('#tree').getByText('远端测试笔记',{exact:true}).waitFor()
+  await p.locator('#sync-push-review').click()
+  await p.locator('#confirm-push').waitFor()
+  assert.equal((await p.evaluate(()=>window.syncCalls)).length,1)
+  await p.locator('#confirm-push').click()
+  await p.waitForFunction(()=>window.syncCalls.length===2)
+  const posted=(await p.evaluate(()=>window.syncCalls))[1]
+  assert.equal(posted.revision,'"fixture-1"')
+  assert.ok(!posted.snapshot.includes('test-password')&&!posted.snapshot.includes('local-mock-key'))
+  await p.locator('[data-sync-tab=git]').click()
+  await p.locator('#git-log').click()
+  await p.getByText('测试提交',{exact:true}).waitFor()
+  assert.deepEqual(err,[]);assert.deepEqual(network,[])
+  console.log('PASS settings live preview; AI discovery, test, privacy, direct edit/undo and safe mode; sync review, conditional upload and credentials exclusion; Git log mock')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})
+

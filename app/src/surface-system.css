@@ -1,0 +1,114 @@
+/* Pointer hover uses foreground only. Selected, focus, drag and tooltip surfaces keep their own styling. */
+@media screen {
+ :root{--access-read:#45556b;--access-review:#155f76;--access-auto:#6345a4;--access-trust:#905000;--workspace-card-radius:14px;--workspace-shadow:0 0 0 1px var(--edge),0 3px 10px #25163808}
+ :root[data-theme=dark]{--access-read:#c1cbd9;--access-review:#8bd9e8;--access-auto:#ceb9ff;--access-trust:#ffcb89}
+ @media(prefers-color-scheme:dark){:root[data-theme=system]{--access-read:#c1cbd9;--access-review:#8bd9e8;--access-auto:#ceb9ff;--access-trust:#ffcb89}}
+ :is(#tabs .tab .icon-btn,.folder-tools .icon-btn,.ink-copilot-icon,.cp-subhead button,.fold-select,.side-primary .logo,.cp-note-chip.suggested button:last-child){border-radius:50%}
+ .cp-chip.suggested{border-radius:999px;overflow:hidden}
+ .ag-settings details>summary,#ink-update .update-fold>summary{border-radius:inherit}
+ .ag-settings details[open]>summary,#ink-update .update-fold[open]>summary{border-end-start-radius:0;border-end-end-radius:0}
+
+ #tabs-line .tab-scroll{flex:none;align-self:center;width:23px;height:25px;border-radius:999px;color:var(--muted)}
+ #tabs-line .tab-scroll[aria-disabled=true]{opacity:.34}
+ :root[data-tab-layout=scroll] #tabs-line #tabs{flex-wrap:nowrap;overscroll-behavior-x:contain}
+ :root[data-tab-layout=scroll] #tabs .tab{flex:0 0 auto;min-width:106px;max-width:218px;border-radius:10px 10px 0 0}
+ #app.focus #tabs-line .tab-scroll{display:none}
+ #ink-copilot .cp-return span{display:none}
+ body.cp-open #workspace,body.cp-open #ink-copilot{border-radius:var(--workspace-card-radius);box-shadow:var(--workspace-shadow)}
+ #ink-copilot .cp-head{min-height:40px;height:48px;padding-inline:var(--cp-pad)}
+ #ink-copilot .cp-modebar{align-items:center;gap:6px;margin-bottom:8px}
+ #ink-copilot #cp-work-mode{background:var(--sidebar);border:1px solid var(--edge);border-radius:10px;padding:2px;gap:1px}
+ #ink-copilot #cp-work-mode button{border-radius:7px;padding:0 10px;height:26px}
+ #ink-copilot #cp-work-mode button[aria-selected=true]{background:var(--paper);color:var(--brand-ink);box-shadow:0 1px 3px #19203420;font-weight:650}
+ #ink-copilot [data-picker=effort].cp-picker{width:min(208px,calc(100% - 16px));padding:6px 8px;border-radius:12px;overflow:auto;max-height:min(var(--cp-popup-height,120px),120px)}
+ #ink-copilot [data-picker=effort] .cp-list{display:flex;align-items:stretch;gap:1px;overflow-x:auto;border:1px solid var(--edge);border-radius:8px;padding:2px}
+ #ink-copilot [data-picker=effort] .cp-list button{display:inline-flex;justify-content:center;flex:1 0 auto;min-width:max-content;min-height:29px;padding:3px 5px;border-radius:6px;white-space:nowrap;font-size:12px}
+ #ink-copilot [data-picker=effort] .cp-list button[aria-pressed=true]{background:var(--brand-soft);color:var(--brand-ink);font-weight:650}
+ [data-cp-permission=readonly],#cp-access[data-value=readonly],[data-ag-choice=permission][data-value=readonly]{--tone:var(--access-read)}
+ [data-cp-permission=confirm],#cp-access[data-value=confirm],[data-ag-choice=permission][data-value=confirm]{--tone:var(--access-review)}
+ [data-cp-permission=auto],#cp-access[data-value=auto],[data-ag-choice=permission][data-value=auto]{--tone:var(--access-auto)}
+ [data-cp-permission=trust],#cp-access[data-value=trust],[data-ag-choice=permission][data-value=trust]{--tone:var(--access-trust)}
+ #ink-copilot #cp-access[data-value],#ink-copilot #cp-picker[data-picker=access] button[data-cp-permission][aria-pressed],.ag-settings button[data-ag-choice=permission][data-value]{color:var(--tone,var(--ink))}
+ #ink-copilot #cp-picker[data-picker=access] button[data-cp-permission]{border-inline-start:3px solid transparent;border-radius:7px;grid-template-columns:auto minmax(0,1fr) auto}
+ #ink-copilot #cp-picker[data-picker=access] button[data-cp-permission][aria-pressed=true],#ink-copilot #cp-access[data-value],.ag-settings button[data-ag-choice=permission][aria-pressed=true]{background:color-mix(in srgb,var(--tone) 12%,var(--paper));border-color:var(--tone)}
+ #ink-copilot #cp-picker[data-picker=access] button[data-cp-permission][aria-pressed=true]::after{content:'✓';grid-column:3;grid-row:1/3;align-self:center;font-weight:bold}
+ #ink-copilot .cp-compose{background:var(--paper);border-radius:12px;box-shadow:none}
+ @media(min-width:700px){body.cp-open #ink-copilot{background:var(--paper);border:0}}
+ /* A compact window is not a desktop plus a floating drawer. Keep the title
+    strip accessible but show one complete content card with an explicit return. */
+ @media(min-width:600px) and (max-width:699px){
+  body.cp-open{--cp-width:clamp(288px,46vw,316px)}
+  body.cp-open #app{width:calc(100% - var(--cp-width))}
+  body.cp-open #app main{padding:0 9px 12px 8px}
+  .ink-integrated-frame body.cp-open #tabs-line{padding-inline-end:0}
+  body.cp-open #ink-copilot,.ink-integrated-frame body.cp-open #ink-copilot{inset:var(--cp-top,46px) 12px 12px auto;height:auto;width:calc(var(--cp-width) - 12px);border:0}
+ }
+ @media(max-width:599px){
+  body.cp-open #app{width:100%}
+  body.cp-open #workspace,body.cp-open #app #sidebar{visibility:hidden;pointer-events:none}
+  body.cp-open #ink-copilot,.ink-integrated-frame body.cp-open #ink-copilot{inset:var(--cp-top,45px) 8px 8px;height:auto;width:auto;max-width:none;border:0}
+  #ink-copilot .cp-divider{display:none}
+  #ink-copilot .cp-return{width:auto;padding:0 7px;border-radius:7px}
+  #ink-copilot .cp-return span{display:inline;font-size:12px}
+ }
+ @media(forced-colors:active){#cp-work-mode button[aria-selected=true],#cp-picker button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-2px}}
+}
+.ink-sync-policy{display:grid;gap:3px;padding:9px 12px;margin-block:9px;border-inline-start:3px solid var(--guide);border-radius:0 8px 8px 0;background:var(--brand-wash);font-size:13px;line-height:1.5}
+.ink-sync-policy small{color:var(--muted)}#sync-schedule-review{margin-bottom:7px}
+
+@container workspace (width<480px){
+ :root[data-tab-layout=scroll] #tabs .tab{min-width:88px;max-width:164px}
+}
+#tabs-line .tab-scroll[hidden]{display:none}
+
+/* Fixed to the same notebook scale even inside nested prose. Text-run styles remain in charge of explicit formatting. */
+.ProseMirror h1{font-size:calc(var(--base) * var(--ink-h1))}
+.ProseMirror h2,.ink-style-preview>h2{font-size:calc(var(--base) * var(--ink-h2))}
+.ProseMirror h3{font-size:calc(var(--base) * var(--ink-h3))}
+.ProseMirror h4{font-size:calc(var(--base) * var(--ink-h4))}
+.ProseMirror h5{font-size:calc(var(--base) * var(--ink-h5))}
+.ProseMirror h6{font-size:calc(var(--base) * var(--ink-h6))}
+
+@media screen{
+ /* Center visible text independently of where the close icon begins. Keep
+    the close slot and all tab width/scroll calculations unchanged. */
+ #tabs .tab>button:first-child{justify-content:center}
+ #tabs .tab>button:first-child span{text-align:center}
+ #modal.tasks-dialog .task-rows{box-sizing:border-box;height:clamp(130px,50vh,345px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scroll-padding-block:4px}
+ #modal.tasks-dialog .task-view{min-width:0}
+ .ProseMirror .ink-code[data-capped=true] pre{
+   overflow:auto;
+   max-block-size:calc(var(--code-display-rows) * 21.87px + 31px);
+   max-block-size:calc(var(--code-display-rows) * 1lh + 31px);
+ }
+ .ProseMirror .ink-code[data-capped=true] pre::-webkit-scrollbar-thumb{background:var(--ink-scroll-thumb)}
+ #editor-submenu .code-height-controls{display:grid;gap:8px;padding:7px 10px}
+ #editor-submenu .code-height-controls input{width:100%;accent-color:var(--brand)}
+ #editor-submenu .code-height-controls div{display:flex;justify-content:space-between;color:var(--muted)}
+ #editor-submenu #code-height-value{margin-left:7px;color:var(--brand-ink);font-weight:650}
+ #ink-copilot #cp-effort[data-effort-tone]{--effort-color:#475569}
+ #ink-copilot #cp-effort[data-effort-tone=none]{--effort-color:#625467}
+ #ink-copilot #cp-effort[data-effort-tone=low]{--effort-color:#075b60}
+ #ink-copilot #cp-effort[data-effort-tone=medium]{--effort-color:#174f91}
+ #ink-copilot #cp-effort[data-effort-tone=high]{--effort-color:#633aa6}
+ #ink-copilot #cp-effort[data-effort-tone=max]{--effort-color:#84460c}
+ :root[data-theme=dark] #ink-copilot #cp-effort[data-effort-tone]{--effort-color:#cad3e1}
+ :root[data-theme=dark] #ink-copilot #cp-effort[data-effort-tone=none]{--effort-color:#d8bddf}
+ :root[data-theme=dark] #ink-copilot #cp-effort[data-effort-tone=low]{--effort-color:#89e2d4}
+ :root[data-theme=dark] #ink-copilot #cp-effort[data-effort-tone=medium]{--effort-color:#a3d2ff}
+ :root[data-theme=dark] #ink-copilot #cp-effort[data-effort-tone=high]{--effort-color:#d5beff}
+ :root[data-theme=dark] #ink-copilot #cp-effort[data-effort-tone=max]{--effort-color:#ffce94}
+ @media(prefers-color-scheme:dark){
+  :root[data-theme=system] #ink-copilot #cp-effort[data-effort-tone]{--effort-color:#cad3e1}
+  :root[data-theme=system] #ink-copilot #cp-effort[data-effort-tone=none]{--effort-color:#d8bddf}
+  :root[data-theme=system] #ink-copilot #cp-effort[data-effort-tone=low]{--effort-color:#89e2d4}
+  :root[data-theme=system] #ink-copilot #cp-effort[data-effort-tone=medium]{--effort-color:#a3d2ff}
+  :root[data-theme=system] #ink-copilot #cp-effort[data-effort-tone=high]{--effort-color:#d5beff}
+  :root[data-theme=system] #ink-copilot #cp-effort[data-effort-tone=max]{--effort-color:#ffce94}
+ }
+ #ink-copilot .cp-controls #cp-effort[data-effort-tone]{
+   color:var(--effort-color);
+   background:color-mix(in srgb,var(--effort-color) 13%,var(--paper));
+   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--effort-color) 36%,var(--paper));
+ }
+}

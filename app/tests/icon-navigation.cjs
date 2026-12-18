@@ -1,0 +1,36 @@
+const assert=require('node:assert/strict'),{chromium}=require('playwright')
+const {resolve}=require('node:path'),{pathToFileURL}=require('node:url')
+;(async()=>{
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined})
+ try{
+  for(const width of [1450,860]){
+   const page=await browser.newPage({viewport:{width,height:680},offline:true})
+   const l=s=>page.locator(s),button=a=>l(`#sidebar [data-act="${a}"]`).first()
+   await page.goto(pathToFileURL(resolve('dist/index.html')).href)
+   await l('.ProseMirror').waitFor()
+   const toolbar=await l('.side-primary,.side-navigation #shortcuts').evaluateAll(els=>els.map(e=>[...e.children].map(n=>({text:n.textContent.trim(),title:n.title||n.firstElementChild?.title,y:n.getBoundingClientRect().top}))))
+   assert.equal(toolbar.length,2)
+   for(const row of toolbar){assert.equal(row.length,5);for(const item of row){assert.equal(item.text,'');assert(item.title)}}
+   assert(Math.max(...toolbar[0].map(x=>x.y))<Math.min(...toolbar[1].map(x=>x.y)))
+   assert.match(await button('all').getAttribute('title'),/\d+ 篇.*Alt \+ 1/)
+   assert.match(await button('tasks').getAttribute('aria-label'),/\d+ 项未完成.*Alt \+ 4/)
+   await page.keyboard.press('Alt+5')
+   await l('#modal').waitFor()
+   await page.keyboard.press('Escape')
+   await page.keyboard.press('Alt+t')
+   assert.match(await l('#modal-title').innerText(),/模板/)
+   await page.keyboard.press('Escape')
+   const more=l('.context-actions [data-act=more]')
+   await more.click()
+   const [anchor,menu]=await Promise.all([more.boundingBox(),l('#popup').boundingBox()])
+   assert(Math.abs(anchor.x+anchor.width-menu.x-menu.width)<11)
+   assert(menu.y>=anchor.y+anchor.height-1||menu.y+menu.height<=anchor.y+1)
+   await l('#popup [data-act=export-formats]').click()
+   const child=await l('#library-submenu').boundingBox()
+   assert(child.x>=0&&child.x+child.width<=width)
+   assert(child.x+child.width<menu.x+1||child.x>menu.x+menu.width-1)
+   await page.close()
+  }
+  console.log('PASS two icon rows, counts and shortcuts; right-aligned More and side flyout on two viewport widths')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})
