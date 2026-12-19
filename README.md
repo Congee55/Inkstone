@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/Congee55/Inkstone/releases/download/v0.2.23/Inkstone-0.2.23-Setup-x64.exe">下载 Windows 安装版</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#ai-智能体">AI 智能体</a>　·　<a href="#功能一览">功能一览</a>　·　<a href="#数据与隐私">数据与隐私</a></strong><br>
+  <strong><a href="https://github.com/Congee55/Inkstone/releases/download/v0.2.23/Inkstone-0.2.23-Setup-x64.exe">下载 Windows 安装版</a>　·　<a href="#宣传片">观看宣传片</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#ai-智能体">AI 智能体</a>　·　<a href="#功能一览">功能一览</a>　·　<a href="#数据与隐私">数据与隐私</a></strong><br>
   <sub>Windows 10 / 11 x64　·　离线可写　·　GPL-3.0</sub>
 </p>
 
@@ -19,6 +19,14 @@
   </picture><br>
   <sub>砚记实际界面 · 合成示例笔记 · 未向模型发送内容</sub>
 </p>
+
+## 宣传片
+
+**《开场前的最后一件事》** · 1 分 12 秒
+
+从整理活动资料，到让 AI 找出签到提醒，再确认写回笔记。视频使用砚记实际界面，AI 回复与远端同步为演示。
+
+https://github.com/user-attachments/assets/20c95714-b2c7-4ebf-b7ea-4547175e9c50
 
 ## 快速开始
 
