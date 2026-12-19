@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/Congee55/Inkstone/releases/download/v0.2.23/Inkstone-0.2.23-Setup-x64.exe">下载 Windows 安装版</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#ai-智能体">AI 智能体</a>　·　<a href="#数据与隐私">数据与隐私</a></strong><br>
+  <strong><a href="https://github.com/Congee55/Inkstone/releases/download/v0.2.23/Inkstone-0.2.23-Setup-x64.exe">下载 Windows 安装版</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#ai-智能体">AI 智能体</a>　·　<a href="#功能一览">功能一览</a>　·　<a href="#数据与隐私">数据与隐私</a></strong><br>
   <sub>Windows 10 / 11 x64　·　离线可写　·　GPL-3.0</sub>
 </p>
 
@@ -22,7 +22,7 @@
 
 ## 快速开始
 
-**[安装版 EXE](https://github.com/Congee55/Inkstone/releases/download/v0.2.23/Inkstone-0.2.23-Setup-x64.exe)** · **[便携版 ZIP](https://github.com/Congee55/Inkstone/releases/download/v0.2.23/Inkstone-0.2.23-Windows-x64.zip)** · [SHA-256](https://github.com/Congee55/Inkstone/releases/download/v0.2.23/Inkstone-0.2.23-SHA256SUMS.txt) · [对应源码与依赖](https://github.com/Congee55/Inkstone/releases/tag/v0.2.23)
+**[安装版 EXE](https://github.com/Congee55/Inkstone/releases/download/v0.2.23/Inkstone-0.2.23-Setup-x64.exe)** · **[便携版 ZIP](https://github.com/Congee55/Inkstone/releases/download/v0.2.23/Inkstone-0.2.23-Windows-x64.zip)** · [SHA-256](https://github.com/Congee55/Inkstone/releases/download/v0.2.23/Inkstone-0.2.23-SHA256SUMS.txt) · [对应源码 ZIP](https://github.com/Congee55/Inkstone/releases/download/v0.2.23/Inkstone-0.2.23-Source.zip) · [其他发布文件](https://github.com/Congee55/Inkstone/releases/tag/v0.2.23)
 
 1. 在 Windows 10 / 11 x64 上运行安装版，或完整解压便携版后打开 `Inkstone.exe`。需安装 Microsoft Edge WebView2 Runtime。
 2. 打开砚记，用一个空的本机笔记库开始试写。不需要账号，也不用先配置 AI。
@@ -45,10 +45,6 @@ npm ci
 
 </details>
 
-## 把笔记写成自己的资料库
-
-会议记录、阅读划线和项目决定不必散落在多个服务里。砚记把每篇笔记及其附件保存在本机。你可以把结论连回原始讨论，日后不仅找得到结果，也能回到当时为什么这样决定。
-
 ## AI 智能体
 
 问答和执行分开。想回顾一个决策，可以在「对话」里引用两篇记录，问「当时为什么没有选方案 B？」；想把结论整理成一小节，再切换「智能体」，指定写回哪篇笔记。
@@ -56,6 +52,77 @@ npm ci
 - **先选资料。** 可以引用笔记、选文和支持的本机附件；不添加引用时，这次任务不会自动读你的笔记库。
 - **再定权限。** 「只读模式」不改原文；「全部确认」可以先看修改预览。有撤销记录的操作可以撤回。
 - **模型按需接入。** 使用 AI 需要配置所选模型；智能体另需本机 OpenCode。不配置仍可正常写笔记。
+
+<p align="center">
+  <img src="docs/images/showcase/ai-workbench.webp" width="1080" alt="AI 工作台对引用的示例笔记生成修改预览，等待用户点确认执行。"><br>
+  <sub>虚构演示笔记 · 模拟模型结果 · 停在修改预览，未执行写入</sub>
+</p>
+
+## 功能一览
+
+### 笔记管理
+
+用文件夹、标签和星标把笔记放在找得到的地方。日常写作可以开多个标签页；项目结束时，在笔记库中多选几篇，一次移动、打标签或加星标。需要追溯结论时，再沿双链回到原始资料。
+
+<details>
+<summary>查看示例主页与笔记管理截图</summary>
+
+![松岚书店的项目首页：左侧是分类笔记，正文有活动安排、折叠记录和待办](docs/images/showcase/project-home.webp)
+
+![在笔记库中选中三篇笔记，打开移动、星标和标签等批量操作](docs/images/showcase/note-management.webp)
+
+</details>
+
+### 日记与任务清单
+
+- **日记按月归档。** 点击「今日笔记」或按 `Alt + 3`，直接跳到当天；同一个月写在一篇笔记里，最新一天在最上面。
+- **任务写在原文里。** 按 `Alt + 4` 汇总各篇笔记里的待办，切换「未完成 / 已完成」，点一项就能回到它所属的笔记。
+
+<details>
+<summary>查看按月日记与跨笔记任务清单</summary>
+
+![十二月日记按天分节，最新日期在上](docs/images/showcase/monthly-journal.webp)
+
+![跨笔记任务清单可以按完成状态筛选，并显示每项任务来自哪篇笔记](docs/images/showcase/task-list.webp)
+
+</details>
+
+### 模板、折叠块与代码块
+
+内置日记、阅读笔记、会议纪要和项目复盘模板，也可以新建、编辑自己的模板。模板在光标处或选区末尾插入，保留原文，可撤销。长篇记录可以把细节收进折叠块；长代码可右键设置显示高度（0 为不限高），超出时在块内滚动，复制仍会取得完整代码。
+
+<details>
+<summary>查看模板、折叠块和代码块截图</summary>
+
+![插入模板面板，含四个内置模板与两个自定义模板](docs/images/showcase/templates.webp)
+
+![两个自定义折叠块分别为收起与展开状态](docs/images/showcase/collapsible-blocks.webp)
+
+![右键代码块，设置显示高度为八行](docs/images/showcase/code-block-height.webp)
+
+</details>
+
+### 同步与本机 Git
+
+不启用同步也能独立使用。需要同步时，可配置自己的 WebDAV 或 S3/R2 目标；也可以用本机 Git 保留版本。拉取和恢复前先查看待合并变更。开启自动同步后，只上传已保存的新增和编辑；遇到远端版本变化或本机删除时暂停，留给你手动核对。
+
+<details>
+<summary>查看本机 Git 恢复预览与自动同步暂停</summary>
+
+![本机 Git 的恢复预览，显示两项待确认的合并变更](docs/images/showcase/sync-preview.webp)
+
+![模拟远端版本变化后自动同步暂停，提示只上传已保存的笔记](docs/images/showcase/sync-paused.webp)
+
+两图使用模拟数据，未连接或修改真实同步服务。
+
+</details>
+
+<details>
+<summary>查看砚记宣传封面</summary>
+
+![砚记 Inkstone 宣传封面：在本地写笔记，让 AI 整理资料](docs/images/showcase/inkstone-promo-cover.webp)
+
+</details>
 
 ## 数据与隐私
 
