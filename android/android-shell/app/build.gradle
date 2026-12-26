@@ -1,0 +1,101 @@
+import java.security.KeyStore
+import java.security.MessageDigest
+
+plugins { id 'com.android.application' }
+
+def releaseInputs = [
+    store : System.getenv('INKSTONE_ANDROID_KEYSTORE'),
+    storePassword : System.getenv('INKSTONE_ANDROID_STORE_PASSWORD'),
+    alias : System.getenv('INKSTONE_ANDROID_KEY_ALIAS'),
+    keyPassword : System.getenv('INKSTONE_ANDROID_KEY_PASSWORD'),
+]
+def hasReleaseInputs = releaseInputs.values().every { it != null && !it.isEmpty() }
+def releasePin = rootProject.file('signing-release.sha256')
+def signingError = '正式 APK 未签发：需使用项目外的长期发布密钥并锁定其证书 SHA-256。'
+def verifyInkstoneReleaseIdentity = tasks.register('verifyInkstoneReleaseIdentity') {
+    doLast {
+        if (!hasReleaseInputs || !releasePin.isFile()) throw new GradleException(signingError)
+        def pin = releasePin.getText('UTF-8').trim().toLowerCase(Locale.ROOT)
+        def sourceRoot = rootProject.projectDir.parentFile.canonicalFile.toPath()
+        def keyFile = new File(releaseInputs.store)
+        if (!(pin ==~ /[0-9a-f]{64}/) || !keyFile.isAbsolute() || !keyFile.isFile() ||
+            keyFile.canonicalFile.toPath().startsWith(sourceRoot)) throw new GradleException(signingError)
+        def identity
+        char[] storePassword = releaseInputs.storePassword.toCharArray()
+        try {
+            def ks = KeyStore.getInstance(keyFile, storePassword)
+            if (ks.isKeyEntry(releaseInputs.alias)) {
+                def cert = ks.getCertificate(releaseInputs.alias)
+                if (cert instanceof java.security.cert.X509Certificate &&
+                    !cert.subjectX500Principal.name.toLowerCase(Locale.ROOT).contains('cn=android debug')) {
+                    identity = MessageDigest.getInstance('SHA-256').digest(cert.encoded).encodeHex().toString()
+                }
+            }
+        } catch (Exception ignored) {
+            throw new GradleException('无法读取长期发布证书；请在本机核对密钥库和别名。')
+        } finally {
+            java.util.Arrays.fill(storePassword, (char)0)
+        }
+        if (identity != pin) throw new GradleException('长期发布证书不匹配，未签发 APK。')
+    }
+}
+android {
+    sourceSets { main.assets.srcDir("src/main/coldreader") }
+    namespace 'io.github.congee55.inkstone.android'
+    packaging { jniLibs { useLegacyPackaging = true } }
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+    defaultConfig {
+        applicationId 'io.github.congee55.inkstone'
+        minSdk 26
+        targetSdk 35
+        versionCode 14
+        versionName '0.1.13'
+        resValue 'string', 'app_label', '砚记'
+    }
+    signingConfigs {
+        if (hasReleaseInputs) {
+            inkstoneRelease {
+                storeFile file(releaseInputs.store)
+                storePassword releaseInputs.storePassword
+                keyAlias releaseInputs.alias
+                keyPassword releaseInputs.keyPassword
+                enableV2Signing true
+                enableV3Signing true
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            applicationIdSuffix '.debug'
+        }
+        release {
+            debuggable false
+            if (hasReleaseInputs) signingConfig signingConfigs.inkstoneRelease
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+dependencies {
+    implementation 'com.google.android.gms:play-services-auth:21.4.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.work:work-runtime:2.10.1'
+}
+
+// Fail instead of packaging an Android shell with no editor.
+tasks.register('verifyInkstoneAssets') {
+    def entry = file('src/main/assets/index.html')
+    inputs.file(entry)
+    doLast {
+        if (!entry.isFile() || entry.length() < 1_000_000) {
+            throw new GradleException('Missing responsive Inkstone asset. Generate it using ../frontend/build.py.')
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn('verifyInkstoneAssets') }
+
+tasks.matching { it.name == 'preReleaseBuild' }.configureEach { dependsOn(verifyInkstoneReleaseIdentity) }

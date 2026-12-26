@@ -1,0 +1,13 @@
+android-shell/.gradle/
+android-shell/local.properties
+android-shell/app/build/
+android-shell/build/
+android-shell/app/src/main/assets/index.html
+android-shell/app/src/main/jniLibs/
+*.apk
+*.aab
+*.jks
+*.p12
+*.keystore
+*.pem
+.env

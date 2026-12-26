@@ -1,0 +1,16 @@
+{
+  "applicationId": "io.github.congee55.inkstone",
+  "javaNamespace": "io.github.congee55.inkstone.android",
+  "versionName": "0.1.13",
+  "versionCode": 14,
+  "status": "source-ready-apk-and-migration-test-pending",
+  "updateMode": "separate-install-and-user-controlled-migration",
+  "replacesLegacyPackage": false,
+  "legacyApplicationId": "io.github.congee55.inkstone.android",
+  "publisherCertificateSha256": "97581ad0245aab289d954c22212df08d12486af188ef7dc8f727d979909cc0e7",
+  "generatedInputs": {
+    "app/src/main/assets/index.html": "705bc242b5616beda4a127c60a9434503478de72fa971b7e19b194b29cf452c4",
+    "app/src/main/jniLibs/arm64-v8a/libinkworker.so": "2bbea9a56782f70bbe5195f209e9686a1c0fef83a7a5b19281ccbf8b7d35e9c7",
+    "app/src/main/jniLibs/x86_64/libinkworker.so": "7b77b83398827d7753d38517f6b7831ffc22ce0be5ad3429f0baecc70931160b"
+  }
+}
