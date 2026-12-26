@@ -14,16 +14,17 @@ const inEditor=(target,editor)=>target instanceof HTMLElement&&editor?.view?.dom
 const matches=(a,b)=>a&&b&&a.editor===b.editor&&a.doc===b.doc&&a.selection.eq(b.selection)
 const snapshot=editor=>editor&&!editor.isDestroyed?{editor,doc:editor.state.doc,selection:editor.state.selection}:null
 
-export function editorMiniHTML(ed){
+export function editorMiniHTML(ed,hiddenTools=[]){
   const {active}=selectionFormat(ed.state)
-  const btnMini=(action,label,i)=>btn(action,label,i,'aria-pressed="'+Boolean(active[action])+'"',16)
-  return btnMini('bold','选中文字加粗','Bold')+btnMini('italic','选中文字斜体','Italic')+
-    btnMini('underline','选中文字下划线','Underline')+
-    '<span class="mini-divider" aria-hidden="true"></span>'+
-    btn('sizes','字号','AArrowUp','',16)+btn('color','文字颜色','Palette','',16)+btn('background','文字背景色','Highlighter','',16)+
-    '<span class="mini-divider" aria-hidden="true"></span>'+
-    btn('editor-copy-selection','复制选中文字','Copy','',16)+
-    btn('ai-selection','用 AI 处理选区','Sparkles','',16)
+  const hidden=new Set(Array.isArray(hiddenTools)?hiddenTools:[])
+  const groups=[
+    [['bold','选中文字加粗','Bold'],['italic','选中文字斜体','Italic'],['underline','选中文字下划线','Underline']],
+    [['sizes','字号','AArrowUp','font'],['color','文字颜色','Palette'],['background','文字背景色','Highlighter']],
+    [['editor-copy-selection','复制选中文字','Copy'],['ai-selection','用 AI 处理选区','Sparkles']]
+  ]
+  return groups.map(group=>group.filter(([act,,,key])=>!hidden.has(key||act)).map(([act,label,glyph])=>
+    btn(act,label,glyph,['bold','italic','underline'].includes(act)?'aria-pressed="'+Boolean(active[act])+'"':'',16)
+  ).join('')).filter(Boolean).join('<span class="mini-divider" aria-hidden="true"></span>')
 }
 
 function sameContent(ed,initial){
@@ -147,7 +148,7 @@ function contextPosition(ed,e){
   return selection
 }
 
-export function setupEditorContext({getEditor,renderMenu,renderBranch}){
+export function setupEditorContext({getEditor,renderMenu,renderBranch,getHidden=()=>[]}){
   const shell=$('#editor'),paper=$('#paper')
   const mini=document.createElement('div'),menu=document.createElement('div')
   mini.id='editor-mini';mini.className='editor-floating';mini.hidden=true;mini.setAttribute('role','toolbar')
@@ -189,12 +190,16 @@ export function setupEditorContext({getEditor,renderMenu,renderBranch}){
     const useHead=cur.selection.head===cur.selection.from?start:end
     const edge=clipEnds(start,sc)?start:clipEnds(end,sc)?end:clipEnds(useHead,sc)?useHead:null
     if(!edge){mini.hidden=true;return}
-    const html=editorMiniHTML(ed)
+    const html=editorMiniHTML(ed,getHidden())
     if(html!==miniHTML){mini.innerHTML=html;miniHTML=html}
+    if(!html){mini.hidden=true;return}
+    const left=Math.max(8,sc.left+5),right=Math.min(sc.right-5,innerWidth-9)
+    if(right-left<40){mini.hidden=true;return}
+    mini.style.setProperty('--mini-cap',right-left+'px')
     mini.hidden=false
     const w=mini.offsetWidth,h=mini.offsetHeight
     const y=edge.top-h-8>=sc.top+4?edge.top-h-8:Math.min(sc.bottom-h-5,Math.max(start.bottom,end.bottom)+8)
-    mini.style.left=clamp(edge.left-16,Math.max(8,sc.left+5),Math.min(sc.right-5,innerWidth-9)-w)+'px'
+    mini.style.left=clamp(edge.left-16,left,right-w)+'px'
     mini.style.top=clamp(y,sc.top+4,sc.bottom-h-4)+'px'
   }
   function sync(ed=getEditor()){

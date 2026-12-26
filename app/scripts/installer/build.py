@@ -218,7 +218,7 @@ def main():
             "RT_MANIFEST":{"#1":{"0000":"wizard.manifest"}}
         }),encoding="utf-8")
         native = {k:v for k,v in os.environ.items() if k not in ("GOOS","GOARCH","CGO_ENABLED")}
-        subprocess.run(["go", "run", "github.com/tc-hib/go-winres@v0.3.3", "make",
+        subprocess.run(["go", "-C", str(ROOT/"scripts/tools/go-winres"), "run", "-mod=readonly", "github.com/tc-hib/go-winres", "make",
                         "--in", str(stage/"wizard.json"), "--arch","amd64",
                         "--out", str(stage/"wizard")], cwd=ROOT, env=native, check=True)
         syso = stage/"wizard_windows_amd64.syso"
@@ -227,8 +227,8 @@ def main():
         # without modifying sources, even during concurrent builds.
         pkg = stage / "scripts" / "installer" / "pathguard"
         pkg.mkdir(parents=True)
-        for name in ("go.mod","go.sum"):
-            shutil.copyfile(ROOT/name,stage/name)
+        (stage/"go.mod").write_text("module inkstone\n\ngo 1.27.5\n\nrequire golang.org/x/sys v0.51.0\n", encoding="utf-8")
+        shutil.copyfile(ROOT/"go.sum",stage/"go.sum")
         for source in (HERE/"pathguard").glob("*.go"):
             if not source.name.endswith("_test.go"):
                 shutil.copyfile(source,pkg/source.name)

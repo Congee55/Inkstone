@@ -7,7 +7,7 @@ import {element as W,textExtensions as textKinds,docExtensions,previewText,previ
 import {icon,toast,modal,closeModal} from './ui.js'
 import {placeAssetNodes} from './asset-placement.js'
 
-const LIMIT=10*1024*1024
+const LIMIT=64*1024*1024
 const ext=n=>n.split('.').pop().toLowerCase()
 // Never let an uploaded MIME type turn an HTML/source file into active content.
 const names=Object.assign(Object.create(null),{
@@ -36,14 +36,14 @@ async function resource(b,mime){
  return hasAssetVault()?{...await putAsset(b,mime,{image:false}),data:''}:{mime,size:b.length,data:base64(b),assetId:null}
 }
 async function importFile(f){
-  if(f.size>LIMIT)throw Error('单个附件不能超过 10 MB')
+  if(f.size>LIMIT)throw Error('单个附件不能超过 64 MB')
   const name=tidyName(f.name),b=new Uint8Array(await f.arrayBuffer())
   return {name,...await resource(b,names[ext(name)]||'application/octet-stream'),open:false}
 }
 export async function attachFiles(editor,files,retained){
   if(!editor?.isEditable||editor.isDestroyed||!files.length)return
   try{
-    if(files.length>10||files.reduce((s,f)=>s+f.size,0)>LIMIT*2)throw Error('单次最多 10 个附件，共 20 MB')
+    if(files.length>10||files.reduce((s,f)=>s+f.size,0)>80*1024*1024)throw Error('单次最多 10 个附件，共 80 MB')
     const all=await Promise.all(files.map(importFile))
     if(editor.isDestroyed||!editor.isEditable)return toast('已切换笔记或模式，没有插入附件。')
     const ok=placeAssetNodes(editor,all.map(attrs=>({type:'attachment',attrs})),retained)

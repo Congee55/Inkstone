@@ -15,7 +15,8 @@ const categories=[
  ['appearance','外观','Sun','主题 浅色 深色 自定义 明暗 强调色 颜色 透明度 标签页 布局 单排 滚动 多排 标题宽度 成列'],
  ['editor','编辑器','Pencil','笔记字体 中文字体 英文字体 西文字体 代码字体 自定义字体 等宽 字号 行距 行高 排版 宽度 字间距 对齐 段落 首行缩进 选区 工具栏 段落样式 引用 标题样式 下划线 大纲与折叠 文档大纲 标题 层级 标题折叠 展开 目录'],
  ['files','数据与存储','DatabaseBackup','文件与附件 储存 存储 保存 目录 日志 路径 附件 下载 OpenCode 备份与交换 导出与备份 markdown json zip yaml 自动 定期 备份 历史 恢复 导入 副本'],
- ['sync','同步与 Git','RefreshCcw','WebDAV S3 R2 对象存储 定期 自动 版本控制 GitHub Gitee'],
+ ['sync','同步与备份','RefreshCcw','WebDAV S3 R2 对象存储 定期 自动 版本历史 设备 GitHub'],
+ ['share-entry','公开分享','Globe','公开链接 分享服务'],
  ['network','网络与代理','Globe','HTTP SOCKS5 Windows 直连 PAC Clash Verge v2rayN Mihomo IP 端口 绕过 连接超时 网络诊断'],
  ['ai','AI 与智能体','Sparkles','助手 接口 模型 API 密钥 测试连接 OpenCode MCP Agent 工具 权限 规划 知识库 日志 撤销'],
  ['about','关于与更新','HelpCircle','关于 版本 更新 升级 软件 安装 便携 GitHub 反馈'],
@@ -40,9 +41,9 @@ function fontField(key,label,s){
 // document outline. Only the parent categories appear in the navigation.
 const pages={
  editor:[['editor','文字排版'],['style','段落样式'],['outline','大纲与折叠']],
- files:[['files','文件与附件'],['export','备份与交换']]
+ files:[['files','文件与附件'],['export','导入与导出'],['legacy-import','旧版数据迁移']]
 }
-const parentPage=id=>({style:'editor',outline:'editor',export:'files',agent:'ai'})[id]||id
+const parentPage=id=>({style:'editor',outline:'editor',export:'files','legacy-import':'files','local-versions':'sync',agent:'ai'})[id]||id
 const matchingPage=(category,filter)=>{
  if(!filter)return category
  const aliases=category==='editor'?[['style','段落样式 引用 标题样式 下划线'],['outline','大纲与折叠 文档大纲 标题层级 标题折叠 展开 目录']]:
@@ -197,6 +198,8 @@ export function openSettings(ctx,wanted){
   if(cat==='export'){
    html='<div class="ink-library-json"><strong>整库 JSON</strong><button class="neutral" type="button" data-act="backup-menu">JSON 备份与导入</button></div>'
   }
+  if(cat==='share-entry'){html='<div class="ink-setting-group"><h4>公开链接</h4><p>只分享你选择的笔记。同步凭据和备份不会公开。</p><button class="neutral" type="button" data-public-share-settings>管理当前笔记的公开链接</button></div>'}
+  if(cat==='legacy-import'||cat==='local-versions'){html=(cat==='local-versions'?'<button type="button" class="neutral" data-settings-page="sync">返回同步与备份</button>':'')+'<div id="sync-settings-panel"></div>'}
   if(cat==='sync'){
    html='<div id="sync-settings-panel"></div>'
   }
@@ -250,7 +253,8 @@ export function openSettings(ctx,wanted){
    toast('已恢复默认排版')
   })
   action('toolbar-reset',()=>{ctx.resetToolbar();toast('已恢复默认工具栏')})
-  if(cat==='sync')ctx.sync($('#sync-settings-panel',root))
+  if(cat==='sync'||cat==='legacy-import'||cat==='local-versions')ctx.sync($('#sync-settings-panel',root),cat==='legacy-import'?'gitee':cat==='local-versions'?'git':'')
+  if(cat==='share-entry')root.querySelector('[data-public-share-settings]').onclick=e=>{if(e.isTrusted)ctx.publicShare?.()}
   if(cat==='ai'){
    const pane=$('#ink-ai-pane',root)
    if(aiTab==='ai')stopProvider=bindProvider(pane,ctx)

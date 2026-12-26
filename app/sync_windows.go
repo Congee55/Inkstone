@@ -6,6 +6,9 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"encoding/json"
+	unified "inkstone/syncadapters/client"
+	"path/filepath"
 	"sync"
 	"time"
 )
@@ -44,19 +47,79 @@ func bindInkstoneSync(app syncNativeBinder, appRoot string) (func(), error) {
 	schedule := openSyncSchedule(appRoot, profiles, syncV2Store.Load, gate, client)
 	var pending sync.Mutex
 	var job *inkSyncJob
+	cloud := cloudSession{dir: filepath.Join(appRoot, "unified-cloud-grants-v1")}
+	resume := &winResumeStore{dir: filepath.Join(appRoot, "unified-connections-v1"), protect: windowsAIKeyCodec(true), unprotect: windowsAIKeyCodec(false)}
+	planGrant30:=r30new(appRoot,resume,&cloud)
+ if err:=r30stopNative(app,planGrant30);err!=nil{return nil,err}
+ var folderMu sync.Mutex
+	chosen := map[string]bool{}
+	if err := app.Bind("inkSyncPickRoot", func() string {
+		dir, err := pickVaultFolderNamed(0, "选择独立的同步目录（新建时须为空目录）")
+		if err != nil {
+			return ""
+		}
+		folderMu.Lock()
+		defer folderMu.Unlock()
+		chosen[dir] = true
+		return dir
+	}); err != nil {
+		return nil, err
+	}
 	run := func(ctx context.Context, q inkSyncRequest, generation uint64) (reply inkSyncReply) {
 		switch q.Action {
-		case "delta-check", "delta-prepare", "delta-push", "delta-pull", "delta-ready", "pull", "check":
+		case "delta-check", "delta-prepare", "delta-push", "delta-pull", "delta-ready", "pair-pull", "pair-ready", "pull", "check":
 			var finish func()
 			ctx, finish = schedule.beginTransfer(ctx, q.Provider)
 			defer finish()
 		}
 		var err error
 		switch q.Action {
+		case "unified":
+			var u unified.Request
+			if len(q.Unified) > 20<<20 || json.Unmarshal(q.Unified, &u) != nil || u.Local != q.VaultID {
+				return inkSyncReply{Error: "无效的同步请求。"}
+			}
+			if u.Op=="backup-plan30-state"||u.Op=="backup-plan30-stop"{if r,ok:=planGrant30.handle(ctx,u);ok{reply.Unified=r;break}}
+   if schedule.current().Enabled && u.Op != "persistent-state" && u.Op != "persistent-stop" && u.Op != "persistent-pause" && u.Op != "persistent-unpause" && u.Op != "resume-close" {
+				return inkSyncReply{Error: "请先关闭旧版定期同步。"}
+			}
+			if r,ok:=planGrant30.handle(ctx,u);ok{reply.Unified=r;break}
+   requested30:=u;defer func(){if out,ok:=reply.Unified.(unified.Reply);ok{planGrant30.invalidate(requested30,out.Error=="")}}()
+   if d,yes:=resume.draft29(&u);yes{reply.Unified=d;break}
+            result, handled, approvedFolder := resume.scopeFor(&u)
+			if handled {
+				reply.Unified = result
+				break
+			}
+			for _, dest := range []*unified.Request{&u, u.Target, u.Rollback} {
+				if dest != nil && dest.Provider == "folder" {
+					folderMu.Lock()
+					ok := chosen[dest.Endpoint]
+					folderMu.Unlock()
+					if !ok && !(dest == &u && approvedFolder) {
+						return inkSyncReply{Error: "请用系统选择器重新选择同步目录。"}
+					}
+				}
+			}
+			backupTicket30:=planGrant30.ticket()
+ observed := u // Keep the opaque native reference, never persist provider access tokens in a reconnect profile.
+			if blocked, ok := planGrant30.checkEnrollment(observed); ok {
+				reply.Unified = blocked
+				break
+			}
+			if result, handled := cloud.accept(ctx, &u); handled {
+				reply.Unified = result
+			} else {
+				native := unified.Run(ctx, filepath.Join(appRoot, "unified-sync"), u)
+				resume.observe(observed, native)
+ planGrant30.observe(observed,&native,backupTicket30)
+				reply.Unified = native
+			}
 		case "delta-check", "delta-prepare", "delta-push", "delta-pull", "delta-ready", "delta-ack", "delta-log":
 			q, err = profiles.resolve(q)
 			if err == nil {
 				delta.store = syncV2Store.Load()
+				q.Bidirectional = false // only pairStep may opt into this mode
 				reply, err = delta.run(ctx, q)
 			}
 		case "pull", "check":
@@ -72,6 +135,8 @@ func bindInkstoneSync(app syncNativeBinder, appRoot string) (func(), error) {
 			reply, err = profiles.manage(q)
 		case "git-log", "git-read":
 			reply, err = runInkGit(appRoot, q)
+		case "pair-pull", "pair-ready", "pair-ack":
+			reply, err = schedule.pairStep(ctx, delta, q)
 		case "schedule-enable":
 			err = schedule.configureAt(ctx, q, time.Now(), generation)
 		case "schedule-run":
@@ -147,7 +212,24 @@ func bindInkstoneSync(app syncNativeBinder, appRoot string) (func(), error) {
 				return inkSyncTicket{Error: syncUserError(e)}
 			}
 		}
-		timeout := deltaJobBudget(q.Action, q.Provider)
+		budgetAction := q.Action
+		if q.Action == "pair-pull" {
+			budgetAction = "delta-pull"
+		}
+		if q.Action == "pair-ready" {
+			budgetAction = "delta-ready"
+		}
+		timeout := deltaJobBudget(budgetAction, q.Provider)
+		if q.Action == "unified" {
+			var mode struct {
+				Op      string
+				Confirm bool
+			}
+			if len(q.Unified) <= 20<<20 {
+				_ = json.Unmarshal(q.Unified, &mode)
+			}
+			if mode.Op=="backup-plan30-run"||mode.Op=="backup-plan30-run-now"{mode.Op="backup"};timeout = unified.OperationBudget(mode.Op, mode.Confirm) + 5*time.Second
+		}
 		ctx, cancel := context.WithTimeout(root, timeout)
 		item := &inkSyncJob{id: hex.EncodeToString(nonce[:]), started: time.Now(), cancel: cancel}
 		job = item
@@ -196,11 +278,12 @@ func bindInkstoneSync(app syncNativeBinder, appRoot string) (func(), error) {
 	// in a goroutine and the approved renderer awaits this polling facade.
 	app.Init(`(()=>{
  let running="",lease="",starting=null;
- const launch=async request=>{
+ const launch=async (request,explicitLease)=>{
+   if(request?.action==='unified'&&request.unified?.Op==='backup-plan30-stop'&&request.unified?.Local===request.vaultId){return window.inkBackupStopPlan30(request.unified)}
    const start={cancel:false};
    starting=start;
    let ticket;
-   try{ticket=await window.inkSyncStart({...request,lease});}
+   try{ticket=await window.inkSyncStart({...request,lease:explicitLease===undefined?lease:explicitLease});}
    finally{if(starting===start)starting=null;}
    if(!ticket.id)return {ok:false,error:ticket.error||'无法启动同步任务。'};
    running=ticket.id;
@@ -227,6 +310,12 @@ func bindInkstoneSync(app syncNativeBinder, appRoot string) (func(), error) {
    }
  };
  Object.defineProperty(launch,"exclusive",{value:exclusive});
+ Object.defineProperty(launch,"exclusiveScoped",{value:async run=>{
+  const reply=await window.inkSyncReserve();
+  if(!reply.id)throw new Error(reply.error||"有同步操作正在运行。");
+  try{return await run(request=>launch(request,reply.id));}
+  finally{await window.inkSyncRelease(reply.id);}
+ }});
  Object.defineProperty(launch,"progress",{value:(diagnostics=false)=>window.inkSyncProgress(!!diagnostics)});
  Object.defineProperty(launch,"schedule",{value:Object.freeze({
   ready:()=>window.inkSyncVaultReady(),
@@ -239,6 +328,8 @@ func bindInkstoneSync(app syncNativeBinder, appRoot string) (func(), error) {
   }
  })});
  Object.defineProperty(launch,"delta",{value:true});
+ Object.defineProperty(launch,"unified",{value:true});
+ Object.defineProperty(launch,"pair",{value:true});
  Object.defineProperty(launch,"cancel",{value:()=>{
    if(starting)starting.cancel=true;
    return running?window.inkSyncCancel(running):!!starting;
@@ -257,5 +348,5 @@ func bindInkstoneSync(app syncNativeBinder, appRoot string) (func(), error) {
 		}
 	}()
 	bound = true
-	return func() { stop(); <-exited }, nil
+	return func() { stop(); <-exited; unified.ClosePairing() }, nil
 }

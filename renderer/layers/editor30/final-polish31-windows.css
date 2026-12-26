@@ -1,0 +1,6 @@
+
+/* SPDX-License-Identifier: GPL-3.0-only. Keep immediate backup together with secondary actions. */
+#settings-content .s30 .s28-local>.u30-final-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;order:4;padding:0}
+#settings-content .s30 .s28-local>.u30-final-actions button:not([hidden]){font-size:13px!important}
+#settings-content .s30 .s28-local>.u30-final-actions button[hidden]{display:none!important}
+html[data-theme=dark] #settings-content .s30 .s27-tabs button[aria-selected=true],html[data-theme=dark] #settings-content .s27-migration>.s27-tabs button[aria-selected=true]{color:color-mix(in srgb,var(--accent) 72%,var(--ink,CanvasText))!important}

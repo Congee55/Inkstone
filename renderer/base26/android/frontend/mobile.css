@@ -1,0 +1,128 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+@media screen {
+  body.ink-mobile { min-width:0; min-height:0; overscroll-behavior:none; }
+  .ink-mobile #app { height:var(--ink-mobile-height,100dvh); width:100%; min-width:0; }
+  .ink-mobile.cp-open #app { width:100%; }
+  .ink-mobile .mobile-only { display:none; }
+  .ink-mobile .mobile-preview-note { color:var(--muted); font-size:12px; line-height:1.45;
+    padding:0 12px; margin:6px 0; overflow-wrap:anywhere; }
+  .ink-mobile #window-caption, .ink-mobile #caption-drag { display:none!important; }
+  .ink-mobile #tabs-line { min-height:49px; height:auto; padding-block:0; }
+  .ink-mobile #tabs { flex:1; align-self:stretch; overflow-x:auto; min-height:48px; touch-action:pan-x; }
+  .ink-mobile #tabs .tab { max-width:180px; min-height:45px; }
+  .ink-mobile #tabs button { min-height:44px; }
+  .ink-mobile #tabs-line > [data-act=new], .ink-mobile #expand-side { width:48px; min-height:48px; margin:0; }
+  .ink-mobile .nav-row, .ink-mobile .note-line, .ink-mobile .folder-line { min-height:48px; font-size:14px; }
+  .ink-mobile .side-primary button, .ink-mobile .aside-base button { min-width:48px; min-height:48px; }
+  .ink-mobile .folder-line button:first-child { min-height:48px; }
+  .ink-mobile .tree-head { min-height:48px; }
+  .ink-mobile .tree-head button { min-width:44px; min-height:44px; }
+  .ink-mobile .context-bar { min-width:0; min-height:48px; height:auto; padding-inline:8px; gap:3px; }
+  .ink-mobile .context-actions button { min-height:48px; min-width:48px; }
+  .ink-mobile #toolbar { height:50px; min-height:50px; overflow:hidden; }
+  .ink-mobile #toolbar .tools-scroll { flex:1; min-width:0; overflow-x:auto; touch-action:pan-x; }
+  .ink-mobile #toolbar .tools { width:max-content; min-width:100%; gap:0; }
+  .ink-mobile #toolbar .tools button:not(.size-input button) { min-height:48px; min-width:48px; }
+  .ink-mobile #toolbar .toolbar-order button { width:48px; height:48px; }
+  .ink-mobile :is(.tools [data-act=table],.tools [data-act=image],.tools [data-act=redo],.tools [data-act=undo],.tools [data-act=orderedList],.tools [data-act=strike],.tools [data-act=underline]):not([hidden]) { display:inline-flex; }
+  .ink-mobile #paper { overscroll-behavior:contain; scrollbar-gutter:auto; }
+  .ink-mobile article { overflow-wrap:anywhere; min-width:0; }
+  .ink-mobile dialog[open] { max-width:calc(100vw - 12px); max-height:calc(var(--ink-mobile-height,100dvh) - 12px); overflow:auto; }
+  .ink-mobile #popup { max-height:calc(var(--ink-mobile-height,100dvh) - 12px); }
+  .ink-mobile #popup .menu-row, .ink-mobile .ink-outline-row { min-height:44px; }
+  .ink-mobile #ink-copilot { height:var(--ink-mobile-height,100dvh); }
+  .ink-mobile #ink-copilot .cp-head { min-height:49px; }
+  .ink-mobile #ink-copilot .cp-head button, .ink-mobile #ink-copilot .cp-controls button { min-height:48px; min-width:48px; }
+  .ink-mobile #ink-copilot .cp-dock { padding-bottom:max(6px, env(safe-area-inset-bottom)); }
+  .ink-mobile #ai-prompt { font-size:16px; }
+  .ink-mobile .cp-return span { display:inline; }
+  .ink-mobile .cp-return { white-space:nowrap; }
+  .ink-mobile .cp-reference-portal .cp-ref-nav button { min-height:42px; }
+}
+@media screen and (min-width:840px) and (min-height:480px) {
+  .ink-mobile:not(.cp-open) #sidebar { position:relative; box-shadow:none; min-width:225px; width:clamp(225px,27vw,310px); }
+  .ink-mobile:not(.cp-open) #app.no-side #sidebar { display:none; }
+  .ink-mobile.cp-open #ink-copilot { width:min(430px,55vw); }
+  .ink-mobile.cp-open #app { opacity:.55; }
+}
+@media screen and (max-width:839px), screen and (max-height:479px) {
+  html[data-mobile-screen=library] .ink-mobile #app > main,
+  html[data-mobile-screen=editor] .ink-mobile #app #sidebar { display:none!important; }
+  html[data-mobile-screen=library] .ink-mobile #app #sidebar { display:flex!important; position:relative;
+    width:100%; inset:auto; border:0; box-shadow:none; }
+  .ink-mobile .mobile-only { display:inline-flex; min-height:48px; justify-content:center; align-items:center;
+    font-size:13px; font-weight:600; color:var(--brand-ink); white-space:nowrap; padding-inline:9px; }
+  .ink-mobile #expand-side, .ink-mobile #sidebar [data-act=sidebar] { display:none!important; }
+  .ink-mobile .side-primary { display:flex; padding:4px 12px; }
+  .ink-mobile #mobile-editor { margin-left:auto; }
+  .ink-mobile .aside-base { padding-bottom:max(2px,env(safe-area-inset-bottom)); }
+  .ink-mobile .context-bar { justify-content:space-between; }
+  .ink-mobile .context-bar .history-controls { display:none; }
+  .ink-mobile #crumb { overflow:hidden; }
+  .ink-mobile .context-actions { max-width:100%; }
+  .ink-mobile article { width:calc(100% - 32px)!important; padding:18px 0 40px; }
+  .ink-mobile #title { font-size:clamp(22px,6vw,28px); }
+  .ink-mobile #workspace > #toolbar { order:3; }
+  .ink-mobile #workspace > #status-bar { order:4; min-width:0; padding-inline:6px; }
+  .ink-mobile #workspace > #status-bar > :is(#word-count,#link-count) { white-space:nowrap; }
+  .ink-mobile #workspace > #status-bar .reader-zoom-controls { display:none; }
+  .ink-mobile #ink-copilot { width:100%; border:0; box-shadow:none; }
+  .ink-mobile #ink-copilot .cp-divider { display:none; }
+  .ink-mobile #ink-copilot .cp-controls { flex-wrap:nowrap; }
+  .ink-mobile #ink-copilot .cp-compose { min-width:0; }
+  .ink-mobile #ink-copilot .cp-return { width:auto; padding-inline:5px; }
+  .ink-mobile #ink-copilot ~ * { overscroll-behavior:contain; }
+  .ink-mobile #popup.settings-menu { max-width:calc(100vw - 16px); }
+  .ink-mobile .cp-reference-portal .cp-ref-label { white-space:normal; }
+  .ink-mobile .cp-reference-portal .cp-ref-attachment { min-width:0; }
+  html.mobile-keyboard .ink-mobile #status-bar { display:none; }
+}
+@media screen and (max-width:360px) {
+  .ink-mobile .context-actions button { min-width:44px; }
+  .ink-mobile .side-primary button { min-width:44px; }
+  .ink-mobile #ink-copilot .cp-head button { min-width:43px; }
+}
+@media screen {
+  .ink-mobile #status-bar #save-state { display:inline-flex; min-height:32px; min-width:0; }
+  .ink-mobile #status-bar #save-state span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ink-mobile #mobile-batch { min-width:48px; padding-inline:5px; color:var(--brand-ink); }
+  .ink-mobile #mobile-batch[aria-pressed=true] { background:var(--brand-soft); }
+  .ink-mobile .library-batch button { min-width:42px; min-height:42px; }
+  .ink-mobile .mobile-ai-notice { flex:none; margin:0; padding:7px 10px; font-size:12px; background:var(--brand-wash); color:var(--brand-ink); }
+  .ink-mobile #mobile-announcement { position:fixed; z-index:50; inset:auto 8px 54px; padding:9px 12px; border-radius:9px;
+    max-width:480px; margin:auto; background:var(--paper); color:var(--ink); border:1px solid var(--edge);
+    box-shadow:var(--shadow); font-size:13px; text-align:center; }
+  .ink-mobile .mobile-reference-back { display:none; }
+  .ink-mobile [data-android-restricted] :is(.ai-presets,.ink-setting-field,.ink-model-field,.ink-key-option,#ai-model-list) { display:none; }
+}
+@media screen and (max-width:599px) {
+  .ink-mobile .cp-reference-portal {
+    left:8px!important; top:max(8px, calc(var(--ink-mobile-height,100dvh) - 345px))!important;
+    width:calc(100vw - 16px)!important; max-height:calc(var(--ink-mobile-height,100dvh) - 20px);
+  }
+  .ink-mobile .cp-reference-portal .cp-ref-columns { display:block; }
+  .ink-mobile .cp-reference-portal .cp-ref-card {
+    width:100%; height:auto; max-height:min(280px,calc(var(--ink-mobile-height,100dvh) - 28px)); overflow:auto;
+  }
+  .ink-mobile .cp-reference-portal .cp-ref-nav button { min-height:47px; }
+  .ink-mobile .cp-reference-portal[data-ref-detail=true]:not([data-mobile-reference-root]) .cp-ref-main,
+  .ink-mobile .cp-reference-portal[data-mobile-reference-root] #cp-ref-body { display:none; }
+  .ink-mobile .mobile-reference-back { display:inline-flex; min-height:44px; color:var(--brand-ink);
+    align-self:start; margin-left:7px; padding:0 6px; font-weight:550; }
+}
+@media screen {
+  .ink-mobile #ink-copilot .cp-controls :is(#cp-model,#cp-effort) { min-width:48px; min-height:48px; }
+}
+@media screen {
+  .ink-mobile #toolbar .toolbar-order { display:flex; flex:none; }
+  .ink-mobile #toolbar #mobile-block-actions { font-size:22px; color:var(--muted); }
+}
+@media screen {
+  .ink-mobile #toolbar .toolbar-order > button { min-width:48px; flex:0 0 48px; }
+}
+@media screen {
+  .ink-mobile #app #toolbar .toolbar-order { width:97px; flex:0 0 97px; }
+  .ink-mobile #app #toolbar .toolbar-order > button { width:48px; min-width:48px; flex:0 0 48px; }
+}
+
+html.mobile-keyboard .ink-sync-thumbnails{display:none!important}

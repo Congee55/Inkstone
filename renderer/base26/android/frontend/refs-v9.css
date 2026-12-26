@@ -1,0 +1,175 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-ref-sheet {
+  height:fit-content;
+  max-height:100%;
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-ref-sheet:is([data-view=notes],[data-view=folders]) {
+  max-height:min(100%,70vh);
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-tool-sheet {
+  max-height:min(100%,82vh);
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-ref-sheet .ink-ai-ref-body {
+  flex:0 1 auto;
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-ref-main {
+  min-height:48px;
+  justify-content:flex-start;
+  padding-inline:12px;
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-ref-main+.ink-ai-ref-main {
+  border-top:1px solid color-mix(in srgb,var(--edge) 45%,transparent);
+}
+.ink-ai-ref-main-label { flex:1; text-align:start; }
+.ink-ai-ref-glyph,
+.ink-ai-tool-sheet svg {
+  width:18px;height:18px;flex:none;fill:none;stroke:currentColor;
+  stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;
+}
+.ink-ai-ref-main .ink-ai-ref-glyph { color:var(--muted); }
+.ink-ai-ref-main[aria-pressed=true] .ink-ai-ref-glyph { color:var(--accent); }
+.ink-ai-workbench button.ink-ai-chip {
+  display:inline-flex;align-items:center;justify-content:flex-start;gap:4px;
+}
+.ink-ai-chip .ink-ai-ref-glyph {width:14px;height:14px;}
+.ink-ai-chip-label {overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.ink-ai-chip-delete {flex:none;}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-ref-upload {
+  display:flex; min-height:93px; flex-direction:column; justify-content:center; align-items:center; gap:4px; padding:8px;
+}
+.ink-ai-ref-upload .ink-ai-ref-glyph {width:20px;height:20px;}
+.ink-ai-ref-formats {font-size:12px;line-height:1.4;color:var(--muted);text-align:center;}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-tool-row {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  width:100%;min-height:44px;margin:0;padding:0 10px;border:0;border-radius:9px;
+  background:transparent;color:var(--ink);text-align:start;
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-tool-row[aria-pressed=true] {
+  background:var(--accent-soft);color:var(--accent);
+}
+.ink-ai-effort-mark {visibility:hidden; flex:none;}
+.ink-ai-effort-row[aria-pressed=true] .ink-ai-effort-mark {visibility:visible;}
+.ink-ai-tool-sheet .ink-ai-tool-note {margin:6px 10px 5px;text-wrap:pretty;}
+.ink-ai-template-record {
+  display:flex;align-items:center;gap:2px;border-top:1px solid color-mix(in srgb,var(--edge) 42%,transparent);
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-template-apply {min-width:0;flex:1;justify-content:flex-start;}
+.ink-ai-template-apply svg {color:var(--accent);}
+.ink-ai-template-label {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-template-edit {min-width:44px;min-height:44px;}
+.ink-ai-template-fields {display:grid;gap:7px;}
+.ink-ai-template-fields label {display:grid;gap:3px;color:var(--muted);font-size:.85rem;}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-template-fields :is(input,textarea) {
+  width:100%;box-sizing:border-box;margin:0;min-width:0;min-height:36px;
+  padding:7px 9px;border:1px solid var(--edge);border-radius:8px;background:var(--field);color:var(--ink);
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-template-fields textarea {
+  min-height:76px;max-height:140px;resize:vertical;
+}
+.ink-ai-template-edit-actions {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;margin-top:8px;}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) :is(.ink-ai-template-edit-actions button,.ink-ai-template-new) {
+  min-height:40px;padding:0 10px;margin:0;border:0;border-radius:8px;color:var(--ink);background:var(--field);
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) :is(.ink-ai-template-edit-actions .ink-ai-template-save,.ink-ai-template-new) {
+  color:var(--accent);background:var(--accent-soft);
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-template-edit-actions .ink-ai-template-remove {
+  margin-inline-end:auto;color:var(--muted);
+}
+.ink-ai-template-status {min-height:0;margin:4px 2px;}
+.ink-ai-template-status:empty {display:none;}
+
+/* Mobile AI 0.1.10: a compact bottom edge and five inline reasoning choices. */
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-ref-sheet {
+  border-radius:20px 20px 0 0;
+  padding:0 max(16px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-ref-main+.ink-ai-ref-main {border-top:0;}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-ref-main:is(label) {cursor:pointer;}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) :is(.ink-ai-ref-vault,.ink-ai-ref-choice) input[type=checkbox] {
+  appearance:none;display:grid;place-items:center;flex:none;width:18px;height:18px;padding:0;margin:0 2px 0 0;
+  border:1px solid var(--edge);border-radius:5px;background:var(--paper);
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-ref-vault input[type=checkbox]:checked {
+  border-color:var(--accent);background:var(--accent);
+}
+.ink-ai-ref-vault input[type=checkbox]:checked::after {
+  content:"";width:8px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;
+  transform:translateY(-1px) rotate(-45deg);
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-ref-vault:has(input:checked) .ink-ai-ref-glyph {color:var(--accent);}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-ref-navigation {
+  min-height:41px;
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-ref-navigation .ink-ai-ref-current-title {
+  padding:0;margin:0;border:0;min-height:36px;border-radius:4px;
+  background:transparent;color:var(--ink);text-align:start;font:inherit;
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-tool-sheet .ink-ai-ref-head :is(.ink-ai-sheet-dismiss,.ink-ai-template-new) {
+  display:grid;place-items:center;min-width:36px;min-height:36px;flex:none;padding:0;border:0;border-radius:8px;
+  background:transparent;color:var(--muted);
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-tool-sheet .ink-ai-ref-head .ink-ai-template-new {color:var(--accent);}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-tool-sheet .ink-ai-ref-head .ink-ai-template-new[hidden] {display:none;}
+.ink-ai-template-empty {
+  display:grid;justify-items:center;gap:6px;text-align:center;padding:24px 8px;
+}
+.ink-ai-template-empty svg {width:26px;height:26px;color:color-mix(in srgb,var(--muted) 64%,var(--paper));}
+.ink-ai-template-empty strong {color:var(--ink);font-size:.9rem;font-weight:600;}
+.ink-ai-template-empty p {margin:0;line-height:1.5;text-wrap:pretty;}
+.ink-ai-effort-segments {
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:3px;
+  border:1px solid var(--edge);border-radius:12px;background:var(--paper);
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-effort-segment {
+  min-width:0;min-height:42px;padding:0 2px;margin:0;border:0;border-radius:8px;
+  color:var(--ink);background:transparent;text-align:center;white-space:nowrap;
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-effort-segment[aria-pressed=true] {
+  color:var(--accent);background:var(--accent-soft);font-weight:650;
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-tool[data-effort] svg {color:var(--effort-ink,var(--muted));}
+.ink-ai-tool[data-effort=default] {--effort-ink:var(--accent);}
+.ink-ai-tool[data-effort=none] {--effort-ink:var(--muted);}
+.ink-ai-tool[data-effort=low] {--effort-ink:color-mix(in srgb,var(--accent) 55%,#208274);}
+.ink-ai-tool[data-effort=medium] {--effort-ink:color-mix(in srgb,var(--accent) 55%,#406ba8);}
+.ink-ai-tool[data-effort=high] {--effort-ink:color-mix(in srgb,var(--accent) 55%,#aa5030);}
+
+
+/* Mobile AI 0.1.11: visually compact without shrinking the send hit target. */
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-controls button.ink-ai-send {
+  min-width:44px;width:44px;min-height:44px;height:44px;
+  border-radius:10px;background:transparent;color:#fff;opacity:1;box-shadow:none;
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-controls button.ink-ai-send::before {
+  content:"";position:absolute;inset:6px;border-radius:9px;background:var(--accent-fill);pointer-events:none;
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-controls button.ink-ai-send svg {
+  position:relative;width:18px;height:18px;fill:none;stroke:currentColor;
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-controls button.ink-ai-send:disabled {
+  background:transparent;color:var(--muted);opacity:1;
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-controls button.ink-ai-send:disabled::before {
+  background:var(--field);
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-chips {
+  flex-wrap:wrap;display:flex;align-items:center;gap:4px;max-height:60px;
+  overflow:hidden auto;overscroll-behavior:contain;margin-inline:1px;
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) .ink-ai-chips:empty {display:none;}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) button.ink-ai-chip {
+  gap:5px;min-height:26px;padding:3px 7px;max-width:min(22ch,100%);
+  border:1px solid var(--edge);border-radius:7px;color:var(--ink);background:var(--field);
+  font-size:.75rem;line-height:1.2;
+}
+.ink-mobile :is(#ink-mobile-chat,#ink-mobile-agent) button.ink-ai-chip:active {
+  color:var(--accent);background:var(--accent-soft);
+}
+.ink-ai-chip .ink-ai-ref-glyph {width:13px;height:13px;color:var(--muted);}
+.ink-ai-chip-delete {position:relative;flex:none;width:12px;height:12px;color:var(--muted);}
+.ink-ai-chip-delete::before,.ink-ai-chip-delete::after {
+  content:"";position:absolute;width:8px;height:1.25px;top:5px;left:2px;
+  background:currentColor;border-radius:999px;transform:rotate(45deg);
+}
+.ink-ai-chip-delete::after {transform:rotate(-45deg);}

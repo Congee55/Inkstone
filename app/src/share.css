@@ -13,6 +13,8 @@
 .share-title strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;color:var(--title);font-weight:600}
 .share-title svg,.share-title small{flex:none}
 .share-title small{margin-left:auto}
+.share-window:has(#share-tab-online[aria-selected=true]) .share-title{padding-block:12px 3px}
+.share-window #share-online > p.share-hint{margin:2px 2px 8px}
 .share-window small,.share-hint{display:block;color:var(--muted);font-size:12px;font-weight:400;line-height:1.65}
 .share-window p.share-hint{margin:10px 2px}
 .share-group,#share-confirm:not(:empty){border:1px solid var(--edge);border-radius:12px;padding:1px 15px;margin-bottom:12px}
@@ -65,3 +67,12 @@ div.share-actions{margin:8px 0 13px}
  .share-window input[role=switch]:before{display:none}
  .share-tabs button[aria-selected=true]{outline:2px solid Highlight}
 }
+
+/* Credential controls use the active theme and never show decrypted values. */
+.share-credentials,.share-credentials-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px 13px;margin-top:8px}
+.share-window .share-credentials label{display:flex;align-items:center;gap:6px;margin:0;font-weight:500;color:var(--ink);cursor:pointer}
+.share-credentials input[type=checkbox]{appearance:auto;width:16px;height:16px;margin:0;accent-color:var(--accent,var(--brand))}
+.share-credentials-actions{justify-content:flex-end}
+.share-credentials-actions .share-hint{margin-right:auto;font-size:11px}
+.share-credentials-actions button{min-height:30px}
+.share-credentials-actions button:disabled{opacity:.5}

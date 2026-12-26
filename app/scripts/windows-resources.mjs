@@ -11,7 +11,7 @@ const v=version+'.0'
 const manifest=await read('shell/app.manifest')
 if(!manifest.includes('version="'+v+'" processorArchitecture="amd64"'))throw Error('Package and application manifest versions disagree')
 const {GOOS,GOARCH,CGO_ENABLED,...env}=process.env
-const cmd=spawnSync('go',['run','github.com/tc-hib/go-winres@v0.3.3','make','--in','shell/winres.json','--arch','amd64',
- '--file-version',v,'--product-version',v,'--out','rsrc'],{cwd:root,env,stdio:'inherit'})
+const cmd=spawnSync('go',['-C',root+'scripts/tools/go-winres','run','-mod=readonly','github.com/tc-hib/go-winres','make','--in',root+'shell/winres.json','--arch','amd64',
+ '--file-version',v,'--product-version',v,'--out',root+'rsrc'],{cwd:root,env,stdio:'inherit'})
 if(cmd.error)throw cmd.error
 if(cmd.status!==0)process.exit(cmd.status||1)

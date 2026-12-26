@@ -1,3 +1,4 @@
+import {InkDup30} from './duplicate-notes30.js'
 import {parseHTML} from './editor.js'
 import {uid,dateKey} from './ui.js'
 export function makeNote(title,folder,doc,tags=[]){
@@ -47,6 +48,7 @@ export function firstVault(){
     makeNote('灵感收集','阅读与摘录',parseHTML('<blockquote><p>有时，一条短短的批注比整页摘录留得更久。</p></blockquote><p>给每条想法补上一句“我为什么会在意这件事？”</p>'),['灵感']),
     makeNote('周复盘','工作记录',parseHTML(`<p>先列事实，再谈感受。</p><h2>进展</h2><p>这一周完成了什么？</p>${fold('留到下周的事',tasks(['确认下一步的负责人和时间']),true)}<h2>调整</h2><p>接下来，哪些方法值得继续？</p>`),['复盘'])
   ]
+  InkDup30.seed(notes)
   const meta={current:home.id,tabs:[home.id],folders:['开始使用','阅读与摘录','工作记录','日记'],closedFolders:['日记'],settings:{theme:'light',size:16,font:'sans',width:840,line:1.75},recent:[home.id],sidebar:true}
   return {meta,notes}
 }

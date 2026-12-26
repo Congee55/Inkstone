@@ -1,0 +1,30 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+@media screen {
+  .ink-mobile #app #toolbar .tools-scroll {
+    box-sizing:border-box; align-items:center; padding:0 5px; gap:0;
+  }
+  .ink-mobile #app #toolbar .tools {
+    width:max-content; min-width:max-content; height:100%; padding:0; flex:0 0 auto;
+    align-items:center;
+  }
+  .ink-mobile #app #toolbar .tools-scroll > .toolbar-order {
+    box-sizing:border-box; width:48px; flex:0 0 48px; min-width:48px;
+    height:100%; padding:0; margin:0; border:0; background:transparent;
+    align-items:center;
+  }
+  .ink-mobile #app #toolbar #mobile-block-actions {
+    display:inline-flex; flex:0 0 48px; width:48px; min-width:48px; height:48px;
+    align-items:center; justify-content:center; line-height:1; padding:0; border:0;
+    background:transparent; color:var(--icon,var(--muted)); touch-action:pan-x;
+  }
+  .ink-mobile #app #toolbar #mobile-block-actions svg {
+    display:block; flex:none; width:20px; height:20px; margin:0;
+  }
+  .ink-mobile #app #toolbar #mobile-block-actions[aria-expanded=true] { color:var(--brand-ink); }
+  .ink-mobile #editor-menu[data-mobile-editor-menu] {
+    max-width:calc(100vw - 16px); overscroll-behavior:contain; border-radius:14px; scrollbar-width:thin;
+  }
+  .ink-mobile #editor-menu[data-mobile-editor-menu] .menu-row { min-height:42px; height:auto; padding-block:6px; }
+  .ink-mobile #editor-menu[data-mobile-editor-menu] > .menu-row:not([aria-haspopup]) small { display:none; }
+  .ink-mobile #editor .ProseMirror .tableWrapper { touch-action:pan-x pan-y pinch-zoom; }
+}

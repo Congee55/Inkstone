@@ -89,7 +89,8 @@
  #crumb[data-clipped]:has(.crumb-move:is(:hover,:focus-visible))>.crumb-full{display:block}
  /* Measured toolbar: fixed hit widths match editor-tools.js' reflow model. */
  #toolbar{--tool-hit:32px;--tool-style:78px;--tool-font:62px;--tool-inset:8px;--tool-gap:1px;--tool-divider:9px;
-  height:44px;width:min(1024px,calc(100% - 42px));margin:10px auto 0;border:1px solid var(--edge);border-radius:13px;
+  --tool-outset:42px;--tool-cap:1024px;--tool-order:41px;
+  height:44px;width:min(var(--tool-fit,var(--tool-cap)),calc(100% - var(--tool-outset)));margin:10px auto 0;border:1px solid var(--edge);border-radius:13px;
   background:var(--sidebar);background:var(--toolbar-surface,var(--sidebar));box-shadow:0 2px 7px #3524570b;overflow:hidden}
  #toolbar .tools-scroll{height:100%;display:flex;overflow:hidden}
  #toolbar .tools{width:100%;min-width:0;gap:var(--tool-gap);padding:0 var(--tool-inset);justify-content:center;align-items:center}
@@ -108,7 +109,7 @@
  #toolbar .tools [data-tool].tool-separator{margin-left:var(--tool-divider)}
  #toolbar .tools [data-tool].tool-separator:before{content:"";position:absolute;left:calc(-.5 * var(--tool-divider));height:17px;
   width:1px;top:calc(50% - 8.5px);background:var(--line-strong);pointer-events:none}
- #toolbar .toolbar-order{height:19px;flex:none;width:41px;border-color:var(--line-strong);background:transparent}
+ #toolbar .toolbar-order{height:19px;flex:none;width:var(--tool-order);border-color:var(--line-strong);background:transparent}
  #toolbar .toolbar-order .icon-btn{width:32px;height:32px}
  .more-palette .icon-btn{height:32px;width:32px}
  #editor-mini [data-act=ai-selection],#editor-menu [data-act=ai-selection]{color:var(--brand-ink)}
@@ -143,12 +144,12 @@
  #status-bar .reader-zoom #display{font-variant-numeric:tabular-nums}
 }
 @container workspace (width < 880px){
- #toolbar{width:calc(100% - 24px);--tool-inset:6px;--tool-divider:7px}
+ #toolbar{--tool-outset:24px;--tool-inset:6px;--tool-divider:7px}
  .context-bar{padding-inline:10px;gap:6px}
  .history-controls,.context-actions{gap:2px}
 }
 @container workspace (width < 640px){
- #toolbar{width:calc(100% - 16px)}
+ #toolbar{--tool-outset:16px}
  #paper article,body.cp-open #app #paper article{padding-top:18px}
  #title{font-size:31px}
  #crumb>.crumb-note,#crumb>i{display:none}

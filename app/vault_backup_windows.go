@@ -6,8 +6,10 @@ import (
 	"errors"
 	webview "github.com/jchv/go-webview2"
 	"golang.org/x/sys/windows"
+	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync"
 	"syscall"
@@ -40,6 +42,8 @@ func chooseArchiveFile(owner uintptr) (string, error) {
 }
 
 type backupAction struct {
+	StoreID       string `json:"storeId"`
+	SnapshotID    string `json:"snapshotId"`
 	Action        string `json:"action"`
 	ConfirmPicked string `json:"confirmPicked"`
 	History       bool   `json:"history"`
@@ -48,9 +52,11 @@ type backupAction struct {
 	Keep          int    `json:"keep"`
 }
 type backupStatus struct {
-	Busy   bool           `json:"busy"`
-	Error  string         `json:"error,omitempty"`
-	Result archiveReceipt `json:"result"`
+	Discovery *l30ColdDiscovery `json:"discovery,omitempty"`
+	JobID     string            `json:"jobId,omitempty"`
+	Busy      bool              `json:"busy"`
+	Error     string            `json:"error,omitempty"`
+	Result    archiveReceipt    `json:"result"`
 }
 
 func registerBackups(app webview.WebView, get func() (*vaultStore, error)) error {
@@ -60,6 +66,13 @@ func registerBackups(app webview.WebView, get func() (*vaultStore, error)) error
 	var status backupStatus
 	var choosing bool
 	var picked, restored string
+	var cold l30ColdGrant
+	var seq uint64
+	if s, e := get(); e == nil {
+		l30controller(s).queue(3*time.Second, false)
+	}
+	app.Init(l30BridgeScript)
+
 	return bindDesktopModal(app, "inkVaultArchive", backupAction.needsDialog, func(q backupAction) (any, error) {
 		mu.Lock()
 		defer mu.Unlock()
@@ -69,7 +82,7 @@ func registerBackups(app webview.WebView, get func() (*vaultStore, error)) error
 			}
 			return status, nil
 		}
-		if status.Busy || (choosing && q.Action != "policy") {
+		if (status.Busy && q.Action != "localStatus30" && q.Action != "localList30" && q.Action != "localWake30") || (choosing && q.Action != "policy" && q.Action != "localStatus30") {
 			return nil, errors.New("上一次备份操作尚未完成")
 		}
 		s, err := get()
@@ -91,10 +104,106 @@ func registerBackups(app webview.WebView, get func() (*vaultStore, error)) error
 		}
 		var run func() (archiveReceipt, error)
 		switch q.Action {
+		case "localStatus30":
+			return s.l30statusNow(time.Now())
+		case "localWake30":
+			l30controller(s).queue(0, false)
+			return true, nil
+		case "localList30":
+			p, e := s.backupPolicy()
+			if e != nil {
+				return nil, e
+			}
+			if p.Dir == "" {
+				return []l30Row{}, nil
+			}
+			scope, e := s.l30location(p)
+			if e != nil {
+				return nil, e
+			}
+			a, e := l30pool(p, scope, false)
+			if os.IsNotExist(e) {
+				return []l30Row{}, nil
+			}
+			if e != nil {
+				return nil, e
+			}
+			return a.list(p.VaultID, scope)
+		case "localDiscover30":
+			cold = l30ColdGrant{}
+			path, e := choose("选择旧增量备份目录或备份总目录 · 只读")
+			if e != nil || path == "" {
+				return nil, e
+			}
+			seq++
+			job := strconv.FormatUint(seq, 10)
+			status = backupStatus{Busy: true, JobID: job}
+			go func() {
+				d, e := s.l30ColdDiscover(path)
+				mu.Lock()
+				defer mu.Unlock()
+				status = backupStatus{JobID: job}
+				if e != nil {
+					status.Error = e.Error()
+				} else {
+					cold.discovery = d
+					status.Discovery = &d
+				}
+			}()
+			return status, nil
+		case "localColdPreview30", "localColdRestore30":
+			doRestore := q.Action == "localColdRestore30"
+			c, e := cold.store(q.StoreID, q.SnapshotID, doRestore)
+			if e != nil {
+				return nil, e
+			}
+			dir := ""
+			if doRestore {
+				dir, e = choose("选择独立恢复父目录 · 不覆盖、不切换当前笔记库")
+				if e != nil || dir == "" {
+					return nil, e
+				}
+			}
+			run = func() (archiveReceipt, error) {
+				l30Gate.Lock()
+				defer l30Gate.Unlock()
+				return s.l30ColdRecover(c, q.SnapshotID, dir)
+			}
+		case "localBackupNow30":
+			run = func() (archiveReceipt, error) { return s.l30attempt(time.Now(), true) }
+		case "localPreview30", "localRestore30":
+			p, e := s.backupPolicy()
+			if e != nil {
+				return nil, e
+			}
+			scope, e := s.l30location(p)
+			if e != nil {
+				return nil, e
+			}
+			a, e := l30pool(p, scope, false)
+			if e != nil {
+				return nil, e
+			}
+			if _, e = a.manifest(q.SnapshotID, p.VaultID, scope); e != nil {
+				return nil, e
+			}
+			dir := ""
+			if q.Action == "localRestore30" {
+				restored = ""
+				dir, e = choose("选择恢复父目录 · 只创建独立副本")
+				if e != nil || dir == "" {
+					return nil, e
+				}
+			}
+			run = func() (archiveReceipt, error) {
+				l30Gate.Lock()
+				defer l30Gate.Unlock()
+				return s.l30recover(p, q.SnapshotID, dir)
+			}
 		case "policy":
-			return s.backupPolicy()
+			return s.l30uiPolicy()
 		case "choose":
-			picked, err = choose("选择独立的本机 ZIP 备份目录")
+			picked, err = choose("选择独立的本机增量备份目录")
 			if err == nil && picked != "" {
 				err = archiveSafeFolder(s, picked)
 			}
@@ -110,13 +219,20 @@ func registerBackups(app webview.WebView, get func() (*vaultStore, error)) error
 				}
 				path = picked
 			}
+			if !l30Gate.TryLock() {
+				return nil, errors.New("本机备份操作进行中，请稍后再调整策略")
+			}
 			p, err := s.configureBackups(q.Enabled, path, q.Hours, q.Keep, q.History)
+			l30Gate.Unlock()
+			if err == nil {
+				l30controller(s).queue(0, false)
+			}
 			if err == nil {
 				picked = ""
 			}
 			return p, err
 		case "tick":
-			run = func() (archiveReceipt, error) { return s.runScheduledBackup(time.Now()) }
+			return nil, nil // native timer owns scheduled work, including when WebView throttles
 		case "export":
 			dir, e := choose("选择 ZIP 备份保存目录 · 不会覆盖已有文件")
 			if e != nil || dir == "" {
@@ -155,16 +271,20 @@ func registerBackups(app webview.WebView, get func() (*vaultStore, error)) error
 		default:
 			return nil, errors.New("不支持的备份操作")
 		}
-		status = backupStatus{Busy: true}
+		seq++
+		job := strconv.FormatUint(seq, 10)
+		status = backupStatus{Busy: true, JobID: job}
 		go func() {
 			r, e := run()
 			mu.Lock()
 			defer mu.Unlock()
-			status = backupStatus{Result: r}
+			status = backupStatus{Result: r, JobID: job}
 			if e != nil {
 				status.Error = e.Error()
-			} else if q.Action == "restore" {
+			} else if q.Action == "restore" || q.Action == "localRestore30" {
 				restored = r.Path
+			} else if q.Action == "localColdPreview30" {
+				cold.previewed(r)
 			}
 		}()
 		return status, nil

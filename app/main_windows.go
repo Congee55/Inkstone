@@ -8,6 +8,7 @@ import (
 	_ "embed"
 	"errors"
 	"fmt"
+	unified "inkstone/syncadapters/client"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -170,6 +171,10 @@ func run() error {
 }
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == unified.DiscoveryHelperArg {
+		unified.RunDiscoveryHelper()
+		return
+	}
 	if len(os.Args) == 2 && os.Args[1] == finishUpdateArg {
 		finishVerifiedUpdate()
 		return

@@ -234,6 +234,13 @@ func deltaDocument(n deltaBody, sizes map[string]int64, project bool) ([]byte, [
 		if !ok || kind == "" || depth > 100 {
 			return errDeltaInvalid
 		}
+		if kind == "inlineMath" || kind == "blockMath" {
+			a, _ := node["attrs"].(map[string]any)
+			source, ok := a["latex"].(string)
+			if !ok || len(a) != 1 || len(source) > 131072 || node["content"] != nil {
+				return errDeltaInvalid
+			}
+		}
 		for k, v := range node {
 			switch k {
 			case "type", "text":
@@ -260,6 +267,18 @@ func deltaDocument(n deltaBody, sizes map[string]int64, project bool) ([]byte, [
 					return errDeltaInvalid
 				}
 				for key, value := range attrs {
+					if key == "rowHeight" || key == "tableScale" {
+						if !validTableDimension(kind, key, value) {
+							return errDeltaInvalid
+						}
+						continue
+					}
+					if key == "latex" {
+						if kind != "inlineMath" && kind != "blockMath" {
+							return errDeltaInvalid
+						}
+						continue
+					}
 					if key == "maxRows" {
 						rows, number := value.(float64)
 						if kind != "codeBlock" || !number || rows < 0 || rows > 35 || rows != float64(int(rows)) {
@@ -335,6 +354,19 @@ func deltaDocument(n deltaBody, sizes map[string]int64, project bool) ([]byte, [
 
 // Copy only changed ancestors: hashing must not rewrite a cached note, a
 // pull-preview object, a historical snapshot or the user's saved bytes.
+func validTableDimension(kind, key string, value any) bool {
+	lo, hi := 24., 512.
+	if key == "tableScale" && kind == "table" {
+		lo, hi = 50, 200
+	} else if key != "rowHeight" || kind != "tableRow" {
+		return false
+	}
+	if value == nil {
+		return true
+	}
+	v, ok := value.(float64)
+	return ok && v >= lo && v <= hi && float64(int(v)) == v
+}
 func deltaWithoutDefaultCodeRows(node map[string]any) map[string]any {
 	out, _ := deltaCleanCodeRows(node)
 	return out
@@ -362,6 +394,23 @@ func deltaCleanCodeRows(node map[string]any) (map[string]any, bool) {
 				}
 			}
 			edit()["attrs"] = next
+		}
+	}
+	if kind, _ := node["type"].(string); kind == "table" || kind == "tableRow" {
+		key := "rowHeight"
+		if kind == "table" {
+			key = "tableScale"
+		}
+		if attrs, ok := node["attrs"].(map[string]any); ok {
+			if val, exists := attrs[key]; exists && (val == nil || (key == "tableScale" && val == float64(100))) {
+				next := make(map[string]any, len(attrs)-1)
+				for k, v := range attrs {
+					if k != key {
+						next[k] = v
+					}
+				}
+				edit()["attrs"] = next
+			}
 		}
 	}
 	for _, key := range []string{"content", "marks"} {
@@ -617,7 +666,7 @@ func (d *deltaService) run(ctx context.Context, q inkSyncRequest) (out inkSyncRe
 		return out, err
 	}
 	automatic := q.Action == "delta-auto"
-	if automatic && (q.autoWorkspace == "" || q.autoWorkspace != disk.workspace) {
+	if (automatic || q.Bidirectional) && (q.autoWorkspace == "" || q.autoWorkspace != disk.workspace) {
 		return out, errSyncScheduleWorkspace
 	}
 	key, err := deltaScope(disk, q)
@@ -729,8 +778,8 @@ func (d *deltaService) run(ctx context.Context, q inkSyncRequest) (out inkSyncRe
 					return out, errors.New("本机 Git 分支已丢失，请先检查或恢复版本库。")
 				}
 			}
-			log, e := g.repo.list()
-			out.Commits = log.Commits
+			rows, e := g.history32(ctx, disk.data.Vault, q.Commit)
+			out.Commits = rows
 			return out, e
 		}
 		remote = g
@@ -815,7 +864,7 @@ func (d *deltaService) run(ctx context.Context, q inkSyncRequest) (out inkSyncRe
 		report.Bytes = downloaded.Load()
 		// A long download can race a second device's publish. Revalidate the
 		// manifest (or pinned GitHub head) before allowing a local merge.
-		if len(assets) > 0 {
+		if len(assets) > 0 || q.Bidirectional {
 			switch r := remote.(type) {
 			case *deltaHub:
 				if e := r.g.verifyPrivate(r.requireDefault); e != nil {
@@ -852,6 +901,9 @@ func (d *deltaService) run(ctx context.Context, q inkSyncRequest) (out inkSyncRe
 		base, err = d.base(key)
 		if err != nil {
 			return out, err
+		}
+		if q.Bidirectional && (base.Vault == "" || !d.hasAcceptedHead(key, base)) {
+			return out, errSyncScheduleBase
 		}
 	}
 	raw, version, missing, e := remote.get(deltaName, deltaLimit)
@@ -892,6 +944,21 @@ func (d *deltaService) run(ctx context.Context, q inkSyncRequest) (out inkSyncRe
 		report.Rows, e = deltaMerge(ctx, disk, base, prior, remote, q.Provider == "git", report)
 		if e != nil {
 			return out, e
+		}
+		if q.Bidirectional {
+			if base.Vault == "" || version == "" {
+				return out, errSyncScheduleBase
+			}
+			for _, row := range report.Rows {
+				if row.Mode != "add" && row.Mode != "replace" {
+					return out, errors.New("有冲突或删除需要核对。未自动应用，请打开同步设置。")
+				}
+			}
+			if len(report.Rows) == 0 && bytes.Equal(deltaJSON(base), raw) {
+				out.Unchanged = true
+				out.Info = "远端没有新版本。"
+				return out, nil
+			}
 		}
 		report.Ticket = deltaCode()
 		d.preview = &deltaPreview{auth: auth, scope: key, stamp: disk.stamp, ticket: report.Ticket, digest: syncSHA256(raw), version: version, manifest: prior, rows: report.Rows, commit: q.Commit, until: time.Now().Add(15 * time.Minute)}

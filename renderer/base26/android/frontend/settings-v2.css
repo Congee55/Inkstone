@@ -1,0 +1,66 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+   Adaptive, button-driven settings. Values still use the original editor registry. */
+.ink-mobile dialog.ink-settings [hidden]{display:none!important}
+.ink-mobile dialog.ink-settings{max-height:min(90dvh,calc(var(--ink-mobile-height,100dvh) - 24px))}
+.ink-mobile dialog.ink-settings header{min-height:58px;padding:5px 16px;gap:10px}
+.ink-mobile dialog.ink-settings header > h2{flex:1;color:var(--title)}
+.ink-mobile dialog.ink-settings header button{min-width:var(--ink-mobile-control-size,48px);min-height:var(--ink-mobile-control-size,48px);display:inline-grid;place-items:center;flex:none;color:var(--brand-ink);border-radius:12px}
+.ink-mobile .ink-settings-shell{min-height:0}
+.ink-mobile .ink-settings-shell nav{padding:16px 12px;background:var(--sidebar);overscroll-behavior:contain}
+.ink-mobile #settings-search{min-height:48px;font-size:16px;padding:0 12px;margin:0 0 10px;border-radius:11px;max-width:100%}
+.ink-mobile #settings-nav{display:grid;gap:4px;padding:0;overflow:visible}
+.ink-mobile #settings-nav .ink-settings-nav-item{min-height:max(58px,var(--ink-mobile-control-size,48px));min-width:0;padding:8px 12px;display:grid;grid-template-columns:22px minmax(0,1fr);grid-template-rows:auto auto;column-gap:11px;row-gap:2px;align-content:center;justify-items:start;align-items:center;text-align:left;font-size:var(--ink-mobile-ui-font,16px);line-height:1.4;border-radius:11px;color:var(--title)}
+.ink-mobile #settings-nav .ink-settings-nav-item.current{color:var(--brand-ink)}
+.ink-mobile #settings-nav .ink-settings-nav-item svg{grid-row:1 / span 2;color:var(--brand-ink);margin:0}
+.ink-mobile #settings-nav .ink-settings-nav-item::after{content:attr(data-mobile-description);grid-column:2;text-align:left;color:var(--muted);font-size:11px;font-weight:400;overflow-wrap:anywhere}
+.ink-mobile #settings-nav .ink-settings-nav-item:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+.ink-mobile #settings-content{padding:18px 20px;max-width:100%;scroll-padding-block:12px;overflow-x:hidden;overscroll-behavior:contain}
+.ink-mobile #settings-content .ink-setting-row{min-height:max(50px,var(--ink-mobile-control-size,48px));font-size:var(--ink-mobile-ui-font,16px)}
+.ink-mobile #settings-content .ink-pref-themes label>span{min-height:42px;justify-content:center;padding:0 6px}
+.ink-mobile #settings-content button:not(.about-pill),.ink-mobile #settings-content select{min-height:var(--ink-mobile-control-size,48px)}
+.ink-mobile #settings-content .ink-pref-colors label{min-width:42px;min-height:44px;display:grid;place-items:center}
+.ink-mobile #settings-content .ink-range-control [type=range]{min-height:44px}
+.ink-mobile #settings-content .ink-setting-row select{max-width:100%}
+.ink-mobile #settings-content .ink-setting-row input[type=checkbox]{margin-block:0}
+.ink-mobile .mobile-settings-note,.ink-mobile .mobile-settings-no-match{margin:12px 0;color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
+.ink-mobile .mobile-settings-note{background:var(--sidebar);padding:12px;border-radius:10px}
+.ink-mobile .mobile-service-card{border:1px solid var(--edge);border-radius:14px;padding:clamp(12px,3vw,18px);margin:0 0 14px;background:var(--sidebar);min-width:0;overflow-wrap:anywhere}
+.ink-mobile .mobile-service-card h4{font-size:var(--ink-mobile-ui-font,16px);margin:0 0 8px;color:var(--title);font-weight:650}
+.ink-mobile .mobile-service-card p{margin:0 0 12px;line-height:1.58}
+.ink-mobile .mobile-service-card fieldset{border:0;padding:0;margin:0;min-width:0;display:grid;gap:10px}
+.ink-mobile .mobile-service-card fieldset:disabled{opacity:.68}
+.ink-mobile .mobile-service-card label{display:grid;gap:6px;font-size:var(--ink-mobile-ui-font,16px);font-weight:540;min-width:0;color:var(--ink)}
+.ink-mobile .mobile-service-card label :is(select,input){background:var(--paper);width:100%;min-width:0;min-height:var(--ink-mobile-control-size,48px);font-size:var(--ink-mobile-ui-font,16px);padding:9px 12px;border-radius:10px}
+.ink-mobile .mobile-service-card fieldset > button{justify-self:start}
+.ink-mobile .mobile-settings-service-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.ink-mobile .mobile-settings-service-actions button{max-width:100%;white-space:normal}
+.ink-mobile .mobile-service-card .mobile-service-status{color:var(--muted);margin:10px 0 0;font-size:.88em}
+.ink-mobile .mobile-service-status:empty{display:none}
+.ink-mobile .mobile-service-status[data-kind=error]{color:var(--danger)}
+.ink-mobile .mobile-service-status[data-kind=ok]{color:var(--success)}
+.ink-mobile .mobile-settings-hint{color:var(--muted);font-size:.86em;line-height:1.55}
+.ink-mobile .mobile-proxy-address{display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,.45fr);gap:10px}
+.ink-mobile #ink-mobile-view-scale > div > :is(p,div.mobile-settings-service-actions){margin:10px 0}
+.ink-mobile #ink-mobile-view-scale input[type=range]{min-height:48px}
+.ink-mobile #settings-content .ink-ai-tabs button{min-height:var(--ink-mobile-control-size,48px);height:auto}
+.ink-mobile #settings-content #ink-update .about-footer button{width:100%;justify-content:start}
+.ink-mobile #settings-content #update-project{width:100%;text-align:start}
+.ink-mobile #ink-update .mobile-service-card{font-size:var(--ink-mobile-ui-font,16px);margin-top:12px}
+.ink-mobile #settings-content #ink-update .about-links{grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr))}
+@media(max-width:839px),(max-height:479px){
+ .ink-mobile dialog.ink-settings{
+   inset:0;width:100%;height:var(--ink-mobile-height,100dvh);max-width:none;max-height:none;
+   margin:0;border:0;border-radius:0;box-shadow:none;
+ }
+ .ink-mobile dialog.ink-settings > header{padding-inline:12px;justify-content:space-between}
+ .ink-mobile dialog.ink-settings .ink-settings-shell{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);max-width:100%}
+ .ink-mobile dialog.ink-settings .ink-settings-shell > nav{border:0;background:var(--paper);padding:14px 16px}
+ .ink-mobile dialog.ink-settings #settings-nav .ink-settings-nav-item{min-height:max(62px,var(--ink-mobile-control-size,48px));background:var(--sidebar)}
+ .ink-mobile dialog.ink-settings #settings-nav .ink-settings-nav-item.current{background:var(--brand-soft)}
+ .ink-mobile dialog.ink-settings[data-mobile-settings-stage=list] #settings-content{display:none}
+ .ink-mobile dialog.ink-settings[data-mobile-settings-stage=detail] .ink-settings-shell > nav{display:none}
+ .ink-mobile dialog.ink-settings #settings-content{padding:16px 14px}
+ .ink-mobile dialog.ink-settings #settings-content .ink-setting-row > span{min-width:0}
+}
+
+@media(max-width:360px){.ink-mobile .mobile-proxy-address{grid-template-columns:1fr}}

@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/Congee55/Inkstone/releases/download/v0.2.23/Inkstone-0.2.23-Setup-x64.exe">下载 Windows 安装版</a>　·　<a href="#宣传片">观看宣传片</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#ai-智能体">AI 智能体</a>　·　<a href="#功能一览">功能一览</a>　·　<a href="#数据与隐私">数据与隐私</a></strong><br>
+  <strong><a href="https://github.com/Congee55/Inkstone/releases/download/v0.2.24/Inkstone-0.2.24-Setup-x64.exe">下载 Windows 安装版</a>　·　<a href="#宣传片">观看宣传片</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#ai-智能体">AI 智能体</a>　·　<a href="#功能一览">功能一览</a>　·　<a href="#数据与隐私">数据与隐私</a></strong><br>
   <sub>Windows 10 / 11 x64　·　离线可写　·　GPL-3.0</sub>
 </p>
 
@@ -28,9 +28,15 @@
 
 https://github.com/user-attachments/assets/20c95714-b2c7-4ebf-b7ea-4547175e9c50
 
+## Windows 0.2.24
+
+同一篇笔记只因尾部的无格式空白或内部块标识不同，不再反复产生冲突副本。原文、附件和真正的格式差异仍保留。已有副本不会自动删除。[完整更新记录](CHANGELOG.md)。
+
+如果正在使用 0.2.23，开启更新检查后可收到新版提醒，但旧程序不能验证应用内下载和安装。**请先备份**，退出旧版后手动运行本页的安装程序；便携版解压到新目录并保留旧目录。不要卸载、清理配置，或将以前的独立验收版当作正式升级包。此前已关闭自动检查的用户不会被强制开启。
+
 ## 快速开始
 
-**[安装版 EXE](https://github.com/Congee55/Inkstone/releases/download/v0.2.23/Inkstone-0.2.23-Setup-x64.exe)** · **[便携版 ZIP](https://github.com/Congee55/Inkstone/releases/download/v0.2.23/Inkstone-0.2.23-Windows-x64.zip)** · [SHA-256](https://github.com/Congee55/Inkstone/releases/download/v0.2.23/Inkstone-0.2.23-SHA256SUMS.txt) · [对应源码 ZIP](https://github.com/Congee55/Inkstone/releases/download/v0.2.23/Inkstone-0.2.23-Source.zip) · [其他发布文件](https://github.com/Congee55/Inkstone/releases/tag/v0.2.23)
+**[安装版 EXE](https://github.com/Congee55/Inkstone/releases/download/v0.2.24/Inkstone-0.2.24-Setup-x64.exe)** · **[便携版 ZIP](https://github.com/Congee55/Inkstone/releases/download/v0.2.24/Inkstone-0.2.24-Windows-x64.zip)** · [SHA-256](https://github.com/Congee55/Inkstone/releases/download/v0.2.24/Inkstone-0.2.24-SHA256SUMS.txt) · [对应源码 ZIP](https://github.com/Congee55/Inkstone/releases/download/v0.2.24/Inkstone-0.2.24-Source.zip) · [其他发布文件](https://github.com/Congee55/Inkstone/releases/tag/v0.2.24)
 
 1. 在 Windows 10 / 11 x64 上运行安装版，或完整解压便携版后打开 `Inkstone.exe`。需安装 Microsoft Edge WebView2 Runtime。
 2. 打开砚记，用一个空的本机笔记库开始试写。不需要账号，也不用先配置 AI。
@@ -41,11 +47,11 @@ https://github.com/user-attachments/assets/20c95714-b2c7-4ebf-b7ea-4547175e9c50
 <details>
 <summary>在 Windows 上从源码构建</summary>
 
-需要 Node.js 24、npm、Go 1.27.5 和 WebView2 Runtime。在仓库根目录打开 PowerShell：
+需要 Python 3.11+、Node.js 24、npm、Go 1.27.5 和 WebView2 Runtime。取得上一版公开源码输入并核对 SHA-256，见[完整构建说明](renderer/README.md)。在仓库根目录打开 PowerShell：
 
 ```powershell
 cd app
-npm ci
+$env:INKSTONE_LEGACY_SOURCE = 'C:\downloads\Inkstone-0.2.23-Source.zip'
 .\scripts\win-build.ps1
 ```
 

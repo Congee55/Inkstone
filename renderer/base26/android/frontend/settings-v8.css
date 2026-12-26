@@ -1,0 +1,65 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+.ink-mobile dialog.ink-settings #settings-content .ink-ai-tabs {
+  background:color-mix(in srgb,var(--setting-track) 82%,var(--edge));
+}
+.ink-mobile dialog.ink-settings #settings-content .ink-ma-permissions .ink-ma-mode-group {
+  display:grid;gap:6px;padding:0;border:0;min-inline-size:0;margin:12px 0;
+}
+.ink-mobile dialog.ink-settings #settings-content .ink-ma-permissions :is(legend,h5) {
+  color:var(--ink);font-size:var(--settings-caption);font-weight:650;margin:0 0 6px;padding:0;
+}
+.ink-mobile dialog.ink-settings #settings-content .ink-ma-permissions :is(.ink-ma-mode-row,.ink-ma-setting-switch) {
+  display:flex;position:relative;align-items:center;justify-content:space-between;
+  gap:12px;padding:12px 14px;border:1px solid var(--setting-divider);border-radius:12px;
+  min-height:48px;box-sizing:border-box;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.ink-mobile dialog.ink-settings #settings-content .ink-ma-permissions :is(.ink-ma-mode-row,.ink-ma-setting-switch) > .ink-ma-setting-copy {
+  min-width:0;overflow-wrap:normal;word-break:normal;
+}
+.ink-mobile dialog.ink-settings #settings-content .ink-ma-permissions :is(.ink-ma-mode-row,.ink-ma-setting-switch) .ink-ma-setting-copy strong {
+  color:var(--ink);font-weight:600;
+}
+.ink-mobile dialog.ink-settings #settings-content .ink-ma-permissions .ink-ma-setting-copy small {
+  font-size:var(--settings-caption);line-height:1.5;margin-top:2px;text-wrap:pretty;
+}
+.ink-mobile dialog.ink-settings #settings-content .ink-ma-permissions .ink-ma-mode-row:has(input:checked) {
+  border-color:var(--accent-border);background:var(--accent-soft);
+}
+.ink-mobile dialog.ink-settings #settings-content .ink-ma-permissions .ink-ma-mode-row:has(input:checked) strong {color:var(--accent)}
+.ink-mobile dialog.ink-settings #settings-content .ink-ma-permissions .ink-ma-mode-row input {
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;
+}
+.ink-mobile dialog.ink-settings #settings-content .ink-ma-permissions .ink-ma-radio-mark {
+  inline-size:18px;block-size:18px;flex:none;border:1.5px solid var(--line-strong);
+  box-sizing:border-box;border-radius:50%;
+}
+.ink-mobile dialog.ink-settings #settings-content .ink-ma-permissions .ink-ma-mode-row:has(input:checked) .ink-ma-radio-mark {
+  border:5px solid var(--accent-fill);background:var(--setting-card);
+}
+.ink-mobile dialog.ink-settings #settings-content .ink-ma-permissions :is(.ink-ma-mode-row,.ink-ma-setting-switch) > input:focus-visible {
+  outline:none;box-shadow:none;
+}
+.ink-mobile dialog.ink-settings #settings-content .ink-ma-permissions :is(.ink-ma-mode-row,.ink-ma-setting-switch):has(input:focus-visible) {
+  outline:none;border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);
+}
+.ink-mobile dialog.ink-settings #settings-content .ink-ma-scope .ink-ma-setting-switch {margin-block:6px}
+.ink-mobile dialog.ink-settings .ink-settings-mobile-toast:not([hidden]) {
+  position:absolute;z-index:9;left:50%;bottom:max(20px,env(safe-area-inset-bottom));
+  transform:translateX(-50%);max-width:calc(100% - 32px);padding:8px 14px;
+  border-radius:999px;border:1px solid var(--accent-border);
+  background:var(--setting-card);color:var(--accent);box-shadow:var(--setting-lift);
+  white-space:normal;pointer-events:none;
+}
+.ink-mobile dialog.ink-settings .ink-settings-mobile-toast[data-error]{color:var(--ink)}
+.ink-mobile dialog.ink-settings #settings-content .ink-setting-row.ink-mobile-editor-range {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;
+  align-items:center;column-gap:10px;row-gap:3px;padding-block:8px;
+}
+.ink-mobile dialog.ink-settings #settings-content .ink-mobile-editor-range .ink-range-control {display:contents}
+.ink-mobile dialog.ink-settings #settings-content .ink-mobile-editor-range output {
+  grid-area:1/2;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:4px 9px;
+}
+.ink-mobile dialog.ink-settings #settings-content .ink-mobile-editor-range input[type=range] {
+  grid-area:2/1/3/-1;width:100%;height:32px;min-height:32px;accent-color:var(--accent-fill);
+}

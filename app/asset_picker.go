@@ -18,8 +18,8 @@ import (
 const (
 	assetChunkSize  = 192 * 1024
 	assetImageLimit = 15 << 20
-	assetFileLimit  = 10 << 20
-	assetBatchLimit = 20 << 20
+	assetFileLimit  = 64 << 20
+	assetBatchLimit = 80 << 20
 )
 
 type assetEntry struct {
@@ -116,7 +116,7 @@ func gatherAssets(kind string, paths []string) assetResult {
 		}
 		total += file.Size
 		if total > assetBatchLimit {
-			return fail("一次最多插入 20 MB 附件。")
+			return fail("一次最多插入 80 MB 附件。")
 		}
 		out.Files = append(out.Files, file)
 	}

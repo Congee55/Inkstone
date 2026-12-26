@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	desktopHostClass   = "Inkstone.Note.Tray.9cfb8816"
+	desktopHostClass   = "Inkstone.Field.Tray.7034bd9e"
 	desktopWake        = 0x8000 + 41
 	desktopNotify      = 0x8000 + 42
 	desktopExitTimer   = 0x1964
@@ -119,6 +119,8 @@ func desktopSubclassResult(hwnd uintptr, handle func(uintptr, uintptr, uintptr) 
 }
 
 type desktopWindow struct {
+	minimized33 bool // UI-thread state; WebView2 visibilitychange alone is not a reliable WM_SIZE signal.
+
 	settings                           *desktopSettings
 	releases                           *releaseService
 	handoff                            releaseHandoff
@@ -291,6 +293,7 @@ func (d *desktopWindow) shouldOpen(login bool) bool {
 }
 
 func (d *desktopWindow) restore() {
+	l30wake(nil, "resume")
 	d.hidden = false
 	if d.window == 0 {
 		d.startEditor = true
@@ -326,12 +329,16 @@ func (d *desktopWindow) hideToTray() bool {
 		return false // The window must stay open while Explorer is retried.
 	}
 	d.hidden = true
+	l30wake(nil, "tray")
 	desktopShow.Call(d.window, 0)
 	return true
 }
 
 func (d *desktopWindow) trayMessage(msg, w, l uintptr) bool {
 	switch {
+	case msg == 0x218 && (w == 7 || w == 18):
+		l30wake(nil, "resume")
+		return false // WM_POWERBROADCAST resume
 	case msg == desktopWake:
 		d.restore()
 	case msg == 0x113 && w == desktopIconTimer && d.retries > 0: // WM_TIMER
@@ -397,6 +404,15 @@ func (d *desktopWindow) bind(app webview.WebView) error {
 	d.app = app
 	d.window = uintptr(app.Window())
 	if !desktopSubclassResult(d.window, func(msg, w, l uintptr) (uintptr, bool) {
+        // Observe without consuming the message; caption, resize, modal and tray handlers still run.
+        switch msg {
+        case 0x0005: // WM_SIZE / SIZE_MINIMIZED
+            d.syncVisibility33(w == 1 || d.hidden)
+        case 0x0018: // WM_SHOWWINDOW (including tray hide and restore)
+            iconic,_,_:=desktopUser.NewProc("IsIconic").Call(d.window)
+            d.syncVisibility33(w == 0 || iconic != 0)
+        }
+
 		if result, handled := d.captionFrameMessage(msg, w, l); handled {
 			return result, true
 		}
@@ -451,6 +467,14 @@ func (d *desktopWindow) bind(app webview.WebView) error {
 		app.Dispatch(func() { d.caption.set(d.window, dark, bg, fg) })
 		return nil
 	})
+}
+
+// Only a fixed lifecycle boolean crosses this boundary. No address, identity or credentials.
+func (d *desktopWindow) syncVisibility33(hidden bool) {
+ if d.app==nil||d.minimized33==hidden{return};d.minimized33=hidden
+ js:="window.__inkWindowHidden33=false;window.dispatchEvent(new Event('ink33-native-visibility'))"
+ if hidden{js="window.__inkWindowHidden33=true;window.dispatchEvent(new Event('ink33-native-visibility'))"}
+ d.app.Dispatch(func(){ if d.app!=nil&&d.minimized33==hidden { d.app.Eval(js) } })
 }
 
 func (d *desktopWindow) editorMessage(msg, w, _ uintptr) bool {
@@ -601,6 +625,7 @@ func (d *desktopWindow) lastResortExitPrompt() {
 }
 
 func (d *desktopWindow) closeNow() {
+	l30exit(1500 * time.Millisecond)
 	d.allowClose = true
 	desktopPost.Call(d.window, desktopWMClose, 0, 0)
 }

@@ -2,7 +2,7 @@ package main
 
 // Single-purpose, capability-gated bridge to the optional share worker.
 // Never navigates the WebView, exposes arbitrary HTTP, reads a note from disk,
-// or saves a secret. The only accepted route is a fixed HTTPS POST.
+// or returns a stored secret. The only accepted route is a fixed HTTPS POST.
 import (
 	"bytes"
 	"context"
@@ -48,6 +48,7 @@ type shareRequest struct {
 	Secret    string       `json:"secret"`
 	Payload   sharePayload `json:"payload"`
 	Confirmed bool         `json:"confirmed"`
+	UseStored bool         `json:"useStored"`
 }
 
 func (shareRequest) String() string   { return "[private share request]" }
@@ -84,10 +85,17 @@ func shareItemOK(i *shareItem) bool {
 	return i != nil && shareID.MatchString(i.ID) && shareID.MatchString(i.Version) && shareHex.MatchString(i.Scope) && shareAliasOK(i.Alias) &&
 		i.Title != "" && utf8.RuneCountInString(i.Title) <= 160 && i.Published > 0 && i.Until >= 0 && i.Views >= 0
 }
-func shareWire(q shareRequest) (string, []byte, error) {
-	u, err := aiWebURL(q.Server)
+func shareRoot(raw string) (string, error) {
+	u, err := aiWebURL(raw)
 	if err != nil || u.RawPath != "" || u.Path != "" && u.Path != "/" || u.ForceQuery {
-		return "", nil, errors.New("请输入自己的分享服务 HTTPS 根地址。")
+		return "", errors.New("请输入自己的分享服务 HTTPS 根地址。")
+	}
+	return "https://" + u.Host, nil
+}
+func shareWire(q shareRequest) (string, []byte, error) {
+	root, err := shareRoot(q.Server)
+	if err != nil {
+		return "", nil, err
 	}
 	if !shareHex.MatchString(q.Secret) {
 		return "", nil, errors.New("请填写分享服务专用的 64 位小写十六进制发布密钥。")
@@ -131,7 +139,7 @@ func shareWire(q shareRequest) (string, []byte, error) {
 	if buf.Len() > shareLimit {
 		return "", nil, errors.New("分享文本超出 1 MiB，请改用离线副本。")
 	}
-	return "https://" + u.Host + shareRoute, buf.Bytes(), nil
+	return root + shareRoute, buf.Bytes(), nil
 }
 
 func runShare(ctx context.Context, client *http.Client, q shareRequest) (*shareOutcome, error) {

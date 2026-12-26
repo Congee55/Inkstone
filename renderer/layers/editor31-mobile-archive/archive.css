@@ -1,0 +1,60 @@
+/* SPDX-License-Identifier: GPL-3.0-only. Mobile-only; uncoupled semantic colours. */
+#settings-content .s28-backup{--b31-paper:var(--paper,var(--panel,Canvas));--b31-txt:var(--ink,CanvasText);--b31-dim:var(--muted,GrayText);--b31-rule:color-mix(in srgb,var(--b31-txt) 14%,transparent);--b31-tint:color-mix(in srgb,var(--b31-txt) 4%,var(--b31-paper));--b31-ok-bg:#ecfdf5;--b31-ok:#047857;--b31-alert-bg:#fef2f2;--b31-alert:#b4232a}
+html[data-theme=dark] #settings-content .s28-backup{--b31-ok-bg:#10342b;--b31-ok:#80deb8;--b31-alert-bg:#3c2227;--b31-alert:#ffb3bd}
+#settings-content .s28-backup :is(.m31-local,.m31-remote){min-width:0;max-width:100%;text-align:start}
+#settings-content .s28-backup :is(.m31-local,.m31-remote) [hidden]{display:none!important}
+#settings-content .s28-backup .m31-local{gap:12px!important}
+#settings-content .s28-backup :is(.m31-local,.m31-remote) :is(button,select,summary,input){min-height:40px!important;box-sizing:border-box}
+#settings-content .s28-backup :is(.m31-local,.m31-remote) :is(button,select,input,summary):focus-visible{outline:2px solid var(--accent-ring,var(--accent));outline-offset:2px}
+#settings-content .s28-backup :is(.m31-heading,.m31-plan-row,.m31-directory,.m31-local-status){display:flex!important;align-items:center;justify-content:space-between;gap:10px;min-width:0;max-width:100%}
+#settings-content .s28-backup .m31-heading>strong{font-size:16px;font-weight:680;line-height:1.4;min-width:0}
+#settings-content .s28-backup .m31-switchbox{display:flex;align-items:center;justify-content:flex-end;flex-shrink:0}
+#settings-content .s28-backup button.m31-sw{position:relative!important;width:48px!important;height:40px!important;min-width:48px!important;min-height:40px!important;flex:0 0 48px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;color:transparent!important;box-shadow:none!important;font-size:0!important;overflow:visible!important}
+#settings-content .s28-backup button.m31-sw::before,#settings-content .s28-backup button.m31-sw::after{content:''!important;position:absolute;top:50%;transform:translateY(-50%);border-radius:99px;transition:background .15s,left .15s}
+#settings-content .s28-backup button.m31-sw::before{left:3px;width:42px;height:24px;background:color-mix(in srgb,var(--b31-txt) 24%,var(--b31-paper))}
+#settings-content .s28-backup button.m31-sw::after{left:6px;width:18px;height:18px;background:#fff;box-shadow:0 1px 3px #0002}
+#settings-content .s28-backup button.m31-sw[aria-checked=true]::before{background:var(--accent)}
+#settings-content .s28-backup button.m31-sw[aria-checked=true]::after{left:24px}
+#settings-content .s28-backup button.m31-sw[aria-expanded=true][aria-checked=false]::before{box-shadow:inset 0 0 0 1.5px var(--accent)}
+#settings-content .s28-backup .m31-local-status{background:var(--b31-tint)!important;border-radius:10px;padding:3px 4px 3px 12px;color:var(--b31-dim)}
+#settings-content .s28-backup .m31-local-status[data-tone=ok]{color:var(--b31-ok);background:var(--b31-ok-bg)!important}
+#settings-content .s28-backup .m31-local-status[data-tone=warn]{color:var(--b31-alert);background:var(--b31-alert-bg)!important}
+#settings-content .s28-backup .m31-local-status .m30-backup-status{padding:0!important;margin:0!important;background:transparent!important;color:inherit!important;min-width:0}
+#settings-content .s28-backup .m31-local-status button{display:grid!important;place-items:center;width:40px!important;height:40px!important;min-width:40px;flex:0 0 40px;margin:0!important;padding:0!important;border:0!important;background:transparent!important;color:inherit!important}
+#settings-content .s28-backup .m31-local-status [data-loading=true] svg{animation:m31a-spin 1s linear infinite}
+@keyframes m31a-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#settings-content .s28-backup [data-loading=true] svg{animation:none!important}}
+#settings-content .s28-backup .m31-copy{display:grid;min-width:0;line-height:1.45;gap:3px;flex:1 1 auto}
+#settings-content .s28-backup .m31-copy :is(strong,.m31-dir-title){font-size:13px;font-weight:630;color:var(--b31-txt)}
+#settings-content .s28-backup .m31-copy :is(small,span:not(.m31-dir-title)){font-size:12px;color:var(--b31-dim);overflow-wrap:anywhere}
+#settings-content .s28-backup .m31-directory button{width:auto!important;flex:none;padding:0 10px!important;margin:0!important;border-radius:8px!important;background:var(--b31-paper)!important;border:1px solid var(--b31-rule)!important;color:var(--b31-txt)!important}
+#settings-content .s28-backup .m31-local [data-m30-backup=now]{width:100%!important;margin:0!important;border-radius:9px!important;color:white!important;background:var(--accent)!important;border:1px solid var(--accent)!important}
+#settings-content .s28-backup .m31-recovery{min-width:0;border-top:1px solid var(--b31-rule);padding-top:13px;display:grid;gap:9px}
+#settings-content .s28-backup .m31-recovery p:empty{display:none}
+#settings-content .s28-backup .m31-labeled{display:grid;gap:5px;min-width:0;font-size:12px;font-weight:550;color:var(--b31-dim)}
+#settings-content .s28-backup .m31-selectwrap{position:relative;display:grid;min-width:0}
+#settings-content .s28-backup .m31-selectwrap::after{content:'';position:absolute;right:14px;top:44%;width:6px;height:6px;border:solid var(--b31-dim);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+#settings-content .s28-backup .m31-selectwrap select{padding-right:32px!important}
+#settings-content .s28-backup .m31-empty,#settings-content .s28-backup .m31-draft-msg{font-size:12px;line-height:1.5;color:var(--b31-dim);margin:0}
+#settings-content .s28-backup :is(.m31-secondary,.m31-confirmbar,.m31-plan-grid){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:8px}
+#settings-content .s28-backup :is(.m31-secondary,.m31-confirmbar) button{margin:0!important;width:100%!important;min-width:0!important;padding:7px 4px!important;line-height:1.35;font-size:13px!important;white-space:normal;border-radius:8px!important}
+#settings-content .s28-backup .m31-secondary button{background:var(--b31-paper)!important;color:var(--b31-txt)!important;border:1px solid var(--b31-rule)!important}
+#settings-content .s28-backup :is(.m31-plan,.m31-local) :disabled{opacity:.55}
+#settings-content .s28-backup .m31-plan-grid .m30-field{grid-column:auto;min-width:0}
+#settings-content .s28-backup .m31-plan-grid select{width:100%!important;min-width:0!important;text-overflow:ellipsis}
+#settings-content .s28-backup .m31-soft-create{width:100%!important;margin:14px 0 4px!important;background:var(--accent-soft)!important;border:1px solid transparent!important;color:var(--accent)!important;font-weight:620;border-radius:9px!important}
+#settings-content .s28-backup details.m31-fold{padding:0!important;border:1px solid var(--b31-rule)!important;border-radius:10px!important;background:var(--b31-paper)!important;min-width:0}
+#settings-content .s28-backup details.m31-fold>summary{height:46px!important;min-height:46px!important;padding:0 13px!important;display:flex!important;align-items:center;justify-content:flex-start!important;gap:8px;font-size:13px;font-weight:600;list-style:none;color:var(--b31-txt)}
+#settings-content .s28-backup details.m31-fold>summary::-webkit-details-marker{display:none}
+#settings-content .s28-backup details.m31-fold>summary svg{width:16px;height:16px;flex:none;color:var(--b31-dim)}
+#settings-content .s28-backup details.m31-fold>summary::after{content:'';margin-left:auto;width:6px;height:6px;border:solid var(--b31-dim);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);flex:none}
+#settings-content .s28-backup details.m31-fold[open]>summary::after{transform:rotate(225deg)}
+#settings-content .s28-backup details.m31-fold[open]>:not(summary):not([hidden]){max-width:calc(100% - 20px)!important;margin-inline:10px!important;margin-block:6px 10px!important}
+#settings-content .s28-backup .m31-remote :is(input:not([type=checkbox]),select){max-width:100%;min-width:0}
+#settings-content .s28-backup .m31-remote button.s28-reveal{width:40px!important;min-width:40px!important;min-height:40px!important;border:0!important;background:transparent!important;padding:0!important}
+
+/* C28 uses a high-specificity card padding shorthand. A collapsed disclosure is exactly 48 CSS px including border. */
+#settings-content .ink-unified.s27.s28.s29 .s28-backup .m31-remote details.m31-fold{padding:0!important}
+#settings-content .s28-backup .m31-directory .m31-copy>span:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html[data-theme=dark] #settings-content .s28-backup .m31-soft-create:not(:disabled){color:color-mix(in srgb,var(--accent) 55%,var(--b31-txt))!important}
+#settings-content .s28-backup details.m31-fold:not([open]){box-sizing:border-box!important;height:48px!important;min-height:48px!important;}

@@ -1,0 +1,12 @@
+/* C33: one rhythm per visible panel; scope to panes, not nested form rows. */
+#settings-content .c31-sync-ui :is(.s28-sync,.s28-backup,.s28-history):not([hidden]):not([style*="display: none"]):not([style*="display:none"]){display:flex!important;flex-direction:column;gap:12px!important;min-width:0}
+#settings-content .c31-sync-ui :is(.s28-sync,.s28-backup,.s28-history)>:not([hidden]){margin-block:0!important;min-width:0;box-sizing:border-box}
+#settings-content .c31-sync-ui :is(.s28-sync,.s28-backup,.s28-history)>:is(div,section,p,small):empty:not([role]){display:none!important}
+#settings-content .c31-sync-ui .s28-sync :is(div,section):has(>.s27-quick):not([hidden]){display:flex!important;flex-direction:column;gap:12px!important}
+#settings-content .c31-sync-ui .s28-sync :is(div,section):has(>.s27-quick)>:not([hidden]){margin-block:0!important}
+#settings-content .c31-sync-ui .s28-sync .s27-quick{column-gap:12px!important;row-gap:12px!important}
+#settings-content .c31-sync-ui .s28-sync .c31-alert:not([hidden]){align-items:center;gap:8px 12px;min-width:0}
+#settings-content .c31-sync-ui .s28-sync .c31-alert-text{flex:1 1 160px;min-width:0}
+#settings-content .c31-sync-ui .s28-sync .c31-recover{flex:none}
+#settings-content .c31-sync-ui .s28-history .gh32-card{margin-block:0!important;padding:14px 16px}
+#settings-content .c31-sync-ui .s28-history :has(>.gh32-card):not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:12px}

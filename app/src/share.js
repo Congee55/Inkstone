@@ -105,7 +105,7 @@ async function linkToNote(editor,n,label,unique){
 }
 export function manageShare({note,editor,current,vault,unique}){
  if(!note||note.trash||!editor||editor.isDestroyed)return toast('请先打开一篇笔记。')
- const online=bridge(),name=title(note),doc=editor.state.doc,ref='[['+wikiName(name)+']]'
+ const online=bridge(),credentials=online&&typeof globalThis.inkShareCredential==='function',name=title(note),doc=editor.state.doc,ref='[['+wikiName(name)+']]'
  const tabs=[['local','离线副本','Files'],['internal','库内引用','Link2'],['online','公开链接','Globe']]
  const m=modal('管理分享',
  '<div class="share-window"><div class="share-tabs" role="tablist" aria-label="分享方式">'+
@@ -126,7 +126,9 @@ export function manageShare({note,editor,current,vault,unique}){
  '<p class="share-hint">公开链接需要单独部署砚记分享服务。</p>'+
  (online?'<div class="share-group share-service">'+
  '<label>分享服务地址<input id="share-server" inputmode="url" type="url" autocomplete="off" spellcheck="false" placeholder="https://你的分享服务域名"></label>'+
- '<label>专用发布密钥<input type="password" id="share-secret" autocomplete="new-password" maxlength="64" placeholder="仅本次窗口使用，不会保存"></label>'+
+ '<label>专用发布密钥<input type="password" id="share-secret" autocomplete="new-password" maxlength="64" placeholder="输入 64 位发布密钥"></label>'+
+ (credentials?'<div class="share-credentials"><label><input type="checkbox" id="share-remember-address">记住服务地址</label><label><input type="checkbox" id="share-remember-secret">本地加密记住密钥</label></div>'+
+ '<div class="share-credentials-actions"><span id="share-credential-state" class="share-hint" aria-live="polite"></span>'+button('forget-credential','清除凭据','Trash2')+button('save-credential','保存凭据','ShieldCheck')+'</div>':'')+
  '<div class="share-actions">'+button('connect','查询本篇分享','RefreshCcw')+button('all','查看全部分享','List')+'</div></div>'+
  '<div id="share-remote"></div>':'<p class="share-offline">'+icon('HardDrive',17)+'离线浏览器版不联网。请在 Windows 桌面版配置公开分享，或使用离线副本。</p>')+
  '</section><div id="share-preview" hidden><label for="share-text">Markdown 内容</label><textarea id="share-text" rows="7" readonly spellcheck="false"></textarea></div>'+
@@ -137,6 +139,7 @@ export function manageShare({note,editor,current,vault,unique}){
  const stable=()=>active()&&current()===note&&!note.trash&&title(note)===name&&!editor.isDestroyed&&editor.state.doc===doc
  const requireNote=()=>{if(!stable())throw Error('原笔记已发生变化。请关闭并重新打开分享面板。')}
  let local,scope,pending,pageToken,busy=false
+ let savedCredential=false,storedFor='',credentialEpoch=0,credentialStarted=false
  const snapshotNow=()=>{requireNote();return local??=snapshot(name,editor)}
  const status=(s,error=false)=>{if(active()){get('message').textContent=s;get('message').classList.toggle('error',error)}}
  function bind(k,fn){
@@ -168,6 +171,7 @@ export function manageShare({note,editor,current,vault,unique}){
    get(k).hidden=key!==k
   }
   if(key!=='online'&&online){get('secret').value='';get('remote').replaceChildren()}
+  if(key==='online'&&credentials&&!credentialStarted){credentialStarted=true;void refreshCredential(true)}
   $('.modal-body',m).scrollTop=0
  }
  for(const [idx,[key]] of tabs.entries()){
@@ -199,12 +203,68 @@ export function manageShare({note,editor,current,vault,unique}){
  function reset(){
   get('remote').replaceChildren();get('preview').hidden=true;get('text').value='';status('')
  }
- get('server').oninput=()=>{get('secret').value='';reset()}
+ function paintCredential(){
+  if(!credentials||!active())return
+  get('forget-credential').disabled=!savedCredential
+  get('credential-state').textContent=storedFor?'可使用此服务的已存密钥':'密码和令牌仅保存于本机'
+  get('secret').placeholder=storedFor?'留空使用已存密钥':'输入 64 位发布密钥'
+ }
+ function credentialRoot(){
+  try{return serverOrigin(get('server').value)}catch{return ''}
+ }
+ async function refreshCredential(initial=false){
+  if(!credentials)return
+  const epoch=++credentialEpoch,server=credentialRoot()
+  storedFor='';paintCredential()
+  try{
+   const value=await globalThis.inkShareCredential({action:'status',server})
+   if(!active()||epoch!==credentialEpoch)return
+   if(value?.error){savedCredential=true;paintCredential();status(value.error,true);return}
+   savedCredential=Boolean(value?.saved)
+   if(initial&&!get('server').value&&value?.server)get('server').value=value.server
+   if(initial){
+    get('remember-address').checked=Boolean(value?.rememberAddress)
+    get('remember-secret').checked=Boolean(value?.rememberSecret)
+   }
+   storedFor=value?.available&&(server||initial)?credentialRoot():''
+   paintCredential()
+  }catch{if(active()&&epoch===credentialEpoch)status('无法检查本机分享凭据。',true)}
+ }
+ get('server').oninput=()=>{get('secret').value='';reset();void refreshCredential()}
  get('secret').oninput=reset
+ if(credentials){
+  paintCredential()
+  bind('save-credential',async()=>{
+   const server=serverOrigin(get('server').value),secret=get('secret').value.trim()
+   const rememberAddress=get('remember-address').checked,rememberSecret=get('remember-secret').checked
+   if(!rememberAddress&&!rememberSecret)throw Error('请选择要记住的内容。')
+   if(rememberSecret&&(!(storedFor===server&&!secret)&&!/^[a-f0-9]{64}$/.test(secret)))throw Error('请填写 64 位小写十六进制发布密钥。')
+   ++credentialEpoch
+   get('server').disabled=get('secret').disabled=true
+   try{
+    const value=await globalThis.inkShareCredential({action:'save',server,secret:rememberSecret?secret:'',rememberAddress,rememberSecret})
+    if(value?.error)throw Error(value.error)
+    savedCredential=Boolean(value?.saved)
+    storedFor=value?.available?server:''
+    if(rememberSecret&&value?.available)get('secret').value=''
+    paintCredential();status('已保存到此 Windows 账户，不随备份或同步传输。')
+   }finally{get('server').disabled=get('secret').disabled=false}
+  })
+  bind('forget-credential',async()=>{
+   ++credentialEpoch
+   const value=await globalThis.inkShareCredential({action:'forget'})
+   if(value?.error)throw Error(value.error)
+   savedCredential=false;storedFor=''
+   get('remember-address').checked=get('remember-secret').checked=false
+   get('secret').value='';reset()
+   paintCredential();status('已清除此设备上的分享凭据。')
+  })
+ }
  function address(){
   const server=serverOrigin(get('server').value),secret=get('secret').value.trim()
-  if(!/^[a-f0-9]{64}$/.test(secret))throw Error('请使用独立分享服务的专用发布密钥（64 位小写十六进制）。')
-  return {server,secret}
+  const useStored=credentials&&!secret&&storedFor===server
+  if(!useStored&&!/^[a-f0-9]{64}$/.test(secret))throw Error('请使用独立分享服务的专用发布密钥（64 位小写十六进制）。')
+  return useStored?{server,secret,useStored}:{server,secret}
  }
  const clean=()=>{
   get('secret').value=''

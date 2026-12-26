@@ -1,0 +1,53 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Shared title, model notice, and centered empty state for both modes. */
+.ink-mobile :is(#ink-mobile-agent,#ink-mobile-chat).ink-ai-workbench>header.ink-ai-head {
+  justify-content:space-between;gap:6px;min-height:51px;
+  padding:max(4px,env(safe-area-inset-top,0px)) clamp(8px,4.1vw,26px) 4px;
+  border-bottom:1px solid color-mix(in srgb,var(--edge) 58%,transparent);
+}
+.ink-mobile :is(#ink-mobile-agent,#ink-mobile-chat).ink-ai-workbench>header.ink-ai-head .ink-ai-title {margin:0;flex:none;gap:7px;font:650 clamp(1rem,4.6vw,1.4rem)/1.15 system-ui,sans-serif;}
+.ink-mobile .ink-ai-head .ink-ai-title svg {width:clamp(19px,5vw,26px);height:clamp(19px,5vw,26px);color:var(--accent);}
+.ink-mobile .ink-ai-head-actions {gap:clamp(1px,1vw,9px);margin-inline-start:auto;flex:none;}
+.ink-mobile :is(#ink-mobile-agent,#ink-mobile-chat).ink-ai-workbench .ink-ai-head-actions .ink-ai-tool {
+  min-width:36px;min-height:38px;height:38px;padding:0 6px;white-space:nowrap;
+}
+.ink-mobile :is(#ink-mobile-agent,#ink-mobile-chat).ink-ai-workbench .ink-ai-head-actions .ink-ai-tool[aria-expanded=true] {
+  color:var(--accent);background:var(--accent-soft);
+}
+.ink-mobile :is(#ink-mobile-agent,#ink-mobile-chat).ink-ai-workbench .ink-ai-head-actions .ink-ai-tool svg {
+  width:clamp(17px,4.8vw,21px);height:clamp(17px,4.8vw,21px);
+}
+.ink-mobile :is(#ink-mobile-agent,#ink-mobile-chat).ink-ai-workbench .ink-ai-head-actions .ink-ai-close {gap:4px;padding-inline:4px;}
+.ink-mobile :is(#ink-mobile-agent,#ink-mobile-chat).ink-ai-workbench .ink-ai-head-actions .ink-ai-close span {display:inline;font-size:clamp(.74rem,3.6vw,.96rem);}
+.ink-mobile .ink-ai-head .ink-ai-history {width:min(310px,calc(100vw - 18px));inset-inline-end:clamp(8px,4.1vw,26px);}
+.ink-mobile .ink-ai-head .ink-ai-history-items button {height:auto;min-height:44px;padding:7px 9px;text-align:start;justify-content:start;}
+.ink-mobile .ink-ai-workbench .ink-ai-modes {margin-top:2px;}
+.ink-mobile .ink-ai-workbench .ink-ai-tabs {background:var(--field,#efeff6);background:color-mix(in srgb,var(--paper,#fff) 93%,var(--ink,#15151f));}
+.ink-mobile :is(#ink-mobile-agent,#ink-mobile-chat).ink-ai-workbench .ink-ai-tabs button {min-height:36px;height:36px;padding:0 10px;}
+.ink-mobile .ink-ai-workbench .ink-ai-tabs button[aria-pressed=true] {color:var(--accent);}
+.ink-mobile .ink-ai-workbench .ink-ai-model-banner {min-height:43px;margin:6px 0 3px;padding-inline:11px 6px;}
+.ink-mobile .ink-ai-workbench .ink-ai-model-actions {display:flex;align-items:center;gap:4px;flex:none;}
+.ink-mobile .ink-ai-workbench .ink-ai-model-actions button[hidden] {display:none;}
+.ink-mobile .ink-ai-workbench .ink-ai-status[role=status]:empty,
+.ink-mobile .ink-ai-workbench .ink-ma-run-status:has(.ink-ma-status:empty):not(:has(button:not([hidden]))) {display:none;}
+.ink-mobile :is(#ink-mobile-agent,#ink-mobile-chat).ink-ai-workbench :is(.ink-ma-output,.ink-ai-scroll):has(>.ink-ai-welcome:not([hidden])) {
+  display:flex;flex-direction:column;gap:0;
+}
+.ink-mobile .ink-ai-workbench .ink-ai-welcome:not([hidden]) {
+  display:flex;flex:none;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;margin:auto;padding:8px 0;width:min(100%,420px);max-width:none;
+}
+.ink-mobile :is(#ink-mobile-agent,#ink-mobile-chat).ink-ai-workbench .ink-ai-welcome :is(h3,p) {margin:0;text-align:center;}
+.ink-mobile :is(#ink-mobile-agent,#ink-mobile-chat).ink-ai-workbench .ink-ai-welcome h3 {font:650 1rem/1.3 system-ui,sans-serif;}
+.ink-mobile .ink-ai-workbench .ink-ai-welcome p {width:100%;line-height:1.45;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere;}
+@media (max-width:359px) {
+  .ink-mobile :is(#ink-mobile-agent,#ink-mobile-chat).ink-ai-workbench>header.ink-ai-head {padding-inline:8px;}
+  .ink-mobile .ink-ai-head .ink-ai-title{gap:5px;}
+}
+@media (max-height:450px) {
+  .ink-mobile :is(#ink-mobile-agent,#ink-mobile-chat).ink-ai-workbench :is(.ink-ma-output,.ink-ai-scroll):has(>.ink-ai-welcome:not([hidden])) {padding-block:2px;}
+  .ink-mobile :is(#ink-mobile-agent,#ink-mobile-chat).ink-ai-workbench .ink-ai-welcome:not([hidden]) {padding-block:0;}
+  .ink-mobile .ink-ai-workbench .ink-ai-welcome svg {width:20px;height:20px;}
+  .ink-mobile :is(#ink-mobile-agent,#ink-mobile-chat).ink-ai-workbench .ink-ai-welcome h3 {font-size:.9rem;}
+  .ink-mobile :is(#ink-mobile-agent,#ink-mobile-chat).ink-ai-workbench .ink-ai-welcome p {font-size:.78rem;}
+}

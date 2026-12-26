@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+node_modules/
+app/dist/
+app/rsrc_windows_*.syso
+/renderer/inputs/*.zip
+/release/
+*.pfx
+*.p12
+*.jks
+*.keystore

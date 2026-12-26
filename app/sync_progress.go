@@ -85,11 +85,12 @@ func (m *syncMeter) snapshot(diagnostics bool) syncProgressSnapshot {
 	if until.IsZero() {
 		until = time.Now()
 	}
-	elapsed := until.Sub(m.start).Seconds()
-	if elapsed > 0 {
-		state.UpRate = int64(float64(state.Up) / elapsed)
-		state.DownRate = int64(float64(state.Down) / elapsed)
-	}
+	// On Windows start and finish may land on the same timer tick. A 1 ms
+	// minimum sampling window bounds instantaneous rates without hiding bytes
+	// already counted by a short transfer or changing the final snapshot.
+	elapsed := max(time.Millisecond, until.Sub(m.start)).Seconds()
+	state.UpRate = int64(float64(state.Up) / elapsed)
+	state.DownRate = int64(float64(state.Down) / elapsed)
 	return state
 }
 

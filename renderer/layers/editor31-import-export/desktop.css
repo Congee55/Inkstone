@@ -1,0 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+#prefs-panel.u30-exchange .ink-library-json.u30-xcard{display:flex;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:nowrap;gap:12px;min-width:0}
+#prefs-panel.u30-exchange .ink-library-json.u30-xcard strong{font-weight:700;flex:0 1 auto;white-space:nowrap}
+#prefs-panel.u30-exchange .ink-library-json.u30-xcard button{align-self:center;width:auto;flex:none;margin:0}

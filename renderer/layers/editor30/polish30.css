@@ -1,0 +1,21 @@
+/* SPDX-License-Identifier: GPL-3.0-only. Desktop UI finish layered after C30. */
+#settings-content .s30 :is(.u30-field,.s27-target) select{appearance:none!important;background-color:var(--u30-paper)!important;background-image:none!important;background-repeat:no-repeat!important;box-shadow:none!important;border:1px solid var(--u30-line)!important;color:var(--u30-text)!important;outline-offset:2px}
+#settings-content .s30 :is(label.u30-field,.s27-target label):has(>select){position:relative}
+#settings-content .s30 :is(label.u30-field,.s27-target label):has(>select)::after{content:"";position:absolute;right:13px;bottom:17px;width:6px;height:6px;border:solid var(--u30-dim);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none;display:block!important}
+#settings-content .s30 :is(.u30-local-points,.u30-policy-history)>summary{display:flex!important;align-items:center;justify-content:space-between;gap:10px;list-style:none;cursor:pointer;min-height:24px;font-size:13px;font-weight:600}
+#settings-content .s30 :is(.u30-local-points,.u30-policy-history)>summary::-webkit-details-marker{display:none}
+#settings-content .s30 :is(.u30-local-points,.u30-policy-history)>summary::after{content:"";width:6px;height:6px;border:solid var(--u30-dim);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-inline-end:3px}
+#settings-content .s30 :is(.u30-local-points,.u30-policy-history)[open]>summary::after{transform:rotate(225deg)}
+#settings-content .s30 .u30-local-points{padding:9px 12px!important;background:var(--u30-paper)!important;border:1px solid var(--u30-line);border-radius:10px}
+#settings-content .s30 .s28-local{display:flex!important;flex-direction:column;gap:10px;align-items:stretch}
+#settings-content .s30 .s28-local>:not([hidden]){min-width:0}
+#settings-content .s30 .s28-local>.c30cold{order:10;margin:0}
+#settings-content .s30 .s28-local>.u30-local-actions{display:contents}
+#settings-content .s30 .s28-local .u30-local-actions>.u30-primary{order:4;align-self:flex-start}
+#settings-content .s30 .s28-local .u30-local-points{order:8}
+#settings-content .s30 .s28-local .u30-back-status{order:9;margin:0}
+#settings-content .s30 .s28-local>.u30-policy-slot,#settings-content .s30 .s28-local>.u30-freshness{margin:0}
+#settings-content .s30 .s28-local>.s27-buttons{margin:0}
+#settings-content .s30 .u30-restore-actions button:not(:disabled):last-child{border-color:var(--accent)!important;color:white!important;background:var(--accent)!important}
+#settings-content .s30 .u30-field select:disabled,#settings-content .s30 .u30-local-points button:disabled{opacity:.55}
+#settings-content .s30 .s28-local [hidden]{display:none!important}

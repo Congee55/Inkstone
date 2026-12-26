@@ -1,0 +1,2 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+.ink-mobile #editor .ProseMirror[contenteditable=true] { caret-color:var(--brand-ink,var(--ink)); }

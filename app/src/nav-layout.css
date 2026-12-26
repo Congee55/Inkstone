@@ -73,3 +73,25 @@
  #tree.batching .note-line[aria-pressed=true]:before{background:Highlight;forced-color-adjust:none}
  #tree.batching .note-line[aria-pressed=true]>span:before{border-color:HighlightText;forced-color-adjust:none}
 }
+
+/* Compact, intrinsic-height note destination picker. */
+#modal.note-create-dialog{
+  --accent:var(--brand);--accent-soft:var(--brand-soft);--accent-ring:color-mix(in srgb,var(--accent) 30%,transparent);
+  width:min(460px,calc(100vw - 28px));max-height:min(85vh,480px)
+}
+#modal.note-create-dialog .modal-body{padding:20px}
+.note-create-dialog .note-create-modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--sidebar);border:0;border-radius:10px;padding:4px;margin:0 0 16px;min-width:0}
+.note-create-dialog .note-create-modes legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.note-create-dialog .note-create-modes label{position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;margin:0;min-height:36px;border:1px solid transparent;border-radius:8px;font-size:13px;color:var(--muted)}
+.note-create-dialog .note-create-modes label:has(:checked){background:color-mix(in srgb,var(--accent-soft) 20%,var(--paper));color:var(--accent);box-shadow:0 1px 4px #160c3014}
+.note-create-dialog .note-create-modes label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:-2px}
+.note-create-dialog .note-create-modes input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.note-create-dialog .note-create-fields:not([hidden]){display:grid;gap:16px}
+.note-create-dialog .note-create-fields label{display:grid;gap:6px;margin:0;font-size:13px;color:var(--muted)}
+.note-create-dialog .note-create-fields :is(input,select){width:100%;height:40px;min-height:40px;border-radius:9px;margin:0}
+.note-create-dialog .note-create-fields :is(input,select):focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-ring)}
+.note-create-dialog .tree-error:empty{display:none}
+.note-create-dialog form footer{margin-top:22px}
+.note-create-dialog form footer button{height:38px;min-height:38px;border-radius:9px}
+.note-create-dialog form footer .primary{background:var(--accent);border-color:var(--accent);color:white}
+@media(max-width:370px){.note-create-dialog .note-create-modes label{gap:4px;font-size:12px}}

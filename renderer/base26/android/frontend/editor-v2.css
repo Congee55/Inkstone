@@ -1,0 +1,96 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+@media screen {
+  .ink-mobile #app #toolbar {
+    min-width:0; min-height:52px; height:52px; align-items:stretch;
+    border-top:1px solid var(--edge); border-bottom:0;
+  }
+  .ink-mobile #workspace > #toolbar { order:3; }
+  .ink-mobile #workspace > #status-bar { order:4; }
+  .ink-mobile #app #toolbar .tools-scroll {
+    min-height:100%; overflow-x:auto; overflow-y:hidden; overscroll-behavior-inline:contain;
+    display:flex; align-items:stretch;
+    touch-action:pan-x; scrollbar-width:none;
+  }
+  .ink-mobile #app #toolbar .tools-scroll::-webkit-scrollbar { display:none; }
+  .ink-mobile #app #toolbar .tools {
+    min-height:100%; height:100%; min-width:max-content; flex:0 0 auto; justify-content:flex-start;
+    padding:0 12px; box-sizing:border-box;
+  }
+  .ink-mobile #app #toolbar :is(.tools,.tools-scroll,.tools [data-tool],.tools [data-tool] button) {
+    touch-action:pan-x;
+  }
+  /* Keep the real registered buttons: old desktop overflow flags cannot
+     remove them from this one scrolling row. The dedicated insertion More
+     button alone is gone; the note's actions menu is unaffected. */
+  .ink-mobile #app #toolbar .tools [data-tool]:not([data-tool=insert]):not([data-tool=mobileSelection]) { display:inline-flex!important; }
+  .ink-mobile #app #toolbar .tools [data-tool=insert],
+  .ink-mobile #popup [data-act=toolbar-order],
+  .ink-mobile #editor-mini { display:none!important; }
+  .ink-mobile #app #toolbar .tools-scroll > .toolbar-order {
+    width:auto; flex:0 0 auto; display:flex; align-items:stretch;
+    border-left:1px solid var(--edge); background:var(--paper); margin:0; padding-inline:3px;
+    touch-action:pan-x;
+  }
+  .ink-mobile #app #toolbar .tools-scroll > .toolbar-order > button {
+    width:48px; min-width:48px; min-height:48px; flex:0 0 48px; touch-action:pan-x;
+  }
+  .ink-mobile #paper { min-width:0; min-height:0; scroll-padding-bottom:18px; }
+  .ink-mobile #editor .ProseMirror[contenteditable=true],.ink-mobile #title:not([readonly]) {
+    -webkit-user-select:text; user-select:text; touch-action:pan-x pan-y pinch-zoom;
+  }
+  .ink-mobile #editor .ProseMirror .tableWrapper {
+    max-width:100%; overflow-x:auto; overscroll-behavior-inline:contain;
+  }
+  /* Desktop fold glyphs protruded into a margin wider than the phone's
+     available gutter. Reserve an in-flow hit area inside the editable line. */
+  .ink-mobile #editor .ProseMirror .ink-heading-foldable {
+    padding-inline-start:44px; box-sizing:border-box;
+  }
+  .ink-mobile #editor .ProseMirror .ink-heading-toggle {
+    inset-inline-start:0; top:0; width:40px; height:40px; color:var(--icon);
+  }
+  .ink-mobile #editor .ProseMirror .fold-block {
+    padding-inline-start:42px; box-sizing:border-box;
+  }
+  .ink-mobile #editor .ProseMirror .fold-block > .fold-rail {
+    inset-inline-start:0; width:38px;
+  }
+  .ink-mobile #editor .ProseMirror .fold-content > .fold-block { margin-inline-start:0; }
+  .ink-mobile #editor .ProseMirror .ink-code {
+    max-width:100%; min-width:0;
+  }
+  .ink-mobile :is(#title,#editor,.ProseMirror) {
+    scroll-margin-bottom:16px;
+  }
+  html.mobile-keyboard .ink-mobile #app #workspace > #status-bar { display:none; }
+  html.mobile-keyboard .ink-mobile #app #toolbar { flex-shrink:0; }
+  html.mobile-keyboard .ink-mobile #paper article { padding-bottom:20px; }
+  .ink-mobile #modal.order-modal :is(.tool-destinations,.tool-group,.tool-group-empty,.tool-place,.tool-visibility),
+  .ink-mobile #modal.order-modal [data-order-key=insert] { display:none!important; }
+  .ink-mobile #modal.order-modal .tool-order-row {
+    display:grid; grid-template-columns:18px minmax(0,1fr) 44px 44px;
+    gap:3px; min-height:48px; padding-inline:3px; align-items:center; cursor:default;
+  }
+  .ink-mobile #modal.order-modal .tool-order-row .icon-btn { width:44px; min-height:44px; }
+}
+@media screen and (max-width:599px) {
+  .ink-mobile #modal.order-modal {
+    width:calc(100vw - 16px); max-width:100%; max-height:calc(var(--ink-mobile-height,100dvh) - 16px);
+  }
+}
+
+/* Context is part of the persisted upstream toolbar order/visibility model. */
+.ink-mobile #app #toolbar .tools #mobile-block-actions[hidden] { display:none!important; }
+.ink-mobile #modal.order-modal .tool-order-row[data-order-key=mobileSelection] {
+  grid-template-columns:24px minmax(0,1fr) 50px 40px 40px;
+}
+.ink-mobile #modal.order-modal .tool-order-row[data-order-key=mobileSelection] .tool-visibility {
+  display:inline-flex!important; min-height:44px; align-items:center; justify-content:center;
+}
+.ink-mobile #modal.order-modal .tool-order-row[data-order-key=mobileSelection] .tool-visibility span { display:none; }
+.ink-mobile #modal.order-modal .tool-order-row[data-order-key=mobileSelection] .icon-btn { width:40px; }
+.ink-mobile #modal.order-modal .tool-order-row .mobile-order-grip {
+  width:24px; min-height:44px; background:transparent; border:0; color:var(--muted);
+  display:grid; place-items:center; padding:0; touch-action:none; cursor:grab;
+}
+.ink-mobile #modal.order-modal .tool-order-row[data-mobile-drop] { box-shadow:inset 0 -2px var(--brand-ink,var(--ink)); }

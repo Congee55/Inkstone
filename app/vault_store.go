@@ -28,7 +28,7 @@ const (
 	vaultIdentity        = ".inkstone-vault-id"
 	diskRef              = "inkstoneDiskFile"
 	maxNoteSize          = 128 * 1024 * 1024
-	maxAssetSize         = 32 * 1024 * 1024
+	maxAssetSize         = 64 * 1024 * 1024
 	maxStateSize         = 8 * 1024 * 1024
 )
 
@@ -148,7 +148,7 @@ func readChecked(path string, limit int64) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	f, err := os.Open(path)
+	f, err := openVaultSharedRead(path)
 	if err != nil {
 		return nil, err
 	}
@@ -220,7 +220,7 @@ func replaceChecked(path string, data []byte, finalCheck func() error) error {
 	if err := guardFile(f.Name(), false); err != nil {
 		return err
 	}
-	return os.Rename(f.Name(), path)
+	return atomicVaultRename(f.Name(), path, tempInfo)
 }
 func openVaultStore(configHome, defaultRoot string) (*vaultStore, error) {
 	configHome, defaultRoot = filepath.Clean(configHome), filepath.Clean(defaultRoot)
@@ -480,7 +480,7 @@ func (s *vaultStore) transform(data any, split bool, listing *[]vaultAttachmentI
 						raw = payload
 					}
 					if len(raw) > base64.StdEncoding.EncodedLen(maxAssetSize)+4 {
-						return errors.New("单个附件不能超过 32 MB")
+						return errors.New("单个附件不能超过 64 MB")
 					}
 					decoded, err := base64.StdEncoding.DecodeString(raw)
 					if err != nil {

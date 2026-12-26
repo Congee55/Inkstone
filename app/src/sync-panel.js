@@ -92,7 +92,7 @@ function deltaTarget(p,c){
  if(p==='git')return '当前库的本机 Git · 独立 v2 版本库'
  return c.endpoint+'.v2/manifest.json'
 }
-async function deltaReview(got,ctx,commit=''){
+export async function deltaReview(got,ctx,commit=''){
  const report=got.delta
  if(!report?.ticket)throw Error('没有可确认的增量预览。')
  const local=new Map(ctx.notes().map(n=>[n.id,n])),rows=[]
@@ -213,7 +213,8 @@ function syncBreakdown(pending){
 }
 function statusError(e){return e instanceof Error?e.message:'本机同步请求失败，请检查数据大小并重试。'}
 let currentSettingsPanel
-export function openSync(ctx,m){
+export function openSync(ctx,m,only=""){
+ if(!["","git","gitee"].includes(only))return
  if(!m)return
  currentSettingsPanel?.dispose()
  const visible=()=>m.isConnected&&m.closest('dialog')?.open===true
@@ -228,11 +229,14 @@ export function openSync(ctx,m){
   m.innerHTML='<div class="ink-tip"><strong>仅桌面端可用</strong><p>请在砚记 Windows 应用中设置同步。浏览器备用版不会连接外部同步服务。</p></div>'
   return
  }
- const schedule=window.inkSync.schedule
+ const schedule=!only&&window.inkSync.schedule
  // Keep the vault policy outside of the manual connection forms. Switching
  // tabs may redraw a form but must not reset or retarget this card.
  m.innerHTML=(schedule?'<section id="ink-schedule-card" class="ink-schedule-card" aria-labelledby="sync-schedule-title"></section>':'')+
   '<section id="ink-sync-manual" aria-labelledby="ink-sync-manual-title"></section>'
+ if(!only){
+  const legacy=document.createElement('details'),label=document.createElement('summary');label.textContent='旧版连接与定期上传';legacy.append(label,...m.children);m.append(legacy);ctx.unifiedSync?.mount(m)
+ }
  const manual=m.querySelector('#ink-sync-manual')
  let scheduleHTML=''
  monitor=transferMonitor(m,state,()=>visible()&&instance===currentSettingsPanel,providerLabel)
@@ -279,7 +283,7 @@ export function openSync(ctx,m){
  }
  let pending=null,pendingSchedule=null,draft=null
  function draw(text='',kind='info',scheduledFeedback=false){
-  const p=state.provider, f=state.profiles[p]||{}, isHosted=hosted(p), delta=deltaOn(),incremental=delta&&p!=='gitee'
+  const p=only||(['git','gitee'].includes(state.provider)?'webdav':state.provider), f=state.profiles[p]||{}, isHosted=hosted(p), delta=deltaOn(),incremental=delta&&p!=='gitee'
   const local=p!=='git'&&window.inkSync.profiles===true,saved=state.saved[p]
   const rowInput=(name,label,placeholder='',type='text')=>`<label class="ink-setting-field">${label}<input type="${type}" name="${name}" placeholder="${esc(type==='password'&&f[name]?'本次已填写，留空沿用':placeholder)}" ${type!=='password'?`value="${esc(f[name]||'')}"`:'autocomplete="new-password"'} spellcheck="false"></label>`
   const review=state.review
@@ -303,8 +307,8 @@ export function openSync(ctx,m){
   }
   if(!visible())return
   m.querySelector('#sync-status')?.remove()
-  manual.innerHTML=`<h4 id="ink-sync-manual-title">通道配置与手动同步</h4>
-    <div class="ink-ai-tabs ink-sync-tabs" role="tablist" aria-label="同步方式">${Object.entries(providerLabel).map(([k,l])=>`<button type="button" role="tab" aria-selected="${p===k}" data-sync-tab="${k}">${l}</button>`).join('')}</div>
+  manual.innerHTML=`<h4 id="ink-sync-manual-title">${only==="gitee"?"Gitee 旧快照 · 只读迁移":only==="git"?"本机 Git 版本历史":"旧版手动同步"}</h4>
+    <div class="ink-ai-tabs ink-sync-tabs" role="tablist" aria-label="同步方式">${Object.entries(providerLabel).filter(([k])=>only?k===only:!["gitee","git"].includes(k)).map(([k,l])=>`<button type="button" role="tab" aria-selected="${p===k}" data-sync-tab="${k}">${l}</button>`).join('')}</div>
     ${p==='git'?`${state.repo?`<p class="wrappable"><code>${esc(state.repo)}</code></p>`:''}
      ${delta?'<p class="subtle">按篇保存正文和附件，生成只读 Markdown 差异视图。不提交本地历史、缓存或账户设置。</p>':''}
      <label class="ink-setting-field">提交说明<input id="git-message" maxlength="100" value="保存笔记库版本"></label>
@@ -388,7 +392,9 @@ export function openSync(ctx,m){
    }
    preview()
   }
+  // The legacy form is redrawn on unlock. The persistent unified card owns its controls.
   const lock=()=>m.querySelectorAll('input,select,button').forEach(el=>{
+   if(el.closest('.ink-unified'))return
    if(el.id!=='sync-schedule-off'&&el.id!=='sync-diagnostics')el.disabled=true
   })
   const resume=get('#sync-resume')
@@ -483,7 +489,8 @@ export function openSync(ctx,m){
    }
    const amount=get('#sync-schedule-interval'),unit=get('#sync-schedule-unit'),open=get('#sync-schedule-onopen')
    const channel=get('#sync-schedule-channel')
-   const readDraft=()=>({channel:channel.value,amount:amount.value,unit:Number(unit.value),onOpen:open.checked})
+   const pair=get('#sync-schedule-pair')
+   const readDraft=()=>({channel:channel.value,amount:amount.value,unit:Number(unit.value),onOpen:open.checked,bidirectional:!!pair?.checked&&!pair.disabled})
    const edit=()=>{
     draft=readDraft();scheduleHTML=''
     amount.max=String(10080/draft.unit)
@@ -491,7 +498,7 @@ export function openSync(ctx,m){
     get('.ink-schedule-confirm')?.remove()
     if(!manual.contains(get('#sync-status')))get('#sync-status').textContent=''
    }
-   amount.oninput=edit;unit.onchange=edit;open.onchange=edit
+   amount.oninput=edit;unit.onchange=edit;open.onchange=edit;if(pair)pair.onchange=edit
    channel.onchange=()=>{edit();updateSchedule()}
    bind('#sync-schedule-review',()=>{
     if(!policy?.paused||!isAutoChannel(policy.provider)||state.busy)return
@@ -521,7 +528,7 @@ export function openSync(ctx,m){
       for(const key of secrets)delete c[key]
      }
      const label=chosen==='git'?'当前库 · 本机 Git':chosen==='github'?'GitHub · '+c.endpoint+' / '+c.branch+' / inkstone-v2/manifest.json':deltaTarget(chosen,c)
-     pendingSchedule={request:{action:'schedule-enable',provider:chosen,vaultId:ctx.vaultId(),autoMinutes:minutes,autoOnOpen:draft.onOpen,...c},label,...draft}
+     pendingSchedule={request:{action:'schedule-enable',provider:chosen,vaultId:ctx.vaultId(),autoMinutes:minutes,autoOnOpen:draft.onOpen,bidirectional:draft.bidirectional,...c},label,...draft}
      return ''
     },'正在核对已保存的自动同步通道…',false,true,true)
     if(pendingSchedule)get('#sync-schedule-confirm')?.focus()
@@ -535,15 +542,16 @@ export function openSync(ctx,m){
     await fetch(prepared.request)
     const fresh=await schedule.status()
     checkStopped()
-    if(!fresh?.enabled||activeChannel(fresh)!==prepared.channel||fresh.target!==prepared.label||fresh.minutes!==prepared.request.autoMinutes||(fresh.onOpen!==false)!==prepared.onOpen)throw Error('定期设置回读不一致，请核对通道和目标。')
+    if(!fresh?.enabled||activeChannel(fresh)!==prepared.channel||fresh.target!==prepared.label||fresh.minutes!==prepared.request.autoMinutes||(fresh.onOpen!==false)!==prepared.onOpen||!!fresh.bidirectional!==!!prepared.bidirectional)throw Error('定期设置回读不一致，请核对通道和目标。')
     state.scheduleEpoch++
     state.offNotice='';state.retryOff=false;state.scheduleUnknown=false
     state.schedule=fresh
     draft=null
-    return '已启用 '+providerLabel[prepared.channel]+' 定期同步。'
+    if(fresh.bidirectional&&fresh.onOpen)ctx.pairNow?.()
+    return '已启用 '+providerLabel[prepared.channel]+(fresh.bidirectional?' 双向同步。':' 定期同步。')
    },'正在保存定期同步配置…',false,true))
    bind('#sync-schedule-cancel',()=>{pendingSchedule=null;updateSchedule();get('#sync-schedule-prepare')?.focus()})
-   bind('#sync-schedule-now',()=>exec(async()=>{
+   bind('#sync-schedule-now',()=>{if(policy?.bidirectional)return ctx.pairNow?.();return exec(async()=>{
     checkScheduleLocal()
     try{
      const fresh=await schedule.status()
@@ -551,7 +559,7 @@ export function openSync(ctx,m){
      await fetch({action:'schedule-run'})
     }finally{await checkSchedule(false)}
     return '已完成本次 '+providerLabel[policy.provider]+' 定期同步检查。'
-   },'正在检查定期同步目标…',true,true))
+   },'正在检查定期同步目标…',true,true)})
    // This cannot use exec(): it must cancel an existing scheduled job
    // without acquiring the gate held by that very same job.
    bind('#sync-schedule-off',async()=>{

@@ -1,0 +1,34 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+#settings-content .c31-sync-ui .s28-sync:not([hidden]){display:flex!important;flex-direction:column;gap:12px!important;min-width:0}
+#settings-content .c31-sync-ui .s28-sync>:not([hidden]){margin-block:0!important;min-width:0;box-sizing:border-box}
+#settings-content .c31-sync-ui .s28-sync>[hidden],#settings-content .c31-sync-ui .s28-sync>.s28-note[hidden],#settings-content .c31-sync-ui .c32-summary-only>.s28-note,#settings-content .c31-sync-ui .c31-live>.inkasync31-lock,#settings-content .c31-sync-ui .s28-sync>.s31-readonly-preview:empty{display:none!important}
+#settings-content .c31-sync-ui .s27-state.c31-live{display:flex!important;flex-flow:row wrap!important;align-items:center;column-gap:16px!important;row-gap:8px!important}
+#settings-content .c31-sync-ui .s27-state.c31-live>.c31-current{display:flex!important;flex:1 1 180px;min-width:min(180px,100%);flex-direction:column;gap:4px}
+#settings-content .c31-sync-ui .c31-current .c31-head{flex-wrap:wrap;min-width:0}
+#settings-content .c31-sync-ui .c31-head :is(.c31-name,.c31-live-pill){white-space:nowrap;flex:0 0 auto;overflow-wrap:normal}
+#settings-content .c31-sync-ui .c31-current .c31-live-state{max-width:100%;min-width:0;margin:0;color:var(--c31-dim);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#settings-content .c31-sync-ui .s27-state.c31-live>.s27-buttons:not([hidden]){flex:0 0 auto;white-space:nowrap;flex-wrap:nowrap;max-width:100%}
+#settings-content .c31-sync-ui .c31-live :is(.c31-check,.c31-stop){display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;gap:6px}
+#settings-content .c31-sync-ui .c31-live :is(.c31-check,.c31-stop):disabled{pointer-events:none}
+#settings-content .c31-sync-ui .c31-check[aria-busy=true]::before,#settings-content .c31-sync-ui .c31-clear[data-c32=busy] .c31-checkmark{content:'';display:inline-block;box-sizing:border-box;width:14px;height:14px;flex:0 0 14px;margin:0;border:1.6px solid currentColor;border-right-color:transparent;border-radius:50%;background:none;animation:inkCheckTurn31 .85s linear infinite}
+#settings-content .c31-sync-ui .c31-check::after{content:none!important}
+#settings-content .c31-sync-ui :is(.c31-clear,.c32-slow){gap:12px;box-sizing:border-box;padding:12px 14px;border-radius:10px}
+#settings-content .c31-sync-ui .c31-clear:not([data-c32=ok]),#settings-content .c31-sync-ui .c32-slow{border:0;background:var(--c32-info-bg,#f8fafc);color:var(--c31-dim)}
+#settings-content .c31-sync-ui .c31-clear[data-c32=info] .c31-checkmark{color:inherit;background:none;width:15px;height:15px;font-size:15px;line-height:1}
+#settings-content .c31-desktop .c31-clear[data-c32=info]{border-radius:8px;padding:10px 14px}
+#settings-content .c31-sync-ui .c31-clear[data-c32=busy] .c31-checkmark{color:var(--accent)}
+#settings-content .c31-sync-ui .c31-clear-copy{flex:1 1 0;min-width:0}
+#settings-content .c31-sync-ui .c31-clear{flex-wrap:nowrap}
+#settings-content .c31-sync-ui .c31-refresh:disabled{opacity:.55;pointer-events:none}
+#settings-content .c31-sync-ui .c32-slow{font-size:13px;line-height:1.5}
+#settings-content .c31-sync-ui .s27-quick>button.s27-short:not([aria-expanded=true]):not(.active):not(.selected):not([aria-pressed=true]){border-color:var(--c31-line)!important;box-shadow:none!important}
+#settings-content .c31-sync-ui .s27-quick>button.s27-short:focus:not(:focus-visible){outline:none}
+#settings-content .c31-mobile .s27-state.c31-live>.c31-current{flex:1 1 100%}
+#settings-content .c31-mobile .s27-state.c31-live>.s27-buttons:not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important;width:100%;flex-basis:100%}
+#settings-content .c31-mobile .c31-live>.s27-buttons>button:is(.c31-check,.c31-stop){height:40px!important;min-width:0;min-height:40px;max-width:100%;line-height:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;gap:6px;align-items:center;justify-content:center}
+:root[data-theme=dark] .c31-sync-ui{--c32-info-bg:var(--c31-quiet)}
+@media(prefers-color-scheme:dark){:root[data-theme=system] .c31-sync-ui{--c32-info-bg:var(--c31-quiet)}}
+@media(prefers-reduced-motion:reduce){#settings-content .c31-sync-ui .c31-check[aria-busy=true]::before,#settings-content .c31-sync-ui .c31-clear[data-c32=busy] .c31-checkmark{animation:none}}
+
+#settings-content .c31-sync-ui .c31-live>.s27-buttons>button:is(.c31-check,.c31-stop){white-space:nowrap!important}
+#settings-content .c31-sync-ui .c31-live>.s27-buttons>button.c31-stop[data-ink-pending31]{font-size:0!important;pointer-events:none}

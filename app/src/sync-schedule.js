@@ -7,7 +7,7 @@ const intervalLabel=({amount,unit})=>amount+' '+unitName(unit)
 function defaultDraft(status){
  const minutes=status.minutes||15
  const unit=minutes%1440===0?1440:minutes%60===0?60:1
- return {unit,amount:minutes/unit,onOpen:status.onOpen!==false}
+ return {unit,amount:minutes/unit,onOpen:status.onOpen!==false,bidirectional:!!status.bidirectional}
 }
 export function checkDraft(draft){
  const total=Number(draft.amount)*draft.unit
@@ -51,7 +51,8 @@ export function scheduleMarkup(state,draft,prepared){
  if(a.enabled&&a.target)html+='<p class="ink-schedule-target">'+esc(a.target)+'</p>'
  const notice=state.offNotice&&state.job&&!state.job.scheduled?state.offNotice:a.offPending&&state.offNotice?'':a.reason
  if(notice)html+='<p class="ink-schedule-reason'+(a.paused||retry?' warn':'')+'" role="status">'+esc(notice)+'</p>'
- html+='<div class="ink-sync-policy" aria-label="自动同步保护"><strong>只上传已保存的笔记</strong><span>新增和编辑内容在保存到本机后才会上传。不会自动拉取、合并或传播删除。</span><small>远端版本变化，或本机删除笔记、目录、移除附件引用时，会保持暂停，重启也不会继续。</small></div>'
+ if(!a.bidirectional)html+='<div class="ink-sync-policy" aria-label="自动同步保护"><strong>只上传已保存的笔记</strong><span>新增和编辑内容在保存到本机后才会上传。不会自动拉取、合并或传播删除。</span><small>远端版本变化，或本机删除笔记、目录、移除附件引用时，会保持暂停，重启也不会继续。</small></div>'
+ if(a.bidirectional)html+='<div class="ink-sync-policy"><strong>自动拉取已保存的新增和编辑</strong><span>先拉取并校验，再上传。遇到删除、冲突或读取失败时，不会自动覆盖。</span></div>'
  if(a.enabled&&a.paused&&current)html+='<button type="button" class="neutral" id="sync-schedule-review">前往 '+providerLabel[current]+' 手动核对</button>'
  html+='<div class="ink-schedule-options"><div><label for="sync-schedule-channel">通道</label>'+
    '<select id="sync-schedule-channel" aria-label="选择自动同步通道">'+autoChannels.map(k=>'<option value="'+k+'" '+(channel===k?'selected':'')+'>'+providerLabel[k]+'</option>').join('')+'</select></div>'+
@@ -59,11 +60,12 @@ export function scheduleMarkup(state,draft,prepared){
    '<input type="number" id="sync-schedule-interval" min="1" max="'+10080/d.unit+'" step="1" inputmode="numeric" value="'+esc(String(d.amount))+'">'+
    '<select id="sync-schedule-unit" aria-label="运行间隔单位">'+units.map(([i,t])=>'<option value="'+i+'" '+(d.unit===i?'selected':'')+'>'+t+'</option>').join('')+'</select></div>'+
    '<label class="check-field"><input id="sync-schedule-onopen" type="checkbox" '+(d.onOpen?'checked':'')+'>每次打开砚记时同步</label></div>'
- html+='<p class="subtle">间隔可设为 1 分钟至 7 天。仅作用于上方已确认的通道。</p>'
+ if(window.inkSync.pair)html+='<label class="check-field"><input id="sync-schedule-pair" type="checkbox" '+(d.bidirectional&&['webdav','s3'].includes(channel)?'checked':'')+' '+(['webdav','s3'].includes(channel)?'':'disabled')+'>启用双向自动同步（WebDAV / S3）</label>'
+ html+='<p class="subtle">'+(d.bidirectional?'双向模式在保存和切回时检查，打开期间约每 30 秒检查。上方间隔只用于定期上传。':'间隔可设为 1 分钟至 7 天。仅作用于上方已确认的通道。')+'</p>'
  if(a.enabled&&!retry&&!unknown)html+='<div class="ink-settings-actions"><button type="button" class="neutral" id="sync-schedule-prepare">'+(current!==channel?'切换到 '+providerLabel[channel]:a.paused?'核对后重新启用':'更新定期设置')+'</button>'+
     (current&&!a.paused&&!a.busy?'<button type="button" class="neutral" id="sync-schedule-now">立即同步至 '+providerLabel[current]+'</button>':'')+'</div>'
  if(prepared)html+='<div class="ink-tip ink-schedule-confirm"><strong>确认定期同步到 '+providerLabel[prepared.channel]+'</strong><p class="wrappable">'+esc(prepared.label)+'</p>'+
-  '<p>每 '+esc(intervalLabel(prepared))+' 检查一次，'+(prepared.onOpen?'打开砚记时也会同步':'启动时不立即同步')+'。退出软件后停止，托盘运行时继续。目标或凭据变化后需重新确认。</p>'+
+  '<p>'+(prepared.bidirectional?'保存与切回窗口时先拉取再上传；打开期间自动检查。':('每 '+esc(intervalLabel(prepared))+' 检查一次，'))+''+(prepared.onOpen?'打开砚记时也会同步':'启动时不立即同步')+'。退出软件后停止，托盘运行时继续。目标或凭据变化后需重新确认。</p>'+
   '<button type="button" id="sync-schedule-confirm" class="primary">确认启用</button> <button type="button" id="sync-schedule-cancel" class="neutral">取消</button></div>'
  return html
 }

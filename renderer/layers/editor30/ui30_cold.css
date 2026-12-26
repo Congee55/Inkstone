@@ -1,0 +1,24 @@
+/* SPDX-License-Identifier: GPL-3.0-only. Desktop only. */
+#settings-content .s27 .c30cold{--cs30-line:color-mix(in srgb,var(--ink,currentColor) 14%,transparent);--cs30-fg:var(--ink,CanvasText);--cs30-dim:var(--muted,GrayText);--cs30-paper:var(--paper,var(--panel,Canvas));border:1px solid var(--cs30-line)!important;border-radius:11px!important;background:var(--cs30-paper)!important;min-width:0;padding:0!important;box-shadow:none!important;margin:8px 0 0;color:var(--cs30-fg)}
+#settings-content .s27 .c30cold>summary{position:relative;display:flex!important;align-items:center;gap:8px;min-height:40px;padding:7px 12px!important;line-height:1.45;box-sizing:border-box;color:var(--cs30-fg);cursor:pointer;font-size:13px;font-weight:600;list-style:none;outline-offset:2px}
+#settings-content .s27 .c30cold>summary::after,#settings-content .s27 .c30cold>summary::before,#settings-content .s27 .c30cold>summary::-webkit-details-marker{display:none!important}
+#settings-content .s27 .c30cold>summary:focus-visible,#settings-content .s27 .c30cold :is(select,button):focus-visible{outline:2px solid var(--accent-ring,var(--accent));outline-offset:2px}
+.c30cold>summary svg{width:17px;height:17px;flex:0 0 17px;color:var(--cs30-dim)}.c30cold>summary .c30cold-chevron{flex:0 0 6px;width:6px;height:6px;border:solid var(--cs30-dim);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-inline: auto 3px}.c30cold[open]>summary .c30cold-chevron{transform:rotate(225deg)}
+#settings-content .s27 .c30cold-body{box-sizing:border-box;display:grid;gap:10px;min-width:0;padding:0 12px 12px}
+.c30cold-help,.c30cold-status{margin:0;line-height:1.55;font-size:12px;overflow-wrap:anywhere;color:var(--cs30-dim)}.c30cold-status:empty{display:none}
+#settings-content .s27 .c30cold-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px}
+#settings-content .s27 label.c30cold-field{display:grid;min-width:0;gap:5px;font-size:12px;color:var(--cs30-dim);line-height:1.5}
+#settings-content .s27 .c30cold select{appearance:none;box-sizing:border-box;width:100%!important;max-width:100%;height:38px;border:1px solid var(--cs30-line);border-radius:8px;line-height:1.4;font-size:13px;color:var(--cs30-fg);padding:0 25px 0 10px!important;background-color:var(--cs30-paper);background-image:linear-gradient(45deg,transparent 50%,var(--cs30-dim) 50%),linear-gradient(135deg,var(--cs30-dim) 50%,transparent 50%);background-position:calc(100% - 14px) 50%,calc(100% - 10px) 50%;background-size:4px 4px;background-repeat:no-repeat}
+#settings-content .s27 .c30cold-actions,#settings-content .s27 .c30cold-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#settings-content .s27 .c30cold button{box-sizing:border-box;min-height:35px!important;padding:6px 11px!important;margin:0!important;border:1px solid var(--cs30-line)!important;border-radius:8px!important;line-height:1.4;font-size:13px;font-weight:500;color:var(--cs30-fg)!important;background:var(--cs30-paper)!important}
+#settings-content .s27 .c30cold button[data-primary=true]:not(:disabled){background:var(--accent)!important;border-color:var(--accent)!important;color:white!important}
+#settings-content .s27 .c30cold button:disabled{opacity:.55;cursor:not-allowed}
+#settings-content .s27 .c30cold [hidden]{display:none!important}
+.c30cold-status:is([data-tone=ok],[data-tone=warn]){padding:6px 9px;border-radius:7px}.c30cold-status[data-tone=ok]{background:color-mix(in srgb,#10b981 8%,var(--cs30-paper));color:color-mix(in srgb,#10b981 55%,var(--cs30-fg))}.c30cold-status[data-tone=warn]{background:color-mix(in srgb,#d99a25 12%,var(--cs30-paper));color:color-mix(in srgb,#d99a25 48%,var(--cs30-fg))}
+
+
+#settings-content .s27 .c30cold{container:cold30/inline-size}
+#settings-content .s27 .c30cold-selectwrap{position:relative;display:block;min-width:0}
+#settings-content .s27 .c30cold-selectwrap select{background-image:none!important}
+#settings-content .s27 .c30cold-selectwrap::after{content:"";pointer-events:none;position:absolute;right:13px;top:calc(50% - 4px);width:6px;height:6px;border:solid var(--cs30-dim);border-width:0 1.4px 1.4px 0;transform:rotate(45deg)}
+@container cold30 (max-width:475px){#settings-content .s27 .c30cold-form{grid-template-columns:minmax(0,1fr)}}

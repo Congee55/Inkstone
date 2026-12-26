@@ -860,6 +860,7 @@ func (s *vaultStore) writeVerified(in vaultPatch) (receipt vaultBaseline, proble
 	if err = removeJournal(path, raw); err != nil {
 		return receipt, err
 	}
+	l30wake(s, "save")
 	s.unacked = nil
 	return receipt, nil
 }

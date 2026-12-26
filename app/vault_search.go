@@ -92,12 +92,17 @@ type searchResult struct {
 }
 
 type vaultSearch struct {
-	mu      sync.Mutex
-	dirty   atomic.Int64 // nonzero while writes/refills are pending
-	ready   bool
-	broken  bool
-	started atomic.Bool
-	warmed  chan struct{}
+	queueMu        sync.Mutex
+	queued         map[string]struct{}
+	mu             sync.Mutex
+	dirty          atomic.Int64 // nonzero while writes/refills are pending
+	ready          bool
+	broken         bool
+	warmRetry      []string            // non-nil until a temporarily inaccessible cold index has been fully reconciled
+	retryIDs       map[string]struct{} // uncommitted derived rows; protected by mu
+	lastIndexError error               // local diagnostics only; never sent to peers.
+	started        atomic.Bool
+	warmed         chan struct{}
 }
 
 var searchRoots sync.Map
@@ -291,7 +296,12 @@ func rebuildSearch(root string, ids []string) error {
 				continue
 			}
 			path := filepath.Join(root, noteDir, id+".json")
-			raw, readErr := readChecked(path, maxNoteSize)
+			raw, readErr := indexReadCommitted(path)
+			// Do not delete a valid row simply because a concurrent save or
+			// an external reader currently holds the file.
+			if transientIndexRead(readErr) {
+				return readErr
+			}
 			if readErr != nil || !json.Valid(raw) {
 				if err := indexDelete(tx, id); err != nil {
 					return err
@@ -333,18 +343,37 @@ func indexWarm(root string, ids []string) {
 		defer close(s.warmed)
 		s.mu.Lock()
 		defer s.mu.Unlock()
-		s.broken = rebuildSearch(root, ids) != nil
-		s.ready = !s.broken
+		for hop := 0; ; hop++ {
+			s.lastIndexError = rebuildSearch(root, ids)
+			if !transientIndexRead(s.lastIndexError) || hop >= len(searchRecoveryPause) {
+				break
+			}
+			s.mu.Unlock()
+			time.Sleep(searchRecoveryPause[hop])
+			s.mu.Lock()
+		}
+		s.ready = s.lastIndexError == nil
+		if transientIndexRead(s.lastIndexError) {
+			s.warmRetry = append([]string{}, ids...)
+		} else {
+			s.broken = !s.ready
+		}
 	}()
 }
 
 // A completed note save may atomically replace the previous inode while
 // the background index worker is opening it. Retry the fully guarded read,
 // not the identity check, so a busy editor need not lose the entire index.
+var searchRecoveryPause = [...]time.Duration{80 * time.Millisecond, 240 * time.Millisecond, 720 * time.Millisecond}
+
+func transientIndexRead(err error) bool {
+	return err != nil && (errors.Is(err, errVaultChangedDuringOpen) || platformTemporaryIndexRead(err))
+}
+
 func indexReadCommitted(path string) ([]byte, error) {
 	for attempt := 0; ; attempt++ {
 		raw, err := readChecked(path, maxNoteSize)
-		if !errors.Is(err, errVaultChangedDuringOpen) || attempt == 3 {
+		if !errors.Is(err, errVaultChangedDuringOpen) || attempt == 7 {
 			return raw, err
 		}
 		time.Sleep(time.Duration(attempt+1) * time.Millisecond)
@@ -367,47 +396,113 @@ func indexNotesCommitted(root string, notes []json.RawMessage, deleted []string)
 	if len(ids) == 0 {
 		return
 	}
+	// A burst of editor saves often invalidates an in-progress guarded read.
+	// Coalesce IDs under a separate lock. No caller on the save path waits for SQL.
+	s.queueMu.Lock()
+	defer s.queueMu.Unlock()
+	start := s.queued == nil
+	if start {
+		s.queued = make(map[string]struct{})
+	}
+	for _, id := range ids {
+		s.queued[id] = struct{}{}
+	}
+	if !start {
+		return
+	}
 	s.dirty.Add(1)
 	go func() {
 		defer s.dirty.Add(-1)
-		// The warm-up can remove rows not in its opening snapshot. Apply each
-		// committed change afterward, even if its goroutine obtains the CPU first.
 		<-s.warmed
-		s.mu.Lock()
-		defer s.mu.Unlock()
-		if s.broken {
-			return
-		}
-		err := saveIndex(root, func(tx *sql.Tx) error {
-			if !completeIndex(tx) {
-				return errIncompleteIndex
+		for {
+			time.Sleep(12 * time.Millisecond)
+			s.queueMu.Lock()
+			if len(s.queued) == 0 {
+				s.queued = nil
+				s.queueMu.Unlock()
+				return
 			}
-			for _, id := range ids {
-				if !cleanNoteID(id) {
-					continue
+			batch := s.queued
+			s.queued = make(map[string]struct{})
+			s.queueMu.Unlock()
+			// The original committed files stay authoritative. On rollback
+			// keep every affected ID, so a later unrelated save can heal both
+			// rows. Report "not ready" until the entire transaction verifies.
+			for hop := 0; ; hop++ {
+				s.mu.Lock()
+				if s.broken {
+					s.mu.Unlock()
+					break
 				}
-				path := filepath.Join(root, noteDir, id+".json")
-				raw, e := indexReadCommitted(path)
-				if os.IsNotExist(e) {
-					if e = indexDelete(tx, id); e != nil {
-						return e
+				for id := range s.retryIDs {
+					batch[id] = struct{}{}
+				}
+				var e error
+				if s.warmRetry != nil {
+					all := make(map[string]bool, len(s.warmRetry)+len(batch))
+					for _, id := range s.warmRetry {
+						all[id] = true
 					}
-					continue
+					for id := range batch {
+						all[id] = true
+					}
+					ids := make([]string, 0, len(all))
+					for id := range all {
+						ids = append(ids, id)
+					}
+					e = rebuildSearch(root, ids)
+				} else {
+					e = updateCommittedIndex(root, batch)
 				}
-				if e != nil {
-					return e
+				s.lastIndexError = e
+				if e == nil {
+					s.retryIDs = nil
+					s.warmRetry = nil
+					s.ready = true
+					s.mu.Unlock()
+					break
 				}
-				if e = indexWrite(tx, id, noteIndexVersion(raw), raw); e != nil {
-					return e
+				s.ready = false
+				s.retryIDs = batch
+				if errors.Is(e, errIncompleteIndex) {
+					s.broken = true
 				}
+				again := !s.broken && transientIndexRead(e) && hop < len(searchRecoveryPause)
+				s.mu.Unlock()
+				if !again {
+					break
+				}
+				time.Sleep(searchRecoveryPause[hop])
 			}
-			return nil
-		})
-		if err != nil {
-			s.broken = true
-			s.ready = false
 		}
 	}()
+}
+func updateCommittedIndex(root string, ids map[string]struct{}) error {
+	return saveIndex(root, func(tx *sql.Tx) error {
+		if !completeIndex(tx) {
+			return errIncompleteIndex
+		}
+		for id := range ids {
+			if !cleanNoteID(id) {
+				continue
+			}
+			path := filepath.Join(root, noteDir, id+".json")
+			raw, e := indexReadCommitted(path)
+			if os.IsNotExist(e) {
+				if e = indexDelete(tx, id); e != nil {
+					return e
+				}
+				continue
+			}
+			if e != nil {
+				return e
+			}
+			if e = indexWrite(tx, id, noteIndexVersion(raw), raw); e != nil {
+				return e
+			}
+		}
+		return nil
+	})
 }
 func searchVault(root, term, exclude string, limit int) (searchResult, error) {
 	var response searchResult

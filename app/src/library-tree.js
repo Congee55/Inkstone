@@ -13,13 +13,9 @@ const copyPath=(path,from,to)=>within(path,from)?to+path.slice(from.length):path
 export function expandPath(meta,path){
   meta.closedFolders=meta.closedFolders.filter(f=>!within(path,f))
 }
-function ensureFolders(meta,notes){
-  const known=new Set(meta.folders)
-  // Imports and restores may name a leaf but omit some of its ancestors.
-  for(const n of notes)if(n.folder)known.add(n.folder)
-  for(const f of known){const p=parentOf(f);if(p)known.add(p)}
-  meta.folders=[...known]
-}
+function inkTreeParent30(p){if(typeof p!=="string"||!p||p.startsWith("/")||p.endsWith("/")||p.includes("//")||p.split("/").length>64)return "";return p.slice(0,Math.max(0,p.lastIndexOf("/")))}
+function inkTreeFolders30(meta,notes){const paths=new Set((Array.isArray(meta.folders)?meta.folders:[]).filter(p=>typeof p==="string"&&p.length>0));for(const n of notes)if(typeof n.folder==="string"&&n.folder)paths.add(n.folder);for(const f of paths){const p=inkTreeParent30(f);if(p&&p!==f)paths.add(p)}meta.folders=[...paths]}
+function ensureFolders(meta,notes){inkTreeFolders30(meta,notes)}
 function orderedNotes(meta,notes){
   const order=new Map((meta.noteOrder||[]).map((id,i)=>[id,i]))
   return [...notes].sort((a,b)=>(order.get(a.id)??-1)-(order.get(b.id)??-1)||b.created-a.created)
@@ -28,8 +24,8 @@ export function libraryHTML(meta,all,listing,mode){
   ensureFolders(meta,all)
   const children=new Map(),leaves=new Map(),closed=new Set(meta.closedFolders)
   function add(map,key,item){if(!map.has(key))map.set(key,[]);map.get(key).push(item)}
-  meta.folders.forEach((f,i)=>add(children,parentOf(f),i))
-  for(const n of orderedNotes(meta,listing))add(leaves,n.folder,n)
+  meta.folders.forEach((f,i)=>add(children,inkTreeParent30(f),i))
+  for(const n of orderedNotes(meta,listing))add(leaves,typeof n.folder==="string"?n.folder:"",n)
   function item(n){
     return `<button data-act="open" data-id="${esc(n.id)}" class="note-line${n.id===meta.current?' selected':''}" ${n.id===meta.current?'aria-current="page"':''} draggable="true" aria-haspopup="menu" title="${esc(title(n))}"><span>${esc(title(n))}</span>${n.star?icon('Star',12):''}</button>`
   }
@@ -49,7 +45,7 @@ export function libraryHTML(meta,all,listing,mode){
     </section>`
     return {html,total}
   }
-  return (children.get('')||[]).map(i=>branch(i,0).html).join('')||'<p class="small-empty">这里还没有笔记</p>'
+  return ((leaves.get('')||[]).map(item).join('')+(children.get('')||[]).map(i=>branch(i,0).html).join(''))||'<p class="small-empty">这里还没有笔记</p>'
 }
 function setupWidth(meta,save){
   const side=$('#sidebar'),app=$('#app'),bar=document.createElement('div')
@@ -137,6 +133,7 @@ export function setupLibrary({meta,allNotes,note,current,newNote,openNote,save,r
       if(!branch.map(rewrite).every(pathValid)||!changed.every(n=>pathValid(rewrite(n.folder))))return false
       if(others.some(f=>within(f,to)))return error('目标位置已有同名文件夹，请更换名称。')
     }
+    window.InkstoneFolderIDs.move(meta,branch,rewrite);window.InkstoneFolderIDs.remapTrash(meta.folderTrash,rewrite)
     if(anchor||parent!==parentOf(from)){
       const at=anchor?others.indexOf(anchor)+(after?1:0):others.length
       others.splice(at,0,...branch.map(rewrite))
@@ -150,6 +147,20 @@ export function setupLibrary({meta,allNotes,note,current,newNote,openNote,save,r
     resetFilter();expandPath(meta,parent);redraw(...changed);showRow(to)
     return true
   }
+  function protectFolderComposition(field){
+    let composing=false
+    field.addEventListener('compositionstart',()=>{composing=true})
+    field.addEventListener('compositionend',()=>{composing=false})
+    field.addEventListener('blur',()=>{composing=false})
+    field.addEventListener('keydown',e=>{
+      if(e.key==='Enter'&&(composing||e.isComposing||e.keyCode===229)){
+        e.preventDefault();e.stopImmediatePropagation()
+      }
+    },true)
+    field.form?.addEventListener('submit',e=>{
+      if(composing){e.preventDefault();e.stopImmediatePropagation()}
+    },true)
+  }
   function folderForm(parent='',original=''){
     const heading=original?'重命名文件夹':parent?'新建子文件夹':'新建文件夹'
     const m=form(heading,`<p class="subtle wrappable">位置：笔记库${parent?' / '+esc(parent):''}</p>
@@ -159,8 +170,9 @@ export function setupLibrary({meta,allNotes,note,current,newNote,openNote,save,r
       if(!pathValid(path))return false
       if(original)return moveFolder(original,parent,{name})
       if(meta.folders.includes(path))return error('此处已存在同名文件夹。')
-      meta.folders.push(path);resetFilter();expandPath(meta,path);redraw();showRow(path)
+      window.InkstoneFolderIDs.create(meta,path);meta.folders.push(path);resetFilter();expandPath(meta,path);redraw();showRow(path)
     })
+    protectFolderComposition($('input[name=folder]',m))
     $('input',m).select()
   }
   function moveNotes(entries,target,anchor,after){
@@ -204,6 +216,49 @@ export function setupLibrary({meta,allNotes,note,current,newNote,openNote,save,r
   }
 
 
+  function newNoteForm(preferred=''){
+    const unclassified='未分类', folders=[...new Set([unclassified,...meta.folders.filter(Boolean)])]
+    const option=(value,label,selected=false)=>'<option value="'+esc(value)+'"'+(selected?' selected':'')+'>'+esc(label)+'</option>'
+    const options=folders.map(p=>option(p,p,p===(folders.includes(preferred)?preferred:unclassified))).join('')
+    const parents=option('','笔记库根目录',true)+folders.filter(p=>p!==unclassified).map(p=>option(p,p)).join('')
+    const m=form('新建笔记',
+      '<fieldset class="note-create-modes"><legend class="sr-only">保存方式</legend>'+
+      '<label><input type="radio" name="mode" value="existing" checked>'+icon('Folder',17)+'使用已有文件夹</label>'+
+      '<label><input type="radio" name="mode" value="create">'+icon('FolderPlus',17)+'新建文件夹</label></fieldset>'+
+      '<div class="note-create-fields" data-create-existing><label>保存到<select name="target" autofocus>'+options+'</select></label></div>'+
+      '<div class="note-create-fields" data-create-folder hidden><label>上级文件夹<select name="parent" disabled>'+parents+'</select></label>'+
+      '<label>文件夹名称<input name="folderName" disabled maxlength="100" placeholder="输入新文件夹名称" autocomplete="off"></label></div>'+
+      errors,'新建笔记',data=>{
+        if(data.get('mode')!=='create'){
+          const selected=data.get('target')
+          if(selected!==unclassified&&!meta.folders.includes(selected))return error('这个文件夹已移除，请重新选择。')
+          if(typeof selected!=='string'||!selected)return error('请选择保存位置。')
+          newNote('',selected);return true
+        }
+        const name=String(data.get('folderName')||'').trim(),parent=String(data.get('parent')||'')
+        if(parent&&!meta.folders.includes(parent))return error('上级文件夹已移除，请重新选择。')
+        if(!name||/[\/\\]/.test(name))return error('请填写名称，不要包含斜杠或反斜杠。')
+        const path=join(parent,name)
+        if(!pathValid(path))return false
+        if(path===unclassified||meta.folders.some(f=>f===path||within(f,path)))return error('此处已存在同名文件夹。')
+        // newNote persists the folder and first note in the same save.
+        newNote('',path);return true
+      },{cls:'note-create-dialog'})
+    protectFolderComposition($('input[name=folderName]',m))
+    for(const input of $$('input[name=mode]',m))input.addEventListener('change',()=>{
+      const create=input.value==='create'&&input.checked
+      $('[data-create-existing]',m).hidden=create
+      $('[data-create-folder]',m).hidden=!create
+      $('select[name=target]',m).disabled=create
+      $('select[name=parent]',m).disabled=!create
+      const name=$('input[name=folderName]',m)
+      name.disabled=!create
+      $('.tree-error',m).textContent=''
+      if(create)name.focus({preventScroll:true})
+    })
+    return m
+  }
+
   function renameNote(n){
     const m=form('重命名笔记',`<label>笔记标题<input name="name" autofocus maxlength="140" value="${esc(n.title)}" placeholder="无标题笔记"></label><p class="subtle">已绑定的双链会随标题更新，显示别名保留。</p>`,'保存',data=>{
       const name=data.get('name').trim()
@@ -236,7 +291,7 @@ export function setupLibrary({meta,allNotes,note,current,newNote,openNote,save,r
     return form('将文件夹移到回收站',`<p class="wrappable">将「${esc(f)}」及其中的 ${paths.length-1} 个子文件夹、${targets.length} 篇笔记移到回收站？可以整组恢复。</p>`,'移到回收站',()=>{
       const at=Date.now()
       meta.folderTrash||=[]
-      meta.folderTrash.unshift({root:f,folders:paths,ids:targets.map(n=>n.id),at})
+      meta.folderTrash.unshift({root:f,folders:paths,folderIdentities:window.InkstoneFolderIDs.take(meta,paths),ids:targets.map(n=>n.id),at})
       meta.folders=meta.folders.filter(p=>!within(p,f))
       meta.closedFolders=meta.closedFolders.filter(p=>!within(p,f))
       removeNotes(targets,at)
@@ -249,6 +304,7 @@ export function setupLibrary({meta,allNotes,note,current,newNote,openNote,save,r
     const g=meta.folderTrash?.[i]
     if(!g)return
     const ids=new Set(g.ids),entries=allNotes().filter(n=>n.trash&&n.deleted===g.at&&ids.has(n.id))
+    try{window.InkstoneFolderIDs.restore(meta,g.folders,g.folderIdentities)}catch(e){return error(e.message)}
     for(const n of entries){n.trash=false;delete n.deleted}
     meta.folderTrash.splice(i,1)
     meta.folders=[...new Set([...meta.folders,...g.folders])]
@@ -348,7 +404,7 @@ export function setupLibrary({meta,allNotes,note,current,newNote,openNote,save,r
       option('rename','重命名笔记','Pencil',()=>renameNote(n))
       option('trash','移到回收站','Trash2',()=>trash(n,f),true)
     }else if(f){
-      option('new','新建笔记','FilePlus2',()=>newNote('',f))
+      option('new','新建笔记','FilePlus2',()=>newNoteForm(f))
       option('subfolder','新建子文件夹','FolderPlus',()=>folderForm(f))
       divider()
       option('move','移动文件夹到','MoveRight')
@@ -461,6 +517,6 @@ export function setupLibrary({meta,allNotes,note,current,newNote,openNote,save,r
   })
   document.addEventListener('dragend',finish)
   document.addEventListener('drop',finish)
-  return {selection,applyWidth,folderForm,moveNote,chooseDestination,editTags,trash,trashList,restoreFolder,moreMenu}
+  return {selection,applyWidth,folderForm,newNoteForm,moveNote,chooseDestination,editTags,trash,trashList,restoreFolder,moreMenu}
 
 }

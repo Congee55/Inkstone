@@ -34,8 +34,8 @@ async function readNative(ticket,kind){
  const files=[]
  let total=0
  for(const [index,info] of entries.entries()){
-  if(!info||!Number.isInteger(info.size)||info.size<0||info.size>(kind==='image'?15:10)*MiB||
-     typeof info.name!=='string'||!info.name||/[\\/]/.test(info.name)||(total+=info.size)>20*MiB)throw Error('所选文件超出限制或信息无效。')
+  if(!info||!Number.isInteger(info.size)||info.size<0||info.size>(kind==='image'?15:64)*MiB||
+     typeof info.name!=='string'||!info.name||/[\\/]/.test(info.name)||(total+=info.size)>80*MiB)throw Error('所选文件超出限制或信息无效。')
   const segments=[]
   for(let offset=0;offset<info.size;){
    const part=await bounded(()=>globalThis.inkAssetChunk(ticket,index,offset),15000)

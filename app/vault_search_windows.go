@@ -72,6 +72,8 @@ func registerVaultSearch(app webview.WebView, get func() (*vaultStore, error)) e
 			return err
 		}
 		err = rebuildSearch(root, ids)
+		state.lastIndexError=err
+		if err==nil{state.warmRetry=nil;state.retryIDs=nil}
 		state.broken = err != nil
 		state.ready = !state.broken
 		if err != nil {

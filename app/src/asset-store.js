@@ -25,7 +25,7 @@ export function setAssetVault(id){
 function same(id){if(!id||id!==vault)throw Error('当前库已改变，取消附件读写')}
 export const validRef=(a,image=false)=>!!a&&typeof a.assetId==='string'&&/^[0-9a-f]{64}\.[a-z0-9]{2,6}$/.test(a.assetId)
  &&typeof a.mime==='string'&&a.mime.length<160&&MIME.test(a.mime)&&a.assetId.endsWith('.'+suffix(a.mime))
- &&Number.isSafeInteger(a.size)&&a.size>=0&&a.size<=(image?15:10)*MB&&(!image||imageType.test(a.mime))
+ &&Number.isSafeInteger(a.size)&&a.size>=0&&a.size<=(image?15:64)*MB&&(!image||imageType.test(a.mime))
  &&!a.src&&!a.data&&!a.inkstoneDiskFile&&!a.inkstoneDiskMime
 export function base64(b){
  let out=''
@@ -100,7 +100,7 @@ export async function putAsset(input,mime,{image=imageType.test(mime)}={}){
  const bytes=input instanceof Uint8Array?input:new Uint8Array(input)
  const v=vault
  if(!hasAssetVault())throw Error('没有可用的资源库')
- if(typeof mime!=='string'||!MIME.test(mime)||mime.length>=160||bytes.length>(image?15:10)*MB)throw Error('附件类型或大小无效')
+ if(typeof mime!=='string'||!MIME.test(mime)||mime.length>=160||bytes.length>(image?15:64)*MB)throw Error('附件类型或大小无效')
  const assetId=await hash(bytes)+'.'+suffix(mime), key=v+':'+assetId
  const ref={assetId,mime,size:bytes.length}
  same(v)

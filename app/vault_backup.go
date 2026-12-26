@@ -15,9 +15,11 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf16"
 )
 
 const (
@@ -41,38 +43,103 @@ type archiveManifest struct {
 	Entries   []archiveEntry `json:"entries"`
 }
 type archiveReceipt struct {
-	Path    string `json:"path"`
-	Notes   int    `json:"notes"`
-	Assets  int    `json:"assets"`
-	History bool   `json:"history"`
-	Bytes   int64  `json:"bytes"`
-	VaultID string `json:"vaultId"`
+	StoreID    string `json:"storeId,omitempty"`
+	SnapshotID string `json:"snapshotId,omitempty"`
+	Path       string `json:"path"`
+	Notes      int    `json:"notes"`
+	Assets     int    `json:"assets"`
+	History    bool   `json:"history"`
+	Bytes      int64  `json:"bytes"`
+	VaultID    string `json:"vaultId"`
+}
+type archiveFolderIdentity struct {
+	Path   string `json:"path"`
+	ID     string `json:"id,omitempty"`
+	Origin string `json:"origin,omitempty"`
+}
+type archiveFolderTrash struct {
+	Root             string                  `json:"root"`
+	Folders          []string                `json:"folders"`
+	IDs              []string                `json:"ids"`
+	At               int64                   `json:"at"`
+	FolderIdentities []archiveFolderIdentity `json:"folderIdentities,omitempty"`
 }
 type archiveMeta struct {
-	LocalNamespace string   `json:"localNamespace,omitempty"`
-	VaultID        string   `json:"vaultId"`
-	Serial         uint64   `json:"serial"`
-	Current        string   `json:"current"`
-	Tabs           []string `json:"tabs"`
-	Recent         []string `json:"recent"`
-	Folders        []string `json:"folders"`
-	Closed         []string `json:"closedFolders"`
-	FolderTrash    []struct {
-		Root    string   `json:"root"`
-		Folders []string `json:"folders"`
-		IDs     []string `json:"ids"`
-		At      int64    `json:"at"`
-	} `json:"folderTrash"`
-	Order    []string                   `json:"noteOrder"`
-	Sidebar  bool                       `json:"sidebar"`
-	Settings map[string]json.RawMessage `json:"settings"`
+	LocalNamespace   string                     `json:"localNamespace,omitempty"`
+	VaultID          string                     `json:"vaultId"`
+	Serial           uint64                     `json:"serial"`
+	Current          string                     `json:"current"`
+	Tabs             []string                   `json:"tabs"`
+	Recent           []string                   `json:"recent"`
+	Folders          []string                   `json:"folders"`
+	Closed           []string                   `json:"closedFolders"`
+	FolderIdentities []archiveFolderIdentity    `json:"folderIdentities,omitempty"`
+	FolderTrash      []archiveFolderTrash       `json:"folderTrash"`
+	Order            []string                   `json:"noteOrder"`
+	Sidebar          bool                       `json:"sidebar"`
+	Settings         map[string]json.RawMessage `json:"settings"`
 }
 
+var archiveFolderUUID = regexp.MustCompile("^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
+
+func validateArchiveFolderIdentities(rows []archiveFolderIdentity, folders []string) error {
+	bad := errors.New("备份中的文件夹身份或路径无效")
+	if len(rows) > 50000 {
+		return bad
+	}
+	paths := map[string]bool{}
+	ids := map[string]bool{}
+	allowed := map[string]bool{}
+	for _, p := range folders {
+		allowed[p] = true
+	}
+	clean := func(p string) bool {
+		if p == "" || len(utf16.Encode([]rune(p))) > 100 || strings.Contains(p, "\\") || strings.IndexFunc(p, func(r rune) bool { return r < 32 || r == 127 }) >= 0 {
+			return false
+		}
+		for _, s := range strings.Split(p, "/") {
+			if s == "" || s == "." || s == ".." || s != strings.TrimSpace(s) {
+				return false
+			}
+		}
+		return true
+	}
+	for _, r := range rows {
+		if !clean(r.Path) || !allowed[r.Path] || paths[r.Path] || (r.ID == "") == (r.Origin == "") {
+			return bad
+		}
+		key := "i:" + r.ID
+		if r.ID != "" {
+			if !archiveFolderUUID.MatchString(r.ID) {
+				return bad
+			}
+		} else {
+			if !clean(r.Origin) {
+				return bad
+			}
+			key = "o:" + r.Origin
+		}
+		if ids[key] {
+			return bad
+		}
+		ids[key] = true
+		paths[r.Path] = true
+	}
+	return nil
+}
 func archiveHash(data []byte) string { h := sha256.Sum256(data); return hex.EncodeToString(h[:]) }
 func archiveMetaBytes(raw []byte) ([]byte, archiveMeta, error) {
 	var m archiveMeta
 	if validateMeta(raw) != nil || json.Unmarshal(raw, &m) != nil || len(m.Folders) > 50000 {
 		return nil, m, errors.New("备份的笔记库元数据无效")
+	}
+	if err := validateArchiveFolderIdentities(m.FolderIdentities, m.Folders); err != nil {
+		return nil, m, err
+	}
+	for _, group := range m.FolderTrash {
+		if err := validateArchiveFolderIdentities(group.FolderIdentities, group.Folders); err != nil {
+			return nil, m, err
+		}
 	}
 	m.LocalNamespace = ""
 	for _, f := range m.Folders {
@@ -101,12 +168,7 @@ func archiveMetaBytes(raw []byte) ([]byte, archiveMeta, error) {
 		m.Order = []string{}
 	}
 	if m.FolderTrash == nil {
-		m.FolderTrash = []struct {
-			Root    string   `json:"root"`
-			Folders []string `json:"folders"`
-			IDs     []string `json:"ids"`
-			At      int64    `json:"at"`
-		}{}
+		m.FolderTrash = []archiveFolderTrash{}
 	}
 	for _, g := range m.FolderTrash {
 		if g.Root == "" || g.Folders == nil || g.IDs == nil {
@@ -165,12 +227,25 @@ func archiveCheckTree(node any, depth int, assets map[string]int64) error {
 	if depth == 0 && t != "doc" {
 		return errors.New("备份缺少正文")
 	}
+	if a, ok := v["attrs"].(map[string]any); ok {
+		for _, k := range []string{"rowHeight", "tableScale"} {
+			if val, present := a[k]; present && !validTableDimension(t, k, val) {
+				return errors.New("表格尺寸不符合类型与取值范围")
+			}
+		}
+	}
 	switch t {
 	case "text":
 		if _, ok := v["text"].(string); !ok {
 			return errors.New("文字节点无效")
 		}
 	case "doc", "paragraph", "heading", "foldBlock", "foldTitle", "bulletList", "orderedList", "listItem", "taskList", "taskItem", "table", "tableRow", "tableHeader", "tableCell", "hardBreak", "horizontalRule", "codeBlock", "blockquote":
+	case "inlineMath", "blockMath":
+		a, _ := v["attrs"].(map[string]any)
+		source, ok := a["latex"].(string)
+		if !ok || len(a) != 1 || len(source) > 131072 || v["content"] != nil {
+			return errors.New("公式节点无效")
+		}
 	case "attachment", "image":
 		a, _ := v["attrs"].(map[string]any)
 		if err := checkRefMetadata(a, t == "image"); err != nil {

@@ -1,0 +1,5 @@
+# Preserve the reviewed source bytes on Windows and Unix; renderer input/CSP and PE-resource hashes are byte-specific.
+app/** -text
+renderer/** -text
+sync-adapters/** -text
+sync-core/** -text

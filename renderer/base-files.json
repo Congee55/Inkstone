@@ -1,0 +1,678 @@
+{
+ "windows/src/about-avatar.js": [
+  "app/src/about-avatar.js",
+  "41cbf5bb9d000185f6a12bd659f025eea43d6a4b120251be9c850751e4609874"
+ ],
+ "windows/src/about-donation.png": [
+  "app/src/about-donation.png",
+  "ee7851267ab13b3d5b3dfdc6421bc92dc53ef57d01ecc1207abc47d3a0133bfd"
+ ],
+ "windows/src/about-github-license.txt": [
+  "app/src/about-github-license.txt",
+  "da259c8bd0de62713ccdcf88910aebca810644f98c2c912bad814fc79ea778df"
+ ],
+ "windows/src/about-moonlight.html": [
+  "app/src/about-moonlight.html",
+  "8a7c426cba46155179ec97037fb53ba4ee0ed097124cbd160319b890baf33c8a"
+ ],
+ "windows/src/about-wish.js": [
+  "app/src/about-wish.js",
+  "5bad8559984462720c04d3dadca020d98f85b7cde1ac17a4d3e04de83183fcb3"
+ ],
+ "windows/src/agent-blocks.js": [
+  "app/src/agent-blocks.js",
+  "731df83fcb7ceb9ce36e297d07a983e31e4efbc31f35d0fd4ec41e0f27a74a71"
+ ],
+ "windows/src/agent-content.js": [
+  "app/src/agent-content.js",
+  "11ddb3846ce3b93e9052b273571f7eae0cd09dde2ed2ae9aa8429b89723a1fd6"
+ ],
+ "windows/src/agent-journal.js": [
+  "app/src/agent-journal.js",
+  "26df69e9904f28d88482c9b5ece41bac521aced87080d44c009c958b11efbed8"
+ ],
+ "windows/src/agent-permission.js": [
+  "app/src/agent-permission.js",
+  "e9f4fd11726d508de88cb9bc4cbbf0ccaf6be5b24fb2437fa85e4380529c73a0"
+ ],
+ "windows/src/agent-registry.js": [
+  "app/src/agent-registry.js",
+  "a47bc61b16df07c494c3370c22700d51c1a9762d6db4ea531c904c707f793f46"
+ ],
+ "windows/src/agent-schema.js": [
+  "app/src/agent-schema.js",
+  "40f46cb97666fa127ac67435221a87e0a63dfb3a0016a302a6271e64f02fd8ac"
+ ],
+ "windows/src/agent-settings.js": [
+  "app/src/agent-settings.js",
+  "08e12b2090966febd4b98eaaf142c8f0319f4ee15e5d090d1f88a63c60380ac0"
+ ],
+ "windows/src/ai-actions.js": [
+  "app/src/ai-actions.js",
+  "c14c72c5345df1d3f8a79a8ea846df5da3e92ff8f695c821f457b48d1ab3f333"
+ ],
+ "windows/src/ai-agent-native.js": [
+  "app/src/ai-agent-native.js",
+  "770be021e3896c02161bbf067385252cc225d0528a726949f2af782143e10b32"
+ ],
+ "windows/src/ai-agent-settings.js": [
+  "app/src/ai-agent-settings.js",
+  "3309384dd2df3d596652d35acc0e451e52b8cc66a860b755c4e49de89d656003"
+ ],
+ "windows/src/ai-agent-view.js": [
+  "app/src/ai-agent-view.js",
+  "8a758cffda4eb345f760f2dd9e35927438c54e3de6b807a61ecb827fd93b6930"
+ ],
+ "windows/src/ai-attachments219.js": [
+  "app/src/ai-attachments219.js",
+  "da4695c0f334bb482ef8e218abb439cfe26578120e21a8665fc913dbbecb44f4"
+ ],
+ "windows/src/ai-authorizations.js": [
+  "app/src/ai-authorizations.js",
+  "7576ea42662dee71344f1f7e93142dc18dff203677861a1da2d16e51976a85cc"
+ ],
+ "windows/src/ai-copilot.css": [
+  "app/src/ai-copilot.css",
+  "e473585e5eaac4618376583a91998105fdbe991aecd3201f5051c32a084e7e0b"
+ ],
+ "windows/src/ai-dock.js": [
+  "app/src/ai-dock.js",
+  "3277309a43c20c1777dd6e64067c42927613d98db0f67ead61ad608903a120fb"
+ ],
+ "windows/src/ai-effort.js": [
+  "app/src/ai-effort.js",
+  "f25669b3d4bf1d2d354288079a869acec3386d69c6f3728c35ec0fcfb1c6af9f"
+ ],
+ "windows/src/ai-maintenance.js": [
+  "app/src/ai-maintenance.js",
+  "916225c02046e0dbcfec359f3f026e89f783d2636d8784441bab253b4f15a8cf"
+ ],
+ "windows/src/ai-provider.js": [
+  "app/src/ai-provider.js",
+  "01c79ccd251ceb0a027fe44a1eade5dbc0ec80fbaa1357e2be96157b06a8269c"
+ ],
+ "windows/src/ai-reference-portal.js": [
+  "app/src/ai-reference-portal.js",
+  "4c93d886aac09b3641137de3f7b0bf894c6c04837bf5cbcfbe830619ac9bcf2a"
+ ],
+ "windows/src/ai-reference.js": [
+  "app/src/ai-reference.js",
+  "d73aa8418e58097fde85b1556b7cb772da09cbc4a4c03e033aacff1cac6ea354"
+ ],
+ "windows/src/ai-reference219.js": [
+  "app/src/ai-reference219.js",
+  "c36c4798d946bb082ef75a7f14cea22a9f154abd77b000dde82ed4946b4ed608"
+ ],
+ "windows/src/ai-sheet222.js": [
+  "app/src/ai-sheet222.js",
+  "cfed7bc6e37dac523048f5015bd3a915fb19f88fbccb2649ba6d47e911b50876"
+ ],
+ "windows/src/ai-tools.css": [
+  "app/src/ai-tools.css",
+  "aac8d59175c01773b3b117fd6425e1f9d8b709dcc0f164f3d0e4595f6b79ac7d"
+ ],
+ "windows/src/ai-tools.js": [
+  "app/src/ai-tools.js",
+  "ebae57634f315a8962a399749c069699d09e0eb9bb99359fd8ff9a6bbac0f8ad"
+ ],
+ "windows/src/ai-update-polish.css": [
+  "app/src/ai-update-polish.css",
+  "70354d71981a3f3f4c52f8205b64a6ba2812c714aa24cc0926e32ca7ec787a95"
+ ],
+ "windows/src/ai.js": [
+  "app/src/ai.js",
+  "3695c29b6223826038c9ac39ac60da30c102a09c25d2299ce982fde005d7a134"
+ ],
+ "windows/src/app.css": [
+  "app/src/app.css",
+  "f402d786058c85335e366cff8ffb1f6dc34d66ac45750cbac98e81c77a6de1d1"
+ ],
+ "windows/src/asset-picker.js": [
+  "app/src/asset-picker.js",
+  "832861e42a03e72ad318e915082543274a937d06d5a6b22ee1838a84a043cfda"
+ ],
+ "windows/src/asset-placement.js": [
+  "app/src/asset-placement.js",
+  "d8af1571d61700365039a762751912eecfeaeeeba11947fbf3268899bb631037"
+ ],
+ "windows/src/asset-store.js": [
+  "app/src/asset-store.js",
+  "af9bf01b7d47a9652a9c08a16d763fa21f2365afba5b3d84558474e417772972"
+ ],
+ "windows/src/attachment-pdf.js": [
+  "app/src/attachment-pdf.js",
+  "38c2db3af30511aee8d527b3ec2500178b90e714d1eab65b7a36e2cd74bdd0dd"
+ ],
+ "windows/src/attachment-previews.js": [
+  "app/src/attachment-previews.js",
+  "91e27686fbe81ecd8060badb26ebb01d77ce26d5643998a1bd40b94c1db90a38"
+ ],
+ "windows/src/attachment.css": [
+  "app/src/attachment.css",
+  "5ac5208db7b74d59bf2b4889d8eefbd821d63d3ec6539db0ac2059d207cbb710"
+ ],
+ "windows/src/attachment.js": [
+  "app/src/attachment.js",
+  "87c54b3bf02e40f335b511417a1f523e929e01f73a84974456ecd6227e8696ea"
+ ],
+ "windows/src/backup-archive.js": [
+  "app/src/backup-archive.js",
+  "c399a543292693a71ef7ae13250fa3b62413c83d154ec5a3af16e46f4cb618e2"
+ ],
+ "windows/src/backup-history.js": [
+  "app/src/backup-history.js",
+  "94496738a0b96706e9c7e9ec21abab6224ba3832d8f32e18ef617722dc398e9f"
+ ],
+ "windows/src/backup-panel.js": [
+  "app/src/backup-panel.js",
+  "4296151a37d0cff9d9b50a6c760e965946896745664dee1efd8287de7365e574"
+ ],
+ "windows/src/desktop-finish.css": [
+  "app/src/desktop-finish.css",
+  "703f58ec98b3419bc8d2e61179c789591d4efa10146d31fb9ca28d06423e61c9"
+ ],
+ "windows/src/desktop-polish.css": [
+  "app/src/desktop-polish.css",
+  "132a70ba7ec65eccd06bdd6a60c19906f237b805f9d16281280ce62cc96582a9"
+ ],
+ "windows/src/desktop-settings.js": [
+  "app/src/desktop-settings.js",
+  "ca6882c086089bb517ea9b2a9db426faa047c81b78a018645f0375bb24d590ec"
+ ],
+ "windows/src/desktop-shell-ui.js": [
+  "app/src/desktop-shell-ui.js",
+  "1a985ec0318174e7e8c85624a57677398bc2be574855537a776ca4621e654782"
+ ],
+ "windows/src/desktop-work.js": [
+  "app/src/desktop-work.js",
+  "783e528af8d148a87189bd0be07274ba7c0f9571693413c4c30e2c0731e0c55c"
+ ],
+ "windows/src/doc-identity.js": [
+  "app/src/doc-identity.js",
+  "8e3aac7fafc34a25edd81c4630ed517639e0b96b683f323dedf7e598dad523de"
+ ],
+ "windows/src/document-outline.js": [
+  "app/src/document-outline.js",
+  "5b2fec6e6e5ef270baf23db97f0a26a785b76044c50abbf3dbecfdd6d9a8e8e1"
+ ],
+ "windows/src/editor-context.js": [
+  "app/src/editor-context.js",
+  "5ed9bf1ce688d254a6c15aae52d217ba8ebf7a74e615e7ec7341b7b141bef0a3"
+ ],
+ "windows/src/editor-nodes.js": [
+  "app/src/editor-nodes.js",
+  "555164261442d9fba0185b0a40536ba6a41ab82832b576b27338ebdeb2e05b33"
+ ],
+ "windows/src/editor-tools.css": [
+  "app/src/editor-tools.css",
+  "1258a7bb6458f4321f82fccac9f979939b01213b3e879d51e02151c9ebef7db2"
+ ],
+ "windows/src/editor-tools.js": [
+  "app/src/editor-tools.js",
+  "d241aa8558dd31486b211008956f6f15b42ed186e0f3ce741f2cae042a4f7f55"
+ ],
+ "windows/src/editor.js": [
+  "app/src/editor.js",
+  "84665520bf14f839a03f2fc91b8266be24dbfc48a2b3caaa198b6f77bb19eb94"
+ ],
+ "windows/src/export-formats.js": [
+  "app/src/export-formats.js",
+  "922a5e1411624ef888bdb6851e262cc024c4915881d1c6e84a013a9ed6550c46"
+ ],
+ "windows/src/file-locations.js": [
+  "app/src/file-locations.js",
+  "bd248df0067f23c222f5814ad500685977a8d5a453bee3c7ed63a059dd222df5"
+ ],
+ "windows/src/files.js": [
+  "app/src/files.js",
+  "680a05da4af597f1e7f559f36690d333efae8128f6c20053798e8a067e5c5d72"
+ ],
+ "windows/src/format-painter.js": [
+  "app/src/format-painter.js",
+  "c0f93a63f4f2cf6c66f7cb0c1bea0dda34d928bd77f7f1d69d0cff15a9dbde0b"
+ ],
+ "windows/src/heading-folds.js": [
+  "app/src/heading-folds.js",
+  "596804635eb10d01cebb1aac0b969209eacb1e93c2a233d41d7fbb9a43cf0f05"
+ ],
+ "windows/src/image-crop.js": [
+  "app/src/image-crop.js",
+  "5460866cac61d03506c3e9cd96c7fb2a00e6b8ce44648174058c59e77cb8e4fd"
+ ],
+ "windows/src/index.html": [
+  "app/src/index.html",
+  "9fc1967eb98a9994d31525fc3bdac6215e56d96cd51df3dd2e1bf99a29126b55"
+ ],
+ "windows/src/journal.js": [
+  "app/src/journal.js",
+  "e143abffbde61d1224ae2587282fb91d100a73b6252fc8716cafa7081f6310e5"
+ ],
+ "windows/src/layout.js": [
+  "app/src/layout.js",
+  "0346f754d64bc78649bc68df36bb945b8d975e3057c847cf119534008e32652b"
+ ],
+ "windows/src/library-selection.js": [
+  "app/src/library-selection.js",
+  "caa2356daadca3d46a143905a921d4156988664160dd992b37d6943e6b4139b5"
+ ],
+ "windows/src/library-tree.js": [
+  "renderer/base26/windows/src/library-tree.js",
+  "cd979b54dd5896bf9d2ce71eb604d1fc717fb2210862b851bd3627cc232c3084"
+ ],
+ "windows/src/logo.png": [
+  "app/src/logo.png",
+  "a6c438b26d140c3e10b3c9b7f1c6526703e59086b9ed833c95a207e81c3ae1f5"
+ ],
+ "windows/src/main.js": [
+  "renderer/base26/windows/src/main.js",
+  "e141323e63e405c34a3698f3b4f6e4cbda4dcea978138e2040e79e6abc10f051"
+ ],
+ "windows/src/markdown-exchange.js": [
+  "app/src/markdown-exchange.js",
+  "1a4c022fee3d00d5c6d6f540b5025e5ee6b02017580bc84dc38596ac8d321623"
+ ],
+ "windows/src/menu-branches.js": [
+  "app/src/menu-branches.js",
+  "fb7bc0d85e316b536cf08476f86129726e4c4e6745f0ef39d262fc58a3597e68"
+ ],
+ "windows/src/nav-layout.css": [
+  "app/src/nav-layout.css",
+  "525e0b3d675880ed4b5e7e20513bbf248dfe1f81caef90b67dbfc8b95b1aeecc"
+ ],
+ "windows/src/network-boundary.js": [
+  "app/src/network-boundary.js",
+  "b1294017a03740bd8087535f7c8a7fc55bb6085f50dc0eaeb421d60900c34018"
+ ],
+ "windows/src/network-settings.js": [
+  "app/src/network-settings.js",
+  "36484e57f44d1f26d6e0ffde3b1838189da0d6ed605afaa27082029c3a3db66d"
+ ],
+ "windows/src/note-templates.css": [
+  "app/src/note-templates.css",
+  "9141c2f5d6af90b53b200679bac9f525d2fe162faf8a2ce9b14f13b845b16898"
+ ],
+ "windows/src/note-templates.js": [
+  "app/src/note-templates.js",
+  "ded85f17cfd814fc91615ee374a6af2524192ed588383fbb3d877fa63e5e370e"
+ ],
+ "windows/src/notebook-prefs.js": [
+  "app/src/notebook-prefs.js",
+  "5209f0e48250e8b596215cb3003b877ba3c120408f5fd4a2a73a36d27f3be566"
+ ],
+ "windows/src/save-cache.js": [
+  "app/src/save-cache.js",
+  "bdfb8de0a7138e67aff3021310de619797905f6fcce86c1e5d64af1b5881131f"
+ ],
+ "windows/src/save-queue.js": [
+  "app/src/save-queue.js",
+  "a508d8dcc5956f17e86c1765615b4661549c1aa1307c2c5ea42416d00f4b6279"
+ ],
+ "windows/src/save-view.js": [
+  "app/src/save-view.js",
+  "33b634c508477758aa86458b6e52431eb8c95526eb82d6fb2348aa93dc8d2fa5"
+ ],
+ "windows/src/scrollbars.css": [
+  "app/src/scrollbars.css",
+  "0eabaad4cf1aceb7293de09649075a60e0f9488ff228ff92bb7939c74a7dae5a"
+ ],
+ "windows/src/scrollbars.js": [
+  "app/src/scrollbars.js",
+  "3783c190f9ffbfc633b9b4a6f2218cd452a7453bc6ac90f11ce56b5626f36073"
+ ],
+ "windows/src/seed.js": [
+  "renderer/base26/windows/src/seed.js",
+  "f5a6efab2fc378d2540398c010315846bca91ae7c646bb9396fe531de9c62f4e"
+ ],
+ "windows/src/selection-format.js": [
+  "app/src/selection-format.js",
+  "ee44fe0b4b22e884b871da86356dc28a54253c3dbdbca2ececfe3b0c31546714"
+ ],
+ "windows/src/settings.css": [
+  "app/src/settings.css",
+  "7f2f89efe6f01f147c4bf210e87a94783721c4a5745fc0d3524571fc8a973669"
+ ],
+ "windows/src/settings.js": [
+  "app/src/settings.js",
+  "7196f73bd3e5a8b7b015a5be3c023b35f8de7677e118d773310e20bcc75a1689"
+ ],
+ "windows/src/share.css": [
+  "app/src/share.css",
+  "ad15e34b705bc2c20ffdd21f619facbeadf5de7a2e36a1ed133ab3b78dad4bc3"
+ ],
+ "windows/src/share.js": [
+  "app/src/share.js",
+  "4e00978c87d4f574acf05784e4a5eae3b63d815ce7b3c16047f46c6fe355b0d1"
+ ],
+ "windows/src/status-sync.js": [
+  "app/src/status-sync.js",
+  "11122a2d3740dc0db2939697f5f8d8c55f48a4616067475938a7c801d309bae5"
+ ],
+ "windows/src/storage.js": [
+  "app/src/storage.js",
+  "2d38f2dfd5ec9ea01ef421fd2b5d677d8156f78044dc138886bbce1dea9dde18"
+ ],
+ "windows/src/surface-system.css": [
+  "app/src/surface-system.css",
+  "87ad2493fe1bd1fe9522837703a21d21e3f8e22643147a51d6938d2b9a7a4624"
+ ],
+ "windows/src/sync-layout.css": [
+  "app/src/sync-layout.css",
+  "3b598157ab2826e8c0589fbce10b69dcfdc285ac418afcdcc5798ed8ae99f0a7"
+ ],
+ "windows/src/sync-pair.js": [
+  "app/src/sync-pair.js",
+  "2576f87a9bd6c36b10a6651c4e539766a43e1165f40e66ab2bb6590bffc4f53d"
+ ],
+ "windows/src/sync-panel.js": [
+  "app/src/sync-panel.js",
+  "04d5ae205cd9f02673176734d37f7d0db0cc1f9b136fa8e268001838daaf2f2f"
+ ],
+ "windows/src/sync-progress.js": [
+  "app/src/sync-progress.js",
+  "9a9b3c05eb2c9cdae28f269d1cd9b22124ba20ba587a201dfc01d0cca9bfe799"
+ ],
+ "windows/src/sync-schedule.js": [
+  "app/src/sync-schedule.js",
+  "ff171216d1a7174557ecbfe2d7cd07ffdda8ee99de3cf19237f3bbd42bc7f644"
+ ],
+ "windows/src/table-actions.js": [
+  "app/src/table-actions.js",
+  "18375968ad5536f2328863dea841881fba018bc56f0e520c5d6678daaca189f4"
+ ],
+ "windows/src/tag-filter.js": [
+  "app/src/tag-filter.js",
+  "bff897bed59d6fbd63a319b26e7061240c3093188ef612ebad7cf8973aab2910"
+ ],
+ "windows/src/task-list.js": [
+  "app/src/task-list.js",
+  "dc54559fd5ec0fed98af4c2a81813970a373896f6cff7db131c761d6d9931b35"
+ ],
+ "windows/src/template-insert.js": [
+  "app/src/template-insert.js",
+  "c1eda358600144dcd8e2c3f59063f81ead5495d9e46e4fb9baab25075e80a2fa"
+ ],
+ "windows/src/themed-confirm.js": [
+  "app/src/themed-confirm.js",
+  "bf1b7e2b47d66ff0ea0ed5249697bb8b361c3a03bbc8a13534ccd5e3e55d13ab"
+ ],
+ "windows/src/themed-controls.css": [
+  "app/src/themed-controls.css",
+  "5f5ee2dfb3219fda82b9022a488251166a36cd80fc7975476f5d1c027f7b26a8"
+ ],
+ "windows/src/themed-controls.js": [
+  "app/src/themed-controls.js",
+  "b41edc657e441a5d73b4c83ac585242e544093ba7f2b67a7698c74b640123a69"
+ ],
+ "windows/src/trash-dialog.js": [
+  "app/src/trash-dialog.js",
+  "cff66428a928df087ee66864ce013d5aee45049d589d65e97c6cb923bbc1922f"
+ ],
+ "windows/src/typography.js": [
+  "app/src/typography.js",
+  "e27cd58dd7e627f7dc406c897b826b1ef562418273a53a804d79c1d3217c9f09"
+ ],
+ "windows/src/ui.js": [
+  "app/src/ui.js",
+  "39642c46db297f9b4bc2bb08ffff2b3a0e78707c870b646ef7b8aa524ee9b466"
+ ],
+ "windows/src/update-channel.js": [
+  "app/src/update-channel.js",
+  "7a30bca2c7e1f358980be1450bbd0829a957ac6789e18d4dc52757a66c534916"
+ ],
+ "windows/src/update-panel.js": [
+  "app/src/update-panel.js",
+  "25e987924d10be230a911a97afc98277f8565f1b135653836caa1c0923052f24"
+ ],
+ "windows/src/vault-desktop.js": [
+  "app/src/vault-desktop.js",
+  "db278b32f050ade7f9a7f0ec9dd4202af20df78823a77add62d9b784ad5f1cfc"
+ ],
+ "windows/src/workbench219.css": [
+  "app/src/workbench219.css",
+  "9ffdf6250db7f7b932e9f716c1acca8933a0ac96fd471546cf8712dd17e4ac08"
+ ],
+ "windows/src/workspace.css": [
+  "app/src/workspace.css",
+  "6b78a4e7c73f774d9b0c773702db16a4dbdd626d04e57f32f23294d05796e904"
+ ],
+ "windows/src/workspace.js": [
+  "app/src/workspace.js",
+  "8c679f1018129364900dde27342722bb75e1ee4d3d62e75d6b493082526bf8eb"
+ ],
+ "windows/scripts/build.mjs": [
+  "renderer/base26/windows/scripts/build.mjs",
+  "9d54c824f1b481fec35d1331141ffb8d3f69f29a23bc09e7f661aba47fdc0f9c"
+ ],
+ "windows/scripts/about-wish.mjs": [
+  "app/scripts/about-wish.mjs",
+  "270b6497c9a20d0c07ca3372fd22424c5bada8a81b12a101c48c1df8da7870ea"
+ ],
+ "windows/package.json": [
+  "app/package.json",
+  "1d57e66694feb670fb94cd45e93c56dec7e549d80858f37082887fd3580af938"
+ ],
+ "windows/package-lock.json": [
+  "app/package-lock.json",
+  "53d40093f02531835ac12cdabd81bb7c9b64ec14b4515fcdefac34a8119ef050"
+ ],
+ "windows/third_party/qrcode-terminal/LICENSE": [
+  "app/third_party/qrcode-terminal/LICENSE",
+  "b0c4d64802d2d91b929ad494b484751b472f40ce5abf0aa102277fc16f648ae7"
+ ],
+ "windows/third_party/qrcode-terminal/package.json": [
+  "app/third_party/qrcode-terminal/package.json",
+  "e3bc2c19916230e78ccea8f9b933c38b3d063de0bd9eaeaf87038317d4945e8a"
+ ],
+ "windows/third_party/qrcode-terminal/vendor/QRCode/index.js": [
+  "app/third_party/qrcode-terminal/vendor/QRCode/index.js",
+  "cbc21ff8f71205b06d3b050c3f33e728502246a864090410eb513daed2fe0457"
+ ],
+ "windows/third_party/qrcode-terminal/vendor/QRCode/QR8bitByte.js": [
+  "app/third_party/qrcode-terminal/vendor/QRCode/QR8bitByte.js",
+  "2b609b4aad1fa4868eb82b4b8a455fdbd4671f5984dd37eed11938b1fe40d129"
+ ],
+ "windows/third_party/qrcode-terminal/vendor/QRCode/QRBitBuffer.js": [
+  "app/third_party/qrcode-terminal/vendor/QRCode/QRBitBuffer.js",
+  "2c58e50f8b4f7666624b83e8c3c5f36cd49aa40feedd62ce2ddb72947e9d5515"
+ ],
+ "windows/third_party/qrcode-terminal/vendor/QRCode/QRErrorCorrectLevel.js": [
+  "app/third_party/qrcode-terminal/vendor/QRCode/QRErrorCorrectLevel.js",
+  "cb65644f4eee1bb7f69431e9a3f1ca31a9c5e8e14d3a767d7e2878a664034e8d"
+ ],
+ "windows/third_party/qrcode-terminal/vendor/QRCode/QRMaskPattern.js": [
+  "app/third_party/qrcode-terminal/vendor/QRCode/QRMaskPattern.js",
+  "55ec18c661c08124f9ef36ce156e8d1b019404445a6f7d7bccc2b4e90d9a2abf"
+ ],
+ "windows/third_party/qrcode-terminal/vendor/QRCode/QRMath.js": [
+  "app/third_party/qrcode-terminal/vendor/QRCode/QRMath.js",
+  "e646291c4de3287a591783fe0fdca72231a33c9f5f78e02c74da3b047b7215a3"
+ ],
+ "windows/third_party/qrcode-terminal/vendor/QRCode/QRMode.js": [
+  "app/third_party/qrcode-terminal/vendor/QRCode/QRMode.js",
+  "992085c587a18e55db1180600911db6583297bdbe92cab8b943dc40972623894"
+ ],
+ "windows/third_party/qrcode-terminal/vendor/QRCode/QRPolynomial.js": [
+  "app/third_party/qrcode-terminal/vendor/QRCode/QRPolynomial.js",
+  "43ca8a0718752ccbe9dc7a3836d40c341fdfb71b1e68dc607d1f841ed896a086"
+ ],
+ "windows/third_party/qrcode-terminal/vendor/QRCode/QRRSBlock.js": [
+  "app/third_party/qrcode-terminal/vendor/QRCode/QRRSBlock.js",
+  "f3dc9973f6d3a2044fefab716132645fba8be642d76794af5aa4d50cbaf96575"
+ ],
+ "windows/third_party/qrcode-terminal/vendor/QRCode/QRUtil.js": [
+  "app/third_party/qrcode-terminal/vendor/QRCode/QRUtil.js",
+  "7c6870c6f8f094b14e811f2c320bfd6abb11545001a837ad4d410fdc1d25c84a"
+ ],
+ "sync-adapters/render/unified.js": [
+  "renderer/base26/sync-adapters/render/unified.js",
+  "154a6c25467f860e12edb7e18a89876299c97ff9200f22013954db2af8217bbd"
+ ],
+ "android/frontend/agent-v4.css": [
+  "renderer/base26/android/frontend/agent-v4.css",
+  "9f68528c63e469e213864e2a18af02068ce84b9e50e392a641cbe477de176013"
+ ],
+ "android/frontend/agent-v4.js": [
+  "renderer/base26/android/frontend/agent-v4.js",
+  "5d6236f5efe2dc8eb26e1568544db854faea084bfd2f67400e5de18711eaf6b6"
+ ],
+ "android/frontend/agent_v4_patch.py": [
+  "renderer/base26/android/frontend/agent_v4_patch.py",
+  "1af96b414b3c5f10dc6a3ef470f652cdfa7280f2149cc48aa2f0a8708d66716a"
+ ],
+ "android/frontend/ai-references-v8.js": [
+  "renderer/base26/android/frontend/ai-references-v8.js",
+  "dd9c41c484da9526d32068119aaa1ba8d96a8062b28367841dc61014aa9f799d"
+ ],
+ "android/frontend/ai-workbench-v8.css": [
+  "renderer/base26/android/frontend/ai-workbench-v8.css",
+  "61c318f3a2620af1ad549cb60d1b9c05e5f9a0cb8f3b94cd4cd19f465f677808"
+ ],
+ "android/frontend/build.py": [
+  "renderer/base26/android/frontend/build.py",
+  "a4ad98bb2a72e74a0c2b34488209de220a02b752ddb704d50da9bccd66ab8eb4"
+ ],
+ "android/frontend/editor-v2.css": [
+  "renderer/base26/android/frontend/editor-v2.css",
+  "d8fd68eec07c2e2d3bf999d1a5cc593f5876ae686b8a769a17376014bfb7c98b"
+ ],
+ "android/frontend/editor-v2.js": [
+  "renderer/base26/android/frontend/editor-v2.js",
+  "8d3e99557ddc097fb5dbad2f7a6ff7cda1587c950c716bd09a63b3b9e1ae0c43"
+ ],
+ "android/frontend/editor-v4.css": [
+  "renderer/base26/android/frontend/editor-v4.css",
+  "4d38539b0ce027f88a9625adc5eb8b6573b9ca36c4cccd9d2706ad7b7a8eff56"
+ ],
+ "android/frontend/editor-v4.js": [
+  "renderer/base26/android/frontend/editor-v4.js",
+  "f6bbc238b88731b23bc7191fc9171f9a363b354ca43ae60f8950bc8894ffdeb1"
+ ],
+ "android/frontend/editor-v5.css": [
+  "renderer/base26/android/frontend/editor-v5.css",
+  "258b31d7b8ea68cda80eddc8edb904a4e80b988af1b691774089a8a98818eb5e"
+ ],
+ "android/frontend/editor-v5.js": [
+  "renderer/base26/android/frontend/editor-v5.js",
+  "4febabacbc320f80ba138bbfd45e3107c1ee9b217ee79636638ac29e6686e8d6"
+ ],
+ "android/frontend/editor_v5_patch.py": [
+  "renderer/base26/android/frontend/editor_v5_patch.py",
+  "e2f3392d98d8116a42e07eadfb52b293f6e082cb3752ef078592088f041e5c39"
+ ],
+ "android/frontend/layout-v2.css": [
+  "renderer/base26/android/frontend/layout-v2.css",
+  "dfb41c55558b1905154096d2e82c2f2113d83a96c0b7ebda8727155c395f4443"
+ ],
+ "android/frontend/layout-v2.js": [
+  "renderer/base26/android/frontend/layout-v2.js",
+  "7bd57e9f4b3e9fe862129c4b1dde495d163b9acc42e88409a1fb6e032a4043e1"
+ ],
+ "android/frontend/mobile.css": [
+  "renderer/base26/android/frontend/mobile.css",
+  "b4af8832e0a71938b783b806d5d7cdf11f20be0699c32bab468bdeba6dbc4ccf"
+ ],
+ "android/frontend/mobile.js": [
+  "renderer/base26/android/frontend/mobile.js",
+  "8f7f57a5ae5fc8a78e30d3393bd17ec3cb91b5bfd4cd7acfb9952536ccc8431b"
+ ],
+ "android/frontend/note_location_patch.py": [
+  "renderer/base26/android/frontend/note_location_patch.py",
+  "190f97df041de57dbbe86180963be38248fe1008a7dda4000564616eaa43215a"
+ ],
+ "android/frontend/reference-v8.js": [
+  "renderer/base26/android/frontend/reference-v8.js",
+  "c5ed31dcb2b3cd9499d43e8a915162b0ca8187dc46532a3063012f0f91329be5"
+ ],
+ "android/frontend/reference_v8_patch.py": [
+  "renderer/base26/android/frontend/reference_v8_patch.py",
+  "7d7a9e7b5646ff196f7c147d324a8330889d834b86022a04932fdf372a564f90"
+ ],
+ "android/frontend/refs-v9.css": [
+  "renderer/base26/android/frontend/refs-v9.css",
+  "6a4906795411c7fd11db48dfc5a6fac64fc7dda3e273ca6c9b24645203c40563"
+ ],
+ "android/frontend/services-v3.css": [
+  "renderer/base26/android/frontend/services-v3.css",
+  "283a7eb293eeb563f243f00cb8bd603e1be66727e2e290f03e2fe72effa048dd"
+ ],
+ "android/frontend/services-v3.js": [
+  "renderer/base26/android/frontend/services-v3.js",
+  "6a828afc458d0d7c31f4f14dbce3d94430390ff10686ace5243a406a7d13eddc"
+ ],
+ "android/frontend/settings-v2.css": [
+  "renderer/base26/android/frontend/settings-v2.css",
+  "519df0b1c1fb029072f64185d48895f72a363c3e4ec87a25af8719c0c25601f0"
+ ],
+ "android/frontend/settings-v2.js": [
+  "renderer/base26/android/frontend/settings-v2.js",
+  "1f3e4d6cac41669972bd39d8cc30242f330f5982d5632a9f7bcc04b469740100"
+ ],
+ "android/frontend/settings-v4.css": [
+  "renderer/base26/android/frontend/settings-v4.css",
+  "f0927a412b8ff159c8c8066840fac98cc7b04ce5d9ad65ddfe29e9392e65d218"
+ ],
+ "android/frontend/settings-v4.js": [
+  "renderer/base26/android/frontend/settings-v4.js",
+  "b1ff92e759b1c08664f5e9e90e2c9110c222fee3ce0c52bf210e2d4cb6798707"
+ ],
+ "android/frontend/settings-v8.css": [
+  "renderer/base26/android/frontend/settings-v8.css",
+  "b014027ac4cb576b327b426b8cbe2a8f19a0ffc21e16063ce874d45f3884df1a"
+ ],
+ "android/frontend/settings-v8.js": [
+  "renderer/base26/android/frontend/settings-v8.js",
+  "90548e29941be78fa365e1a5aaaa9d43117660efa2ba0f0d3d7ac3615f40145d"
+ ],
+ "android/frontend/share-v6.css": [
+  "renderer/base26/android/frontend/share-v6.css",
+  "f95d7cce32771e24396223d9c98dc369a2e2d05dbc2086e9e7edf0005dff447c"
+ ],
+ "android/frontend/share-v6.js": [
+  "renderer/base26/android/frontend/share-v6.js",
+  "ef762536548a8d3fcd38228ac1c3c69a29972063160fd58372f5bb8146a5ff86"
+ ],
+ "android/frontend/share_credential_patch.py": [
+  "renderer/base26/android/frontend/share_credential_patch.py",
+  "af16e5113f328cdfa6881127488094e362f6f41c88127cea472125906e909b7f"
+ ],
+ "android/frontend/sync-v4.css": [
+  "renderer/base26/android/frontend/sync-v4.css",
+  "02da2d07cca4b2d5df89cbd49284f6ba0cb9255488849d2ff546f1dee697f789"
+ ],
+ "android/frontend/sync-v4.js": [
+  "renderer/base26/android/frontend/sync-v4.js",
+  "9e5805e9f8ba69ff4d4dcc74d85d54f2ac4b78fed8c189f7ebc6ff4abab7eeda"
+ ],
+ "android/frontend/sync-v5.css": [
+  "renderer/base26/android/frontend/sync-v5.css",
+  "75ea047bd5b547b3b61fd16dffd1154a386085ce0e21b68a63f1cb17f52b795c"
+ ],
+ "android/frontend/sync-v5.js": [
+  "renderer/base26/android/frontend/sync-v5.js",
+  "2593dda8ab63e0dfff803cb5cc92eff48576ce70acf9945369b6159bb9032bb2"
+ ],
+ "android/frontend/sync_nav_patch.py": [
+  "renderer/base26/android/frontend/sync_nav_patch.py",
+  "e0032bebd7f78cbf95b44032673f77aff7213681c566ca5794d67edc5b0af63a"
+ ],
+ "android/frontend/sync_v5_patch.py": [
+  "renderer/base26/android/frontend/sync_v5_patch.py",
+  "37da3f6076254b39747e7d0e0585016ac3be8188cb22e45c1a20f865b8608711"
+ ],
+ "android/frontend/workbench-v9.css": [
+  "renderer/base26/android/frontend/workbench-v9.css",
+  "3be5800c0f9c6783eb95f326357ef19692de989117ae9addb8e755a1b13b3b66"
+ ],
+ "android/frontend/vendor/jsqr/jsQR.js": [
+  "renderer/base26/android/frontend/vendor/jsqr/jsQR.js",
+  "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859"
+ ],
+ "android/frontend/vendor/jsqr/LICENSE": [
+  "renderer/base26/android/frontend/vendor/jsqr/LICENSE",
+  "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08"
+ ],
+ "android/android-shell/android-download.js": [
+  "renderer/base26/android/android-shell/android-download.js",
+  "6966414a79185f2b272e3d7fa61350fdbdcb1be120736edddcaefce9cf01560d"
+ ]
+}

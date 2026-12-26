@@ -13,7 +13,8 @@
 #toolbar[data-dragging] [data-tool]{cursor:grabbing}
 #toolbar [data-dragged]{background:var(--brand-soft);outline:1px solid var(--brand);color:var(--brand-ink);z-index:1;transform:translateY(-1px)}
 .editor-floating{position:fixed;z-index:35;background:var(--paper);border:1px solid var(--edge);border-radius:9px;box-shadow:var(--shadow);user-select:none}
-#editor-mini{display:flex;align-items:center;padding:4px;gap:1px}
+#editor-mini{display:flex;align-items:center;padding:4px;gap:1px;width:max-content;max-width:var(--mini-cap,calc(100vw - 18px));overflow:auto hidden;scrollbar-width:none}
+#editor-mini .icon-btn,#editor-mini .mini-divider{flex:none}
 #editor-mini .icon-btn{width:29px;height:28px}
 #editor-mini .icon-btn[aria-pressed=true]{background:var(--brand-soft);color:var(--brand-ink)}
 .mini-divider{display:block;margin:0 3px;width:1px;height:16px;background:var(--edge)}
@@ -173,7 +174,7 @@
 @media screen{
   #app #toolbar{--tool-inset:6px;--tool-style:68px;--tool-font:54px;--tool-divider:7px}
   #app #toolbar .tools{justify-content:flex-start;padding-inline:var(--tool-inset)}
-  #app #toolbar .toolbar-order{margin-left:auto;width:calc(var(--tool-hit) + 2 * var(--tool-inset) + 1px)}
+  #app #toolbar{--tool-order:calc(var(--tool-hit) + 2 * var(--tool-inset) + 1px)}
   #app #toolbar .tools .style-button,#popup.more-tools .style-button{justify-content:center;gap:3px;padding-inline:3px}
   #app #toolbar .tools [data-tool=style] svg,#popup.more-tools .style-button svg{color:currentColor}
   #app #toolbar .tools [data-tool=style] span{white-space:nowrap}

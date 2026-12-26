@@ -180,7 +180,7 @@ function insertTablePopup(anchor){
 
 export function setupEditorTools({getEditor,getOrder,saveOrder,getHidden=()=>[],saveHidden=()=>{},getMore=()=>null,saveMore=()=>{},setSize}){
   const bar=$('#toolbar'),list=$('.tools',bar),scroller=$('.tools-scroll',bar)
-  const context=setupEditorContext({getEditor,renderMenu:rightMenu,renderBranch:editorBranchHTML})
+  const context=setupEditorContext({getEditor,renderMenu:rightMenu,renderBranch:editorBranchHTML,getHidden})
   const painter=setupFormatPainter({getEditor,bar,context})
   let pending=null,drag=null,suppressClick=false,lastOrder,lastVisibility,lastMore
   function orderDOM(){return $$('[data-tool]',list).map(i=>i.dataset.tool)}
@@ -199,13 +199,16 @@ export function setupEditorTools({getEditor,getOrder,saveOrder,getHidden=()=>[],
   function applyVisibility(values=getHidden()){
     const hidden=hiddenKeys(values),more=moreKeys()
     const items=$$('[data-tool]',list)
-    const available=scroller.clientWidth
-    // Width constants come from the toolbar's own CSS tokens. The palette's
-    // intrinsic size never participates in sizing the ResizeObserver target.
+    const orderBox=$(".toolbar-order",bar)
+    // Fit the toolbar to the visible actions, but calculate overflow against
+    // the containing pane rather than the newly shrunken toolbar itself.
     const style=getComputedStyle(bar)
     const px=(name,fallback)=>parseFloat(style.getPropertyValue('--tool-'+name))||fallback
     const hit=px('hit',32),gap=px('gap',1),divider=px('divider',9),inset=px('inset',8)
     const widths={style:px('style',78),font:px('font',62)}
+    const frame=(orderBox?.getBoundingClientRect().width||px('order',41))+
+      (parseFloat(style.borderLeftWidth)||0)+(parseFloat(style.borderRightWidth)||0)
+    const available=Math.max(0,Math.min(px('cap',1024),bar.parentElement.clientWidth-px('outset',42))-frame)
     automatic.clear()
     const visible=key=>key==='insert'&&automatic.size>0||!hidden.has(key)&&!more.has(key)&&!automatic.has(key)
     function extent(){
@@ -229,12 +232,13 @@ export function setupEditorTools({getEditor,getOrder,saveOrder,getHidden=()=>[],
       if(!off)first=false
     }
     bar.classList.toggle('toolbar-empty',first)
+    bar.style.setProperty('--tool-fit',Math.ceil(extent()+frame)+'px')
   }
   new ResizeObserver(()=>{
     if(drag)return
     applyVisibility()
     if($('#popup')?.dataset.owner==='insert')closePop()
-  }).observe(scroller)
+  }).observe(bar.parentElement)
   function place(key,intoMore){
     if(!byKey.has(key)||key==='insert')return
     const more=moreKeys(),hidden=hiddenKeys()

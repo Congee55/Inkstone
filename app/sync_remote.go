@@ -24,32 +24,34 @@ import (
 const maxSyncSnapshot = 48 << 20 // 48 MiB, including JSON/Base64 expansion.
 
 type inkSyncRequest struct {
-	Action       string `json:"action"`
-	VaultID      string `json:"vaultId,omitempty"`
-	DeltaTicket  string `json:"deltaTicket,omitempty"`
-	Lease        string `json:"lease,omitempty"`
-	AutoMinutes  int    `json:"autoMinutes,omitempty"`
-	AutoOnOpen   *bool  `json:"autoOnOpen,omitempty"`
-	binaryObject bool
-	Provider     string `json:"provider"`
-	Endpoint     string `json:"endpoint"`
-	Username     string `json:"username"`
-	Password     string `json:"password"`
-	Region       string `json:"region"`
-	AccessKey    string `json:"accessKey"`
-	SecretKey    string `json:"secretKey"`
-	SessionToken string `json:"sessionToken"`
-	Snapshot     string `json:"snapshot"`
-	Revision     string `json:"revision"`
-	Message      string `json:"message"`
-	Commit       string `json:"commit"`
-	Token        string `json:"token"`
-	Branch       string `json:"branch"`
-	UseStored    bool   `json:"useStored,omitempty"`
-	Remember     bool   `json:"remember,omitempty"`
-	Split        bool   `json:"split,omitempty"`
-	Directory    bool   `json:"directory,omitempty"`
-	CacheTicket  string `json:"cacheTicket,omitempty"`
+	Unified       json.RawMessage `json:"unified,omitempty"`
+	Action        string          `json:"action"`
+	VaultID       string          `json:"vaultId,omitempty"`
+	DeltaTicket   string          `json:"deltaTicket,omitempty"`
+	Lease         string          `json:"lease,omitempty"`
+	AutoMinutes   int             `json:"autoMinutes,omitempty"`
+	AutoOnOpen    *bool           `json:"autoOnOpen,omitempty"`
+	Bidirectional bool            `json:"bidirectional,omitempty"`
+	binaryObject  bool
+	Provider      string `json:"provider"`
+	Endpoint      string `json:"endpoint"`
+	Username      string `json:"username"`
+	Password      string `json:"password"`
+	Region        string `json:"region"`
+	AccessKey     string `json:"accessKey"`
+	SecretKey     string `json:"secretKey"`
+	SessionToken  string `json:"sessionToken"`
+	Snapshot      string `json:"snapshot"`
+	Revision      string `json:"revision"`
+	Message       string `json:"message"`
+	Commit        string `json:"commit"`
+	Token         string `json:"token"`
+	Branch        string `json:"branch"`
+	UseStored     bool   `json:"useStored,omitempty"`
+	Remember      bool   `json:"remember,omitempty"`
+	Split         bool   `json:"split,omitempty"`
+	Directory     bool   `json:"directory,omitempty"`
+	CacheTicket   string `json:"cacheTicket,omitempty"`
 
 	// Only the host may authorize a conditional read or a stored default branch.
 	readETag      string
@@ -61,12 +63,14 @@ type inkSyncRequest struct {
 }
 
 type inkSyncCommit struct {
+	History32 *history32Diff `json:"gitDiff32,omitempty"`
 	ID      string `json:"id"`
 	Message string `json:"message"`
 	At      int64  `json:"at"`
 }
 
 type inkSyncReply struct {
+	Unified     any              `json:"unified,omitempty"`
 	Delta       *deltaReport     `json:"delta,omitempty"`
 	OK          bool             `json:"ok"`
 	Error       string           `json:"error,omitempty"`

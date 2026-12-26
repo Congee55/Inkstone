@@ -14,7 +14,7 @@ const json=x=>strToU8(JSON.stringify(x))
 const parse=bytes=>JSON.parse(strFromU8(bytes))
 const hash=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('')
 const limit=name=>name==='manifest.json'?24*MB:name==='meta.json'?8*MB:
-  /^attachments\/[a-f0-9]{64}\.[a-z0-9]{2,6}$/.test(name)?15*MB:
+  /^attachments\/[a-f0-9]{64}\.[a-z0-9]{2,6}$/.test(name)?64*MB:
   /^notes\/[a-z0-9][a-z0-9_-]{0,79}\.json$/.test(name)&&cleanId(name.slice(6,-5))?128*MB:-1
 
 export function boundedUnzip(bytes,limitFor=limit){
@@ -38,19 +38,20 @@ function portableMeta(meta){
   if(!cleanId(meta.vaultId)||!Number.isSafeInteger(meta.serial)||meta.serial<1||!cleanId(meta.current)||
     !Array.isArray(meta.folders)||!meta.folders.every(safeFolder))throw Error('笔记库元数据无效。')
   const m=keep(meta,['vaultId','serial','current','folders','sidebar'])
+  if(meta.folderIdentities!==undefined)m.folderIdentities=globalThis.InkstoneFolderIDs.scoped(meta.folderIdentities,meta.folders)
   for(const k of ['tabs','recent','noteOrder'])m[k]=Array.isArray(meta[k])?meta[k].filter(cleanId):[]
   m.closedFolders=Array.isArray(meta.closedFolders)?meta.closedFolders.filter(safeFolder):[]
   m.folderTrash=(meta.folderTrash||[]).map(item=>{
     if(!safeFolder(item.root)||!Array.isArray(item.folders)||!item.folders.every(safeFolder)||
       !Array.isArray(item.ids)||!item.ids.every(cleanId)||!Number.isSafeInteger(item.at))throw Error('回收站记录无效。')
-    return keep(item,['root','folders','ids','at'])
+    const g=keep(item,['root','folders','ids','at']);if(item.folderIdentities!==undefined)g.folderIdentities=globalThis.InkstoneFolderIDs.scoped(item.folderIdentities,item.folders);return g
   })
   m.settings=keep(meta.settings||{},['theme','font','size','line','width'])
   return m
 }
 
 function portableNote(n,history,assets,validate=false){
-  if(!cleanId(n.id)||typeof n.title!=='string'||!safeFolder(n.folder)||
+  if(!cleanId(n.id)||typeof n.title!=='string'||(n.folder!==''&&!safeFolder(n.folder))||
     !Array.isArray(n.tags)||n.tags.some(t=>typeof t!=='string')||
     ![undefined,1,2].includes(n.schemaVersion))throw Error('笔记编号、版本或元数据无效。')
   const docOf=doc=>{
@@ -136,7 +137,7 @@ export async function readArchive(bytes){
       const ref=await putAsset(files['attachments/'+id],a.mime)
       if(ref.assetId!==id)throw Error('写入后附件哈希不一致。')
     }
-    const folderTrash=meta.folderTrash.map(g=>({...g,ids:g.ids.map(id=>ids.get(id)).filter(Boolean)}))
+    const folderTrash=meta.folderTrash.map(g=>({...g,folderIdentities:g.folders.map(path=>({path,id:crypto.randomUUID()})),ids:g.ids.map(id=>ids.get(id)).filter(Boolean)}))
     return {entries:copies,folders:meta.folders,folderTrash}
   }}
 }

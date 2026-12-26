@@ -71,7 +71,7 @@ func (s *vaultStore) backupPolicy() (archivePolicy, error) {
 	if err != nil {
 		return archivePolicy{}, err
 	}
-	p := archivePolicy{VaultID: id, Hours: 24, Keep: 7, History: true}
+	p := archivePolicy{VaultID: id, Hours: 1, Keep: 7, History: true}
 	b, e := readChecked(file, 1<<20)
 	if os.IsNotExist(e) {
 		return p, nil
@@ -120,6 +120,9 @@ func (s *vaultStore) configureBackups(enabled bool, selected string, hours, keep
 	return p, s.saveBackupPolicy(p)
 }
 func (s *vaultStore) runScheduledBackup(now time.Time) (archiveReceipt, error) {
+	return s.l30attempt(now, false)
+}
+func (s *vaultStore) legacyScheduledZIP(now time.Time) (archiveReceipt, error) {
 	p, e := s.backupPolicy()
 	if e != nil {
 		return archiveReceipt{}, e

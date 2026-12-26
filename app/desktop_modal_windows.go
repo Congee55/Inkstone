@@ -42,7 +42,7 @@ func bindDesktopModal[Q, R any](app webview.WebView, name string, needsDialog fu
 
 func (q backupAction) needsDialog() bool {
 	switch q.Action {
-	case "policy", "status", "configure", "activate", "tick":
+	case "policy", "status", "configure", "activate", "tick", "localStatus30", "localList30", "localWake30", "localBackupNow30", "localPreview30", "localColdPreview30":
 		return false
 	default:
 		return true

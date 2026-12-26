@@ -92,24 +92,26 @@ type syncAutoPolicy struct {
 	Minutes            int
 	// Missing on 0.2.7 policies: already approved targets check on opening.
 	SkipOnOpen            bool
+	Bidirectional         bool
 	Next, LastRun, LastOK int64
 	Failures              int
 	InFlight, Paused      bool
 	Reason                string
 }
 type syncAutoStatus struct {
-	Enabled    bool   `json:"enabled"`
-	OnOpen     bool   `json:"onOpen"`
-	OffPending bool   `json:"offPending,omitempty"`
-	Busy       bool   `json:"busy"`
-	Paused     bool   `json:"paused"`
-	Provider   string `json:"provider,omitempty"`
-	Target     string `json:"target,omitempty"`
-	Minutes    int    `json:"minutes"`
-	Next       int64  `json:"next,omitempty"`
-	LastRun    int64  `json:"lastRun,omitempty"`
-	LastOK     int64  `json:"lastOK,omitempty"`
-	Reason     string `json:"reason,omitempty"`
+	Enabled       bool   `json:"enabled"`
+	OnOpen        bool   `json:"onOpen"`
+	Bidirectional bool   `json:"bidirectional,omitempty"`
+	OffPending    bool   `json:"offPending,omitempty"`
+	Busy          bool   `json:"busy"`
+	Paused        bool   `json:"paused"`
+	Provider      string `json:"provider,omitempty"`
+	Target        string `json:"target,omitempty"`
+	Minutes       int    `json:"minutes"`
+	Next          int64  `json:"next,omitempty"`
+	LastRun       int64  `json:"lastRun,omitempty"`
+	LastOK        int64  `json:"lastOK,omitempty"`
+	Reason        string `json:"reason,omitempty"`
 }
 
 func validSyncMinutes(m int) bool { return m >= 1 && m <= 7*24*60 }
@@ -123,6 +125,7 @@ type syncSchedule struct {
 	delta      *deltaService
 	policy     *syncAutoPolicy
 	cancel     context.CancelFunc
+	pairActive bool
 	loadError  string
 	offPending bool
 	generation uint64
@@ -168,6 +171,9 @@ func (s *syncSchedule) decode(b []byte) (*syncAutoPolicy, error) {
 		len(p.Reason) > 4096 || p.Next < 0 || p.LastRun < 0 || p.LastOK < 0 {
 		return nil, bad
 	}
+	if p.Bidirectional && p.Target.Provider != "webdav" && p.Target.Provider != "s3" {
+		return nil, bad
+	}
 	switch p.Target.Provider {
 	case "git":
 		if p.Target != (syncProfileTarget{Provider: "git"}) || p.ProfileRevision != "" {
@@ -209,7 +215,7 @@ func (s *syncSchedule) current() syncAutoStatus {
 		return out
 	}
 	p := s.policy
-	out = syncAutoStatus{Enabled: true, OnOpen: !p.SkipOnOpen, Busy: p.InFlight && s.cancel != nil, Paused: p.Paused, Provider: p.Target.Provider,
+	out = syncAutoStatus{Enabled: true, OnOpen: !p.SkipOnOpen, Bidirectional: p.Bidirectional, Busy: (p.InFlight || s.pairActive) && s.cancel != nil, Paused: p.Paused, Provider: p.Target.Provider,
 		Target: syncScheduledDestination(p.Target), Minutes: p.Minutes, Next: p.Next, LastRun: p.LastRun, LastOK: p.LastOK, Reason: p.Reason}
 	return out
 }
@@ -232,6 +238,9 @@ func (s *syncSchedule) configure(ctx context.Context, q inkSyncRequest, now time
 	return s.configureAt(ctx, q, now, s.generationNow())
 }
 func (s *syncSchedule) configureAt(ctx context.Context, q inkSyncRequest, now time.Time, generation uint64) error {
+	if q.Bidirectional && q.Provider != "webdav" && q.Provider != "s3" {
+		return errors.New("双向自动同步仅支持已核对的 WebDAV 或 S3 / R2。")
+	}
 	skipOnOpen := q.AutoOnOpen != nil && !*q.AutoOnOpen
 	if !validSyncMinutes(q.AutoMinutes) {
 		return errors.New("请输入 1 分钟至 7 天之间的整数间隔。")
@@ -300,7 +309,7 @@ func (s *syncSchedule) configureAt(ctx context.Context, q inkSyncRequest, now ti
 		}
 	}
 	p := &syncAutoPolicy{Version: 1, Target: target, ProfileRevision: revision, VaultID: q.VaultID, Workspace: disk.workspace,
-		Minutes: q.AutoMinutes, SkipOnOpen: skipOnOpen, Next: now.Add(time.Duration(q.AutoMinutes) * time.Minute).UnixMilli()}
+		Minutes: q.AutoMinutes, SkipOnOpen: skipOnOpen, Bidirectional: q.Bidirectional, Next: now.Add(time.Duration(q.AutoMinutes) * time.Minute).UnixMilli()}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	// Validation can involve a slow disk and a locked credential store. An
@@ -367,7 +376,7 @@ func (s *syncSchedule) tick(parent context.Context, now time.Time, manual bool, 
 	if !manual {
 		s.mu.Lock()
 		p := s.policy
-		due := p != nil && !p.Paused && !p.InFlight && now.UnixMilli() >= p.Next
+		due := p != nil && !p.Bidirectional && !p.Paused && !p.InFlight && now.UnixMilli() >= p.Next
 		s.mu.Unlock()
 		if !due {
 			return nil
@@ -383,7 +392,7 @@ func (s *syncSchedule) tick(parent context.Context, now time.Time, manual bool, 
 	defer leave()
 	s.mu.Lock()
 	p := s.policy
-	if p == nil || p.Paused || p.InFlight || !manual && now.UnixMilli() < p.Next {
+	if p == nil || p.Paused || p.InFlight || !manual && (p.Bidirectional || now.UnixMilli() < p.Next) {
 		s.mu.Unlock()
 		if manual {
 			if p != nil && p.Paused {

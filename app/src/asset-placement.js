@@ -53,7 +53,7 @@ export function placeAssetNodes(editor, jsonNodes, retained){
  const {state,view}=editor
  if(retained&&retained.doc!==state.doc)throw Error('正文在读取文件时已改变，请重新选择插入位置。')
  const selected=retained?.selection||state.selection
- const nodes=jsonNodes.map(raw=>state.schema.nodeFromJSON({...raw,attrs:{...raw.attrs,blockId:raw.attrs.blockId||newBlockId()}}))
+ const nodes=jsonNodes.map(raw=>{const blockId=raw.attrs.blockId||newBlockId();return state.schema.nodeFromJSON({...raw,attrs:{...raw.attrs,blockId,...(["image","attachment"].includes(raw.type)?{attachmentUuid:raw.attrs.attachmentUuid||blockId.slice(2)}:{})}})})
  if(!nodes.length||nodes.some(n=>!n.isBlock))return false
  nodes.forEach(n=>n.check())
  const fragment=Fragment.fromArray(nodes)

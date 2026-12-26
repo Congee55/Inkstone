@@ -1,3 +1,4 @@
+import {InkDup30} from './duplicate-notes30.js'
 import {captureTrashPlan,requestTrashReview} from './trash-dialog.js'
 import './network-boundary.js'
 import {manageShare} from './share.js'
@@ -7,8 +8,10 @@ import {startArchiveTimer} from './backup-panel.js'
 import {findJournal,journalFolder,journalName,journalSection,insertJournalDay,focusJournalDay} from './journal.js'
 import {configureHistory,historyPolicy,warnHistoryLimit} from './backup-history.js'
 import {backlinks,normalizeNote,visibleDocument,wikiTarget,titlesFor,invalidateTitles,remapDocument,wikiName} from './doc-identity.js'
-import {compactAssets} from './asset-store.js'
-import {exportEditorHTML} from './editor.js'
+import {compactAssets,readAsset,putAsset} from './asset-store.js'
+import '../../sync-adapters/render/unified.js'
+import QRCode from '../third_party/qrcode-terminal/vendor/QRCode/index.js'
+import {checkedDoc,exportEditorHTML} from './editor.js'
 import {openTasks,rewriteTasks} from './task-list.js'
 import {closeHistory,undoDepth,redoDepth} from '@tiptap/pm/history'
 import {selectionFormat} from './selection-format.js'
@@ -32,7 +35,7 @@ let library,registry,workspace
 import {exportMarkdown,backup,readImage,importFiles} from './files.js'
 import {exportFormatted,printFormatted} from './export-formats.js'
 import {attachFiles as insertAttachments} from './attachment.js'
-import {trackDesktopWork} from './desktop-work.js'
+import {desktopExitPending,trackDesktopWork} from './desktop-work.js'
 import {rememberAssetPlacement,placeAssetNodes} from './asset-placement.js'
 import {hasNativePicker,nativePickAssets} from './asset-picker.js'
 import {setupEditorTools} from './editor-tools.js'
@@ -41,7 +44,8 @@ import {desktopReady} from './desktop-settings.js'
 import {applyDesktopTheme,setupDesktopFrame} from './desktop-shell-ui.js'
 import {applyNotebookPreferences,appearanceKeys,publicAppearance,startupNote} from './notebook-prefs.js'
 import {setupStatusSync} from './status-sync.js'
-import {openSync} from './sync-panel.js'
+import {openSync,deltaReview,assertFresh} from './sync-panel.js'
+import {attachPairedSync} from './sync-pair.js'
 import {configureAI,showAI,refreshAI} from './ai.js'
 
 let meta,notes,ed,editorTools,exportBusy=false
@@ -72,7 +76,12 @@ const memo=new WeakMap()
 function textOf(n){if(!memo.has(n.doc))memo.set(n.doc,deepText(n.doc));return memo.get(n.doc)}
 function linksTo(n){return backlinks(notes,n)}
 let markSaved=()=>{}
-const save=(...ns)=>persist(meta,ns,markSaved,notes)
+let pairedSync=null,applyingPair=false,unifiedSync=null
+const save=(...ns)=>{
+ const writing=persist(meta,ns,markSaved,notes)
+ if(ns.length&&!applyingPair){pairedSync?.edited();unifiedSync?.edited()}
+ return writing
+}
 const isDark=()=>meta.settings.theme==='dark'||meta.settings.theme==='system'&&matchMedia('(prefers-color-scheme:dark)').matches
 function applySettings(){
   const root=document.documentElement,s=meta.settings
@@ -292,7 +301,7 @@ function openNote(id,track=true,{commit=true,changed=[]}={}){
 }
 function newNote(name='',folder=activeFolder(),doc=null,tags=[]){
   resetFilter();reading=false
-  if(!meta.folders.includes(folder))meta.folders.push(folder)
+  if(folder&&!meta.folders.includes(folder)){if(folder&&folder!=="未分类")window.InkstoneFolderIDs.create(meta,folder);meta.folders.push(folder)}
   const n=makeNote(name,folder,doc?remapDocument(doc):doc,tags)
   notes.push(n);openNote(n.id,true,{changed:[n]})
   if(!name)$('#title').focus();else ed.commands.focus('end')
@@ -580,7 +589,7 @@ function settings(page){
       },
       add:async({entries,folders,folderTrash})=>{
         if(!entries.length||entries.some(n=>notes.some(old=>old.id===n.id)))throw Error('无可导入笔记或编号冲突。')
-        for(const f of [...folders,...entries.filter(n=>!n.trash).map(n=>n.folder)])if(!meta.folders.includes(f))meta.folders.push(f)
+        for(const f of [...folders,...entries.filter(n=>!n.trash).map(n=>n.folder)])if(typeof f==="string"&&f&&!meta.folders.includes(f))meta.folders.push(f)
         if(folderTrash?.length)meta.folderTrash=[...(meta.folderTrash||[]),...folderTrash]
         notes.push(...entries)
         if(!current()&&live().length){
@@ -591,11 +600,12 @@ function settings(page){
         if(!ok)throw Error('副本尚未完全保存，请使用保存状态中的重试或应急导出，不要重复导入。')
       }
     },
+    publicShare:()=>{const n=current();if(!n){toast('请先选择要分享的笔记。');return};manageShare({note:n,editor:ed,current,vault:meta.vaultId,unique:titlesFor(notes).byName.get(title(n))===n.id});document.querySelector('#share-tab-online')?.click()},
     sync:syncPage,
   },page)
 }
-function syncPage(root){
-  openSync({
+function syncContext(){
+  return {
     notes:()=>notes,folders:()=>meta.folders,vaultId:()=>meta.vaultId,flush:(...changes)=>save(...changes),
     base:key=>meta.syncBases?.[key]||{},
     setBase:(key,base)=>{meta.syncBases||={};meta.syncBases[key]=base;return save()},
@@ -616,7 +626,7 @@ function syncPage(root){
       const prospective=notes.map(n=>replacements.get(n.id)||n).concat(additions)
       if(prospective.every(n=>n.trash))throw Error('合并会移除最后一篇可打开的笔记，未执行。请先新建一篇笔记。')
       notes=prospective
-      for(const folder of [...review.folders,...review.rows.filter(x=>!x.n.trash).map(x=>x.n.folder)])if(!meta.folders.includes(folder))meta.folders.push(folder)
+      for(const folder of [...review.folders,...review.rows.filter(x=>!x.n.trash).map(x=>x.n.folder)])if(typeof folder==="string"&&folder&&!meta.folders.includes(folder))meta.folders.push(folder)
       if(!current()||current().trash){meta.current=live()[0].id;meta.tabs=[meta.current,...meta.tabs]}
       meta.tabs=liveTabs().map(n=>n.id)
       if(current()&&!meta.tabs.includes(meta.current))meta.tabs.push(meta.current)
@@ -624,7 +634,78 @@ function syncPage(root){
       if(!ok)throw Error('同步内容未能写入本地磁盘，请立即导出 JSON 备份')
       mount()
     },
-  },root)
+  }
+}
+function syncPage(root,only=""){openSync({...syncContext(),unifiedSync,pairNow:()=>pairedSync?.jump()},root,only)}
+InkDup30.reference(()=>{const {notes}=firstVault();for(const n of notes)normalizeNote(n,notes);return notes})
+function enablePairedSync(){
+ const base=syncContext()
+ unifiedSync=window.InkstoneUnified.connect({
+   trashExamples30:async ids=>{const at=Date.now(),rows=notes.filter(n=>ids.includes(n.id)).map(n=>({n:{...n,trash:true,deleted:at,updated:at},mode:'trash'}));if(!rows.length||rows.length!==ids.length)throw Error('笔记已变化，未移动示例。');await base.apply({rows,folders:[]})},
+   supported:()=>!!window.inkSync?.unified,
+   pick:()=>window.inkSyncPickRoot(),
+   qr:text=>{
+    const qr=new QRCode(0,0);qr.addData(text);qr.make()
+    const canvas=document.createElement('canvas'),n=qr.getModuleCount(),ctx=canvas.getContext('2d')
+    canvas.width=canvas.height=(n+8)*5;canvas.style.maxWidth='100%'
+    ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='black'
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(qr.isDark(i,j))ctx.fillRect((j+4)*5,(i+4)*5,5,5)
+    return canvas
+   },
+   ready:()=>!!ed&&!readOnlyVault()&&!pending()&&!saveError&&!applyingPair&&!ed.view.composing&&!desktopExitPending(),
+   current:()=>meta.current, vault:base.vaultId,notes:base.notes,read:readAsset,put:putAsset,validate:checkedDoc,
+   folderRegistry:()=>meta, bindFolder:async(name,id)=>{
+     if(!meta.folders.includes(name))throw Error("原文件夹不存在，未变更。");
+     window.InkstoneFolderIDs.bind(meta,name,id);if(!await save())throw Error("文件夹身份尚未保存。");
+   },moveSyncedFolder:async(from,to,id)=>{
+     if(!meta.folders.includes(from))throw Error("原文件夹不存在，未变更。");
+     if(meta.folders.some(p=>p.startsWith(from+"/"))||notes.some(n=>!n.trash&&n.folder===from))throw Error("旧位置还有子目录或笔记，已保留，等待子项先核对。");
+     if(meta.folders.includes(to)&&window.InkstoneFolderIDs.entry(meta,to).id!==undefined)throw Error("同名文件夹已存在，未合并。");
+     // A note which arrived in this run can already have produced an implicit destination; never merge a distinct explicit folder.
+     const mapped=window.InkstoneFolderIDs.clean(meta.folderIdentities),src=mapped.find(r=>r.path===from);
+     if(src?.id&&src.id!==id||mapped.some(r=>r.path===to))throw Error("目标文件夹另有身份，未合并。");
+     const next=[...mapped.filter(r=>r.path!==from),{path:to,id}];meta.folderIdentities=window.InkstoneFolderIDs.clean(next);
+     meta.folders=[...new Set(meta.folders.map(x=>x===from?to:x))];meta.closedFolders=[...new Set((meta.closedFolders||[]).map(x=>x===from?to:x))];renderTree();renderCounts();
+     if(!await save())throw Error("文件夹改名尚未保存。");
+   },folders:base.folders,changeFolder:async(name,add,id)=>{
+    const paths=meta.folders
+    if(add===paths.includes(name))return
+    if(!add&&(paths.some(p=>p.startsWith(name+'/'))||notes.some(n=>!n.trash&&(n.folder===name||n.folder?.startsWith(name+'/')))))throw Error("文件夹非空，未执行移除。")
+    if(add){if(id)window.InkstoneFolderIDs.bind(meta,name,id);meta.folders=[...paths,name]}
+    else{
+     meta.folders=paths.filter(p=>p!==name)
+     meta.closedFolders=(meta.closedFolders||[]).filter(p=>p!==name)
+     meta.folderTrash||=[]
+     meta.folderTrash.unshift({root:name,folders:[name],folderIdentities:window.InkstoneFolderIDs.take(meta,[name]),ids:[],at:Date.now()})
+    }
+    renderTree();renderCounts()
+    if(!await save())throw Error("文件夹变更尚未保存，已暂停。")
+   },
+   send:async q=>{
+    const r=await window.inkSync({action:'unified',vaultId:q.Local,provider:q.Provider,unified:q})
+    if(!r?.ok)throw Error(r?.error||'同步操作失败。')
+    return r.unified
+   },
+   apply:async(n,mode)=>{
+    const field=$('#title'),was=field.readOnly
+    applyingPair=true;field.readOnly=true;ed.setEditable(false,false)
+    try{await base.apply({rows:[{mode,n}],folders:[]})}
+    finally{applyingPair=false;field.readOnly=was;ed?.setEditable(!reading&&!readOnlyVault(),false)}
+   }
+ })
+ pairedSync=attachPairedSync({
+  ctx:{...base,apply:async review=>{
+   const titleField=$('#title'),wasReadOnly=titleField.readOnly
+   applyingPair=true
+   titleField.readOnly=true
+   ed?.setEditable(false,false)
+   try{await base.apply(review)}
+   finally{applyingPair=false;titleField.readOnly=wasReadOnly;ed?.setEditable(!reading&&!readOnlyVault(),false)}
+  }},
+  ackReady:{review:deltaReview,fresh:assertFresh},
+  enabled:manual=>isDesktopVault()&&!readOnlyVault()&&!pending()&&!saveError&&!ed?.view?.composing&&(manual||!$('#modal').open),
+  quick:true,
+ })
 }
 function aiPage(toggle=false,explicitSelection=false){
   showAI({registry,editor:()=>ed,current,reading:()=>reading,settings:(page='ai')=>settings(page),vaultId:()=>meta.localNamespace||meta.vaultId,
@@ -733,9 +814,9 @@ async function handleFiles(files){
       try{entries=await compactAssets(entries)}
       catch(e){toast('导入取消，未添加笔记：'+e.message,true);return}
       if(owner!==meta.vaultId)return toast('当前库已切换，未导入。',true)
-      for(const f of folders)if(!meta.folders.includes(f))meta.folders.push(f)
+      for(const f of folders)if(typeof f==="string"&&f&&!meta.folders.includes(f))meta.folders.push(f)
       if(data.has('appearance')&&appearance){Object.assign(meta.settings,appearance);applySettings();selected(ed)}
-      for(const n of entries)if(!n.trash&&!meta.folders.includes(n.folder))meta.folders.push(n.folder)
+      for(const n of entries)if(!n.trash&&typeof n.folder==="string"&&n.folder&&!meta.folders.includes(n.folder))meta.folders.push(n.folder)
       notes.push(...entries)
       const first=entries.find(n=>!n.trash)
       if(first)openNote(first.id,true,{changed:entries})
@@ -811,8 +892,8 @@ function dispatch(action,el){
     case 'forward':return back(future,past)
     case 'all':resetFilter();renderTree();return
     case 'stars':mode=mode==='stars'?'all':'stars';tagFilter.reset();renderTree();return
-    case 'new':return newNote()
-    case 'new-in':return newNote('',folder)
+    case 'new':return library.newNoteForm(activeFolder())
+    case 'new-in':return library.newNoteForm(folder)
     case 'open':return openNote(d.id)
     case 'close-tab':{
       const idx=meta.tabs.indexOf(d.id)
@@ -844,7 +925,7 @@ function dispatch(action,el){
     case 'restore':{
       const target=notes.find(x=>x.id===d.id&&x.trash)
       if(!target)return
-      if(!meta.folders.includes(target.folder))meta.folders.push(target.folder)
+      if(target.folder&&!meta.folders.includes(target.folder))meta.folders.push(target.folder)
       target.trash=false;delete target.deleted;save(target);openNote(target.id);toast('已恢复笔记');return
     }
     case 'versions':return versions()
@@ -1000,6 +1081,7 @@ async function init(){
   workspace=setupWorkspace(meta.localNamespace||meta.vaultId)
   setupDesktopFrame()
   setupStatusSync()
+  enablePairedSync()
   $('#modal').addEventListener('close',()=>{if(!$('#modal').open)templateTarget=null})
   editorTools=setupEditorTools({getEditor:()=>ed,getOrder:()=>meta.settings.toolbarOrder,getHidden:()=>meta.settings.toolbarHidden,
     getMore:()=>meta.settings.toolbarMore,saveMore:keys=>{if(keys)meta.settings.toolbarMore=keys;else delete meta.settings.toolbarMore;save()},

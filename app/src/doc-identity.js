@@ -118,7 +118,7 @@ export function normalizeNote(n,notes=[]){
 export function remapDocument(doc,idMap=new Map()){
  const result=structuredClone(doc)
  walk(result,n=>{
-  if(blocks.has(n.type)){n.attrs={...n.attrs};n.attrs.blockId=newBlockId()}
+  if(blocks.has(n.type)){n.attrs={...n.attrs};n.attrs.blockId=newBlockId();if(n.type==="image"||n.type==="attachment")n.attrs.attachmentUuid=n.attrs.blockId.slice(2)}
   for(const mark of n.marks||[])if(validMark(mark)&&idMap.has(mark.attrs.targetId))mark.attrs.targetId=idMap.get(mark.attrs.targetId)
  })
  return result
@@ -195,7 +195,7 @@ export function ensureBlockIds(tr,owners=new Map()){
    changes.push([pos,value]);ids.add(value)
   }else ids.add(id)
  })
- for(const [pos,id] of changes)tr.setNodeAttribute(pos,'blockId',id)
+ for(const [pos,id] of changes){tr.setNodeAttribute(pos,'blockId',id);const n=tr.doc.nodeAt(pos);if(n?.type.name==='image'||n?.type.name==='attachment')tr.setNodeAttribute(pos,'attachmentUuid',id.slice(2))}
  return tr
 }
 function retainedOwners(oldState,state,transactions){
@@ -245,7 +245,7 @@ function bindVisibleLinks(tr,getIndex){
 }
 export const Identity=Extension.create({
  name:'inkIdentity',
- addGlobalAttributes(){return [{types,attributes:{blockId:{default:null,rendered:false,keepOnSplit:false}}}]},
+ addGlobalAttributes(){return [{types,attributes:{blockId:{default:null,rendered:false,keepOnSplit:false}}},{types:['image','attachment'],attributes:{attachmentUuid:{default:null,rendered:false,keepOnSplit:false}}}]},
  addProseMirrorPlugins(){
   const editor=this.editor
   return [new Plugin({

@@ -1,0 +1,26 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+.ink-mobile .ink-mobile-sync-heading{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  margin:0 0 6px;padding:0;background:none;position:static;
+}
+.ink-mobile .ink-mobile-sync-heading h4{margin:0;}
+.ink-mobile-sync-state{
+  max-width:54%;font-size:.78em;font-weight:600;padding:3px 8px;border-radius:999px;
+  text-align:center;background:var(--field);color:var(--muted);border:1px solid var(--edge);
+}
+.ink-mobile-sync-state[data-active=true]{
+  background:var(--sync-accent-soft);color:var(--sync-accent);border-color:var(--sync-accent-border);
+}
+.ink-mobile .ink-mobile-sync-actions{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+}
+.ink-mobile .ink-mobile-sync-actions.ink-mobile-sync-triple>button:last-child{grid-column:1/-1;}
+.ink-mobile dialog.ink-settings #settings-content #sync-settings-panel .ink-mobile-sync-actions button{
+  width:100%;min-width:0;box-sizing:border-box;min-height:42px;line-height:1.2;
+  font-size:.88em;white-space:normal;border-radius:10px;padding:4px 5px;
+}
+.ink-mobile dialog.ink-settings #settings-content #sync-settings-panel .ink-mobile-sync-actions .ink-mobile-sync-recommended{
+  color:var(--sync-accent);background:var(--sync-accent-soft);border:1px solid var(--sync-accent-border);
+}
+.ink-mobile .ink-mobile-auto-sync [data-kind=error]{color:var(--danger)}
+.ink-mobile .ink-mobile-auto-sync .mobile-settings-service-actions:not([hidden]){margin-block-start:8px}
