@@ -3,7 +3,7 @@
   "javaNamespace": "io.github.congee55.inkstone.android",
   "versionName": "0.1.13",
   "versionCode": 14,
-  "status": "source-ready-apk-and-migration-test-pending",
+  "status": "signed-production",
   "updateMode": "separate-install-and-user-controlled-migration",
   "replacesLegacyPackage": false,
   "legacyApplicationId": "io.github.congee55.inkstone.android",
@@ -12,5 +12,15 @@
     "app/src/main/assets/index.html": "705bc242b5616beda4a127c60a9434503478de72fa971b7e19b194b29cf452c4",
     "app/src/main/jniLibs/arm64-v8a/libinkworker.so": "2bbea9a56782f70bbe5195f209e9686a1c0fef83a7a5b19281ccbf8b7d35e9c7",
     "app/src/main/jniLibs/x86_64/libinkworker.so": "7b77b83398827d7753d38517f6b7831ffc22ce0be5ad3429f0baecc70931160b"
+  },
+  "releaseTag": "android-v0.1.13",
+  "apk": {
+    "file": "Inkstone-Android-0.1.13.apk",
+    "sha256": "ff2a13ee7feed894006f0375a8657e867893a57e453f767a479e224d6ee3625f",
+    "size": 16783908
+  },
+  "migration": {
+    "verified": "Android 15 (API 35) x86_64 emulator, installed legacy and new production APKs, full ZIP import as a copy",
+    "physicalDeviceTested": false
   }
 }
