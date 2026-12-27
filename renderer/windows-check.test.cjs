@@ -27,5 +27,15 @@ async function failure(s,op,meta){
  assert.equal((await failure(a,'commit',{kind:'stale-position'})).roundStop37,undefined);
  assert.equal((await failure({userHold:true},'get',{kind:'temporary'})).roundStop37,undefined);
  assert.equal((await failure({},'backup',{kind:'sync-timeout'})).roundStop37,undefined);
+ const base={id:'synthetic',title:'text',folder:'',tags:[],created:1,updated:1,star:false,doc:{type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'keep'}]}]}};
+ const local=structuredClone(base);local.doc.content[0].attrs={blockId:'b-c3a20bf4cdf25f60'};
+ assert.equal(mod.generatedIDsOnly(local,base),true);assert.equal(mod.generatedIDsOnly(base,local),false);
+ const changed=(fn)=>{const n=structuredClone(local);fn(n);assert.equal(mod.generatedIDsOnly(n,base),false)};
+ changed(x=>x.doc.content[0].content[0].text='edited');changed(x=>x.doc.content[0].attrs.align='right');
+ changed(x=>x.doc.content[0].content[0].marks=[{type:'strong'}]);changed(x=>x.doc.content[0].attrs.blockId='b-journal-day-2026-12-27');
+ changed(x=>x.tags=['changed']);changed(x=>x.doc.content.push({type:'paragraph'}));changed(x=>x.updated++);
+ changed(x=>x.lineage35=[{id:'another'}]);changed(x=>x.doc.content[0].content.push({type:'attachment',attrs:{assetId:'file'}}));
+ const remoteID=structuredClone(local);remoteID.doc.content[0].attrs.blockId='b-0000000000000000';
+ assert.equal(mod.generatedIDsOnly(local,remoteID),false);assert.equal(mod.generatedIDsOnly(local,local),false);
  console.log('PASS: read stop and retry limits, 12/18, rate limit hint, uncertain writes, native busy, integrity, conflict, pause and backup isolation');
 })().catch(e=>{console.error(e);process.exitCode=1});

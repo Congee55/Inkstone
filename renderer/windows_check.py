@@ -33,6 +33,11 @@ def render(page,source):
   t=once(t,"set(count,items===null?'尚未核对':items+' 项待处理')","set(count,checking&&!items?'待处理数尚未确定':items===null?'尚未核对':items+' 项待处理')")
   t=once(t,"else if(checking)desc=['正在核对变更',at]","else if(checking)desc=[InkWinCheck.count(sess)||'正在核对变更',at]")
   t=once(t,"checking?'正在核对本地与远端…'","checking?(InkWinCheck.detail(sess)||'正在核对本地与远端…')")
+  # Anchor inside cf32's single verified non-deleted head branch. No remote
+  # write, no weakened hash comparison, no shortcuts for files or forks.
+  t=once(t,'if(raw!==best.hash)await applyLocal(s,k,best.n,best.files,local,best.h.rev,extras);', '''if(raw!==best.hash&&!row?.pending?.length&&!best.files.length&&!assets(now).size&&InkWinCheck.generatedIDsOnly(now,best.n)){
+      check(s,local);await remember(s,k,{...row,...extras,hash:raw,id:now.id,title:now.title,folder:now.folder,files:best.files})
+     }else if(raw!==best.hash)await applyLocal(s,k,best.n,best.files,local,best.h.rev,extras);''')
   changed.append((sha(old),sha(t)));return m[1]+t+'</script>'
  s=re.sub(r'(<script\b[^>]*>)(.*?)</script>',patch,s,flags=re.S)
  assert len(changed)==1
