@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/Congee55/Inkstone/releases/download/v0.2.24/Inkstone-0.2.24-Setup-x64.exe">下载 Windows 安装版</a>　·　<a href="#宣传片">观看宣传片</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#ai-智能体">AI 智能体</a>　·　<a href="#功能一览">功能一览</a>　·　<a href="#数据与隐私">数据与隐私</a></strong><br>
+  <strong><a href="https://github.com/Congee55/Inkstone/releases/download/v0.2.24/Inkstone-0.2.24-Setup-x64.exe">下载 Windows 安装版</a>　·　<a href="https://github.com/Congee55/Inkstone/releases/download/android-v0.1.13/Inkstone-Android-0.1.13.apk">下载 Android APK</a>　·　<a href="#宣传片">观看宣传片</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#ai-智能体">AI 智能体</a>　·　<a href="#功能一览">功能一览</a>　·　<a href="#数据与隐私">数据与隐私</a></strong><br>
   <sub>Windows 10 / 11 x64　·　离线可写　·　GPL-3.0</sub>
 </p>
 
@@ -42,7 +42,9 @@ https://github.com/user-attachments/assets/20c95714-b2c7-4ebf-b7ea-4547175e9c50
 2. 打开砚记，用一个空的本机笔记库开始试写。不需要账号，也不用先配置 AI。
 3. 想使用 AI 时，再配置模型并添加本轮要看的资料。
 
-本次发布包未签名，Windows 可能提示未知发布者。请从此仓库下载并核对 SHA-256。
+本次 Windows 发布包未签名，Windows 可能提示未知发布者。请从此仓库下载并核对 SHA-256。
+
+**Android 0.1.13（code 14）**：[下载已签 APK](https://github.com/Congee55/Inkstone/releases/download/android-v0.1.13/Inkstone-Android-0.1.13.apk) · [校验和与源码](https://github.com/Congee55/Inkstone/releases/tag/android-v0.1.13) · [旧版迁移指南](https://github.com/Congee55/Inkstone/blob/c88637fa87788040e203785f184f79ea53ff1bdb/android/MIGRATION.md)。可与旧 Android 版并存。请保留旧应用，先做完整 ZIP 备份，只在新版导入一次；不要将副本直接同步回旧远端。
 
 <details>
 <summary>在 Windows 上从源码构建</summary>
