@@ -1,0 +1,9 @@
+{
+  "status": "reviewed-native-inputs-not-a-signed-APK",
+  "signedOriginalTag": "android-v0.1.13",
+  "generatedInputs": {
+    "app/src/main/assets/index.html": "705bc242b5616beda4a127c60a9434503478de72fa971b7e19b194b29cf452c4",
+    "app/src/main/jniLibs/arm64-v8a/libinkworker.so": "0806fb3ead1c29ecc11acfe36a1d0a2af9be971ab26744b6971f7377b112c43d",
+    "app/src/main/jniLibs/x86_64/libinkworker.so": "1ac0cab3338da11498b22274138f536687355c479deda327c3acb2736ea350cc"
+  }
+}

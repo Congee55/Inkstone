@@ -76,12 +76,17 @@ func (d *davSlots) forgetVerifiedReceipt(k string, n uint64, data []byte) {
 func (d *davSlots) setOwner(ctx context.Context, claim, nonce string) error {
 	r, e := d.w.request(ctx, "PUT", claim+"/owner", false, strings.NewReader(nonce), int64(len(nonce)), map[string]string{"If-None-Match": "*"})
 	if e != nil {
-		return e
+		if ctx.Err() != nil || !c.ReadLost38(e) {
+			return e
+		}
+	} else {
+		r.Body.Close()
+		if r.StatusCode != 201 {
+			return ErrDAVClaim
+		}
 	}
-	r.Body.Close()
-	if r.StatusCode != 201 {
-		return ErrDAVClaim
-	}
+	// Fresh read of the unique receipt nonce after confirmed exclusive MKCOL.
+	// Never infer ownership from an empty collection, timeout or timestamp.
 	got, e := d.read(ctx, claim+"/owner")
 	if e != nil {
 		return e

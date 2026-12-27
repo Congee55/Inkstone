@@ -133,8 +133,13 @@ func bindInkstoneSync(app syncNativeBinder, appRoot string) (func(), error) {
 				reply.Unified = result
 			} else {
 				native := unified.Run(ctx, filepath.Join(appRoot, "unified-sync"), u)
+				if needsWriteHold38(observed, native) {
+					hold := unified.Request{Local: observed.Local, Op: "persistent-pause", Confirm: true}
+					v, handled, _ := resume.scopeFor(&hold)
+					native.Paused = handled && v.Paused && v.Error == ""
+				}
 				resume.observe(observed, native)
- planGrant30.observe(observed,&native,backupTicket30)
+				planGrant30.observe(observed, &native, backupTicket30)
 				reply.Unified = native
 			}
 		case "delta-check", "delta-prepare", "delta-push", "delta-pull", "delta-ready", "delta-ack", "delta-log":

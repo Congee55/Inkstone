@@ -57,6 +57,9 @@ with tempfile.TemporaryDirectory(prefix='inkstone-render-') as tmp:
  from windows_check import render as render_check
  render_check(work/W,d/'windows-check.js')
  require(digest(work/W)=='7a69252c5a5b1f7857d0c15f40ee92183e59edee0a90b423ccea51790da0ccd6','desktop check product mismatch')
+ from windows_write import render as write38
+ write38(work/W,d/'windows-write.js')
+ require(digest(work/W)=='a61bb1785e748ece4ddda8f852fded5448c8762e9b012e26c45722140aba77a2','write audit product mismatch')
  cp(work/W,repo/'app/dist/index.html');cp(base/'windows/dist/npm-bundled.json',repo/'app/dist/npm-bundled.json')
  if args.mobile_out:cp(work/A,args.mobile_out)
 

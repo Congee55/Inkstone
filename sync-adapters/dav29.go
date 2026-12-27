@@ -9,6 +9,7 @@ import (
 	"fmt"
 	c "inkstone/synccore"
 	"io"
+	"net/http"
 	"os"
 	"sync"
 
@@ -327,16 +328,37 @@ func (s *davSlots) Put(ctx context.Context, k string, r io.Reader, size int64, e
 		return z, e
 	}
 	}
- rep, e := s.w.request(ctx, "PUT", tmp, false, bytes.NewReader(data), size, map[string]string{"If-None-Match": "*"})
-	if e != nil {
-		return z, e
+	putTemp := func() (*http.Response, error) {
+		return s.w.request(ctx, "PUT", tmp, false, bytes.NewReader(data), size, map[string]string{"If-None-Match":"*"})
 	}
-	rep.Body.Close()
-	if rep.StatusCode != 201 {
-		return z, davStatus("PUT", rep.StatusCode)
+	rep, e := putTemp()
+	if guard := repairable36(ctx, k, expected); e == nil && (rep.StatusCode == 404 || rep.StatusCode == 409) && n == 0 && guard != nil {
+		rep.Body.Close()
+		if e = guard(ctx); e != nil {
+			return z, e
+		}
+		if e = s.w.ensureParents(ctx, tmp); e != nil {
+			return z, e
+		}
+		if e = guard(ctx); e != nil {
+			return z, e
+		}
+		rep, e = putTemp()
+	}
+	// A lost reply to this random, create-only staging PUT need not strand the
+	// round. The GET below proves the exact bytes. Never re-send an uncertain PUT.
+	if e != nil {
+		if ctx.Err() != nil || !c.ReadLost38(e) {
+			return z, e
+		}
+	} else {
+		rep.Body.Close()
+		if rep.StatusCode != 201 {
+			return z, davStatus("PUT", rep.StatusCode)
+		}
 	}
 	// Delete only our one random temporary key. It is never authoritative and never a note.
-	keepStage := false
+	keepStage := e != nil
 	defer func() {
 		if keepStage {
 			return
@@ -355,6 +377,7 @@ func (s *davSlots) Put(ctx context.Context, k string, r io.Reader, size int64, e
 	if !bytes.Equal(data, back) {
 		return z, c.ErrIntegrity
 	}
+	keepStage = false
 	// Allocate exactly one writer for this generation. A known prior owner, even after a crash,
 	// is never taken over by a timeout. This also blocks stale list reads from replacing data.
 	reserved := dir + "/r-" + genName(n + 1)[2:]

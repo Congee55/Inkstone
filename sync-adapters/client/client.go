@@ -81,13 +81,14 @@ type Body struct {
 	Files       []File
 }
 type Reply struct {
- IndexPending35 bool `json:",omitempty"`
- VaultFound33 string `json:",omitempty"`
- PairAddresses32 []string `json:",omitempty"`
- JoinIndex32 []IndexRow32 `json:",omitempty"`
- Peer32 *PeerInfo32 `json:",omitempty"`
- RetryAfterMs32 int64 `json:",omitempty"`
- FastUnchanged32, CapabilityCached32 bool `json:",omitempty"`
+	WritePhase38                                    string                  `json:",omitempty"`
+	IndexPending35                                  bool                    `json:",omitempty"`
+	VaultFound33                                    string                  `json:",omitempty"`
+	PairAddresses32                                 []string                `json:",omitempty"`
+	JoinIndex32                                     []IndexRow32            `json:",omitempty"`
+	Peer32                                          *PeerInfo32             `json:",omitempty"`
+	RetryAfterMs32                                  int64                   `json:",omitempty"`
+	FastUnchanged32, CapabilityCached32             bool                    `json:",omitempty"`
 	Deferred30                                      string                  `json:",omitempty"`
 	RateLimited                                     bool                    `json:",omitempty"`
 	Backup30                                        *Backup30Info           `json:",omitempty"`
@@ -217,7 +218,8 @@ func Run(ctx context.Context, root string, q Request) Reply {
 			code, msg = fixed, hint
 		}
 	}
-	return Reply{RetryAfterMs32:a.RetryAfter32(err).Milliseconds(),RateLimited: errors.Is(err, a.ErrStoreLimit), Error: msg, Diagnostic: code, ErrorKind: failureKind(err), PreviewSafe: previewSafe(q, err)}
+	phase, code := writeDiagnostic38(q, r, err, code)
+	return Reply{WritePhase38: phase, RetryAfterMs32: a.RetryAfter32(err).Milliseconds(), RateLimited: errors.Is(err, a.ErrStoreLimit), Error: msg, Diagnostic: code, ErrorKind: failureKind(err), PreviewSafe: previewSafe(q, err)}
 }
 func failureKind(err error) string {
 	if err == nil {

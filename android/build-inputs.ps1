@@ -12,7 +12,8 @@ $argsPy=@('-X','utf8',(Join-Path $root 'renderer\rebuild.py'),'--legacy-source',
 if($Offline){$argsPy+='--offline'}
 & python @argsPy
 if($LASTEXITCODE -ne 0){throw 'Renderer build failed'}
-$meta=Get-Content -LiteralPath (Join-Path $PSScriptRoot 'version.json') -Encoding UTF8 -Raw|ConvertFrom-Json
+Write-Output 'Verifying native inputs from this checkout, not reproducing the previously signed APK (tag android-v0.1.13).'
+$meta=Get-Content -LiteralPath (Join-Path $PSScriptRoot 'source-inputs38.json') -Encoding UTF8 -Raw|ConvertFrom-Json
 $restore=@{};foreach($k in @('GOOS','GOARCH','CGO_ENABLED','CC','GOPROXY')){$restore[$k]=[Environment]::GetEnvironmentVariable($k,'Process')}
 Push-Location -LiteralPath (Join-Path $root 'sync-adapters')
 try{
@@ -29,4 +30,3 @@ foreach($v in $meta.generatedInputs.PSObject.Properties){
  if((Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash -ine $v.Value){throw ('Generated file differs from reviewed hash: '+$v.Name)}
  Write-Output ($v.Name+' '+$v.Value)
 }
-

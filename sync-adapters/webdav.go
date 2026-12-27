@@ -138,8 +138,22 @@ func davStatus(method string, s int) error {
 	case http.StatusPreconditionFailed:
 		return core.ErrPrecondition
 	}
-	return fmt.Errorf("WebDAV %s returned HTTP %d", method, s)
+	return &DAVStatus38{Code: s, Method: method}
 }
+
+type DAVStatus38 struct {
+	Code   int
+	Method string
+}
+
+func (s *DAVStatus38) Error() string {
+	return fmt.Sprintf("WebDAV %s returned HTTP %d", s.Method, s.Code)
+}
+// Only gateway failures on a read may request one fresh verification read.
+func (s *DAVStatus38) RetryReceiptRead38() bool {
+	return s.Method == "GET" && (s.Code == 502 || s.Code == 504)
+}
+
 func strongETag(s string) string {
 	if len(s) < 2 || s[0] != '"' || s[len(s)-1] != '"' {
 		return ""

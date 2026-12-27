@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"sort"
 	"sync"
+	"time"
 )
 
 // Commit publishes one revision. Immutable objects are verified remotely before
@@ -21,7 +22,13 @@ func (e *Engine) Commit(ctx context.Context, previous *Snapshot, r Revision, con
 func (e *Engine) CommitExpected32(ctx context.Context, previous *Snapshot, r Revision, confirmDelete bool, src Source, strict bool) error {
 	return e.CommitObserved33(ctx, previous, r, confirmDelete, src, strict, nil)
 }
-func (e *Engine) CommitObserved33(ctx context.Context, previous *Snapshot, r Revision, confirmDelete bool, src Source, strict bool, observed **Snapshot) error {
+func (e *Engine) CommitObserved33(ctx context.Context, previous *Snapshot, r Revision, confirmDelete bool, src Source, strict bool, observed **Snapshot) (retErr error) {
+	phase := "check"
+	defer func() {
+		if retErr != nil {
+			retErr = &WritePhase38{phase, retErr}
+		}
+	}()
 	if e.readOnly {
 		return ErrUnconfirmed
 	}
@@ -94,11 +101,13 @@ func (e *Engine) CommitObserved33(ctx context.Context, previous *Snapshot, r Rev
 	} else if tag == "" {
 		return fmt.Errorf("%w: device manifest validator unavailable", ErrUnsupported)
 	}
+	phase = "body"
 	if r.Snapshot != nil {
 		if err = e.verifiedUpload(ctx, *r.Snapshot, src); err != nil {
 			return err
 		}
 	}
+	phase = "originals"
 	if e.BoundedReads32() {
 		// Fresh, bound-checked reads before the manifest CAS; do not share arbitrary
 		// source readers across workers, or retry writes after unknown outcomes.
@@ -136,12 +145,22 @@ func (e *Engine) CommitObserved33(ctx context.Context, previous *Snapshot, r Rev
 	if len(data) > maxMetadata {
 		return fmt.Errorf("%w: manifest exceeds safe limit", ErrUnsupported)
 	}
+	phase = "check"
 	if err = e.requireVault(ctx); err != nil {
 		return err
 	} // An old-target retirement arriving during a long upload must win before publication.
+	phase = "manifest"
 	written36, putErr := e.backend.Put(ctx, deviceKey(e.device), bytes.NewReader(data), int64(len(data)), &tag)
 	back, verifiedTag35, getErr := e.readSmall(ctx, deviceKey(e.device))
+	if getErr != nil && ReadLost38(getErr) && ctx.Err() == nil && (putErr == nil || ReadLost38(putErr)) {
+		// Do not retransmit CAS. One bounded fresh GET only; require identical bytes
+		// and a freshly verified non-retired vault before returning success.
+		rx, done := context.WithTimeout(ctx, 4*time.Second)
+		back, verifiedTag35, getErr = e.readSmall(rx, deviceKey(e.device))
+		done()
+	}
 	if getErr == nil && bytes.Equal(back, data) {
+		phase = "confirm"
 		// There is no multi-key transaction between the global identity record and
 		// a device's own manifest. If retirement overlaps its in-flight PUT, report
 		// the old location as retired instead of acknowledging the editor's edit as

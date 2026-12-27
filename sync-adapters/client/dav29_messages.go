@@ -15,7 +15,21 @@ func davDiagnostic(e error) (string, string) {
 	var cert *tls.CertificateVerificationError
 	var name x509.HostnameError
 	var nt net.Error
+	var hs *a.DAVStatus38
 	switch {
+	case errors.As(e, &hs):
+		switch hs.Code {
+		case 409:
+			return "DAV_PARENT", "请求与远端资源状态冲突（409）。"
+		case 507:
+			return "DAV_SPACE", "远端存储空间不足（507）。"
+		case 423:
+			return "DAV_LOCKED", "远端资源正在被锁定（423）。"
+		case 502, 504:
+			return "DAV_GATEWAY", "WebDAV 网关暂时不可用。"
+		case 405, 501:
+			return "DAV_METHOD", "服务不支持本次所需的 WebDAV 操作。"
+		}
 	case errors.Is(e, a.ErrDAVFile):
 		return "DAV_FILE", "这里需要独立文件夹地址，不是 .json 快照或备份文件。原有文件未改动。"
 	case errors.Is(e, a.ErrDAVRoot):
