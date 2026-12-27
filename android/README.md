@@ -1,5 +1,7 @@
 # 砚记 Android：新的独立应用
 
+[Windows / Android 统一下载页](https://github.com/Congee55/Inkstone/releases/tag/v0.2.24)提供原签名 0.1.13 APK、该 APK 对应的源码和校验和。历史构建仍固定在 `android-v0.1.13`；此次 Windows 修复没有重新构建 Android。
+
 发行版本 **0.1.13 / versionCode 14**，正式应用 ID **`io.github.congee55.inkstone`**。旧正式应用 `io.github.congee55.inkstone.android` 可保留并与它共存；安装新包不会覆盖、自动接管或删除旧笔记。Java 源码的 namespace 沿用历史名称，与安装包 ID 不同是有意设计。正式发行标签为 `android-v0.1.13`，APK 与公开的签名指纹、SHA-256 对应。已在 Android 15 隔离模拟器通过旧正式版 → 新正式版的完整 ZIP 副本迁移与回退检查；没有测试真机或真实账户。Windows 发布线不变。
 
 ## 从可编辑源重建

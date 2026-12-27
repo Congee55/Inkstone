@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/Congee55/Inkstone/releases/download/v0.2.24/Inkstone-0.2.24-Setup-x64.exe">下载 Windows 安装版</a>　·　<a href="https://github.com/Congee55/Inkstone/releases/download/android-v0.1.13/Inkstone-Android-0.1.13.apk">下载 Android APK</a>　·　<a href="#宣传片">观看宣传片</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#ai-智能体">AI 智能体</a>　·　<a href="#功能一览">功能一览</a>　·　<a href="#数据与隐私">数据与隐私</a></strong><br>
+  <strong><a href="https://github.com/Congee55/Inkstone/releases/download/v0.2.24/Inkstone-0.2.24-Setup-x64.exe">下载 Windows 安装版</a>　·　<a href="https://github.com/Congee55/Inkstone/releases/download/v0.2.24/Inkstone-Android-0.1.13.apk">下载 Android APK</a>　·　<a href="#宣传片">观看宣传片</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#ai-智能体">AI 智能体</a>　·　<a href="#功能一览">功能一览</a>　·　<a href="#数据与隐私">数据与隐私</a></strong><br>
   <sub>Windows 10 / 11 x64　·　离线可写　·　GPL-3.0</sub>
 </p>
 
@@ -30,6 +30,10 @@ https://github.com/user-attachments/assets/20c95714-b2c7-4ebf-b7ea-4547175e9c50
 
 ## Windows 0.2.24
 
+**同版本修订：旧同步自动接管。** 已在用 0.2.24 的 Windows 用户不会收到同版本更新提醒。请先做本地备份，在所有 Windows 会话中退出砚记（包括托盘），手动覆盖安装上方 EXE；不用卸载，也不用回到旧版关开关。便携版解压到新文件夹再启动，不覆盖正在运行的程序。
+
+打开 **设置 → 同步与备份 → 多端同步**。旧版定时及启动同步在新引擎运行前停止，加密设置留存在本机；不会清空笔记、旧凭据或已授权的新版连接。已有新版连接仍按原先的恢复、暂停和确认设置运行。如果从未连接新版，**未连接不等于丢失数据**：先核对本机内容，再加入其他设备已有的新版库，或在独立的新位置创建。旧增量清单不是新版库，不会被直接导入或覆盖。接管若遇磁盘或权限错误，可在本页重试；本机备份与同步分开。
+
 同一篇笔记只因尾部的无格式空白或内部块标识不同，不再反复产生冲突副本。原文、附件和真正的格式差异仍保留。已有副本不会自动删除。[完整更新记录](CHANGELOG.md)。
 
 如果正在使用 0.2.23，开启更新检查后可收到新版提醒，但旧程序不能验证应用内下载和安装。**请先备份**，退出旧版后手动运行本页的安装程序；便携版解压到新目录并保留旧目录。不要卸载、清理配置，或将以前的独立验收版当作正式升级包。此前已关闭自动检查的用户不会被强制开启。
@@ -44,7 +48,7 @@ https://github.com/user-attachments/assets/20c95714-b2c7-4ebf-b7ea-4547175e9c50
 
 本次 Windows 发布包未签名，Windows 可能提示未知发布者。请从此仓库下载并核对 SHA-256。
 
-**Android 0.1.13（code 14）**：[下载已签 APK](https://github.com/Congee55/Inkstone/releases/download/android-v0.1.13/Inkstone-Android-0.1.13.apk) · [校验和与源码](https://github.com/Congee55/Inkstone/releases/tag/android-v0.1.13) · [旧版迁移指南](https://github.com/Congee55/Inkstone/blob/c88637fa87788040e203785f184f79ea53ff1bdb/android/MIGRATION.md)。可与旧 Android 版并存。请保留旧应用，先做完整 ZIP 备份，只在新版导入一次；不要将副本直接同步回旧远端。
+**Android 0.1.13（code 14）**：[下载已签 APK](https://github.com/Congee55/Inkstone/releases/download/v0.2.24/Inkstone-Android-0.1.13.apk) · [校验和与源码](https://github.com/Congee55/Inkstone/releases/tag/v0.2.24) · [旧版迁移指南](https://github.com/Congee55/Inkstone/blob/c88637fa87788040e203785f184f79ea53ff1bdb/android/MIGRATION.md)。可与旧 Android 版并存。请保留旧应用，先做完整 ZIP 备份，只在新版导入一次；不要将副本直接同步回旧远端。
 
 <details>
 <summary>在 Windows 上从源码构建</summary>

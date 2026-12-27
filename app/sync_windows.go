@@ -44,7 +44,19 @@ func bindInkstoneSync(app syncNativeBinder, appRoot string) (func(), error) {
 		}
 	}()
 	gate := &syncGate{}
-	schedule := openSyncSchedule(appRoot, profiles, syncV2Store.Load, gate, client)
+	// The app mutex is held before binding. Retire BEFORE any startup callback.
+	// Keep only a meter for legacy manual transfers; never open a runnable policy.
+	schedule := &syncSchedule{}
+	takeover := &syncTakeover{dir: appRoot}
+	takeover.retry()
+	if err := app.Bind("inkSyncTakeover", func(retry bool) takeoverState {
+		if retry {
+			return takeover.retry()
+		}
+		return takeover.check()
+	}); err != nil {
+		return nil, err
+	}
 	var pending sync.Mutex
 	var job *inkSyncJob
 	cloud := cloudSession{dir: filepath.Join(appRoot, "unified-cloud-grants-v1")}
@@ -65,7 +77,7 @@ func bindInkstoneSync(app syncNativeBinder, appRoot string) (func(), error) {
 	}); err != nil {
 		return nil, err
 	}
-	run := func(ctx context.Context, q inkSyncRequest, generation uint64) (reply inkSyncReply) {
+	run := func(ctx context.Context, q inkSyncRequest) (reply inkSyncReply) {
 		switch q.Action {
 		case "delta-check", "delta-prepare", "delta-push", "delta-pull", "delta-ready", "pair-pull", "pair-ready", "pull", "check":
 			var finish func()
@@ -80,8 +92,8 @@ func bindInkstoneSync(app syncNativeBinder, appRoot string) (func(), error) {
 				return inkSyncReply{Error: "无效的同步请求。"}
 			}
 			if u.Op=="backup-plan30-state"||u.Op=="backup-plan30-stop"{if r,ok:=planGrant30.handle(ctx,u);ok{reply.Unified=r;break}}
-   if schedule.current().Enabled && u.Op != "persistent-state" && u.Op != "persistent-stop" && u.Op != "persistent-pause" && u.Op != "persistent-unpause" && u.Op != "resume-close" {
-				return inkSyncReply{Error: "请先关闭旧版定期同步。"}
+			if takeover.check().Pending && u.Op != "persistent-state" && u.Op != "persistent-stop" && u.Op != "persistent-pause" && u.Op != "persistent-unpause" && u.Op != "resume-close" {
+				return inkSyncReply{Error: errTakeover.Error()}
 			}
 			if r,ok:=planGrant30.handle(ctx,u);ok{reply.Unified=r;break}
    requested30:=u;defer func(){if out,ok:=reply.Unified.(unified.Reply);ok{planGrant30.invalidate(requested30,out.Error=="")}}()
@@ -135,12 +147,8 @@ func bindInkstoneSync(app syncNativeBinder, appRoot string) (func(), error) {
 			reply, err = profiles.manage(q)
 		case "git-log", "git-read":
 			reply, err = runInkGit(appRoot, q)
-		case "pair-pull", "pair-ready", "pair-ack":
-			reply, err = schedule.pairStep(ctx, delta, q)
-		case "schedule-enable":
-			err = schedule.configureAt(ctx, q, time.Now(), generation)
-		case "schedule-run":
-			err = schedule.tick(ctx, time.Now(), true, q.Lease)
+		case "pair-pull", "pair-ready", "pair-ack", "schedule-enable", "schedule-run":
+			return inkSyncReply{Error: "旧版自动同步已停用，请使用「多端同步」。"}
 		default:
 			return inkSyncReply{Error: "不支持此同步操作。"}
 		}
@@ -162,10 +170,8 @@ func bindInkstoneSync(app syncNativeBinder, appRoot string) (func(), error) {
 	if err := app.Bind("inkSyncRelease", gate.release); err != nil {
 		return nil, err
 	}
-	vaultReady := make(chan struct{})
-	var readyOnce sync.Once
 	if err := app.Bind("inkSyncVaultReady", func() bool {
-		readyOnce.Do(func() { close(vaultReady) })
+		// Compatibility notification only. Never start the retired sync engine.
 		return true
 	}); err != nil {
 		return nil, err
@@ -182,8 +188,8 @@ func bindInkstoneSync(app syncNativeBinder, appRoot string) (func(), error) {
 	// Off must be available independently of the transfer lock. Return a
 	// normal structured reply so WebView2 does not lose the native error text.
 	if err := app.Bind("inkSyncScheduleOff", func() inkSyncReply {
-		if e := schedule.disable(); e != nil {
-			return inkSyncReply{Error: syncUserError(e)}
+		if takeover.retry().Pending {
+			return inkSyncReply{Error: errTakeover.Error()}
 		}
 		return inkSyncReply{OK: true}
 	}); err != nil {
@@ -233,10 +239,10 @@ func bindInkstoneSync(app syncNativeBinder, appRoot string) (func(), error) {
 		ctx, cancel := context.WithTimeout(root, timeout)
 		item := &inkSyncJob{id: hex.EncodeToString(nonce[:]), started: time.Now(), cancel: cancel}
 		job = item
-		generation := schedule.generationNow()
+
 		go func() {
 			defer cancel()
-			r := run(ctx, q, generation)
+			r := run(ctx, q)
 			leave()
 			pending.Lock()
 			defer pending.Unlock()
@@ -337,16 +343,6 @@ func bindInkstoneSync(app syncNativeBinder, appRoot string) (func(), error) {
  Object.defineProperty(launch,'profiles',{value:true});
  Object.defineProperty(window,'inkSync',{get:()=>typeof window.inkSyncStart==='function'&&typeof window.inkSyncPoll==='function'?launch:undefined,configurable:false});
 })();`)
-	exited := make(chan struct{})
-	go func() {
-		defer close(exited)
-		select {
-		case <-root.Done():
-			return
-		case <-vaultReady:
-			schedule.loop(root, time.Second, time.Now)
-		}
-	}()
 	bound = true
-	return func() { stop(); <-exited; unified.ClosePairing() }, nil
+	return func() { stop(); unified.ClosePairing() }, nil
 }

@@ -51,6 +51,9 @@ with tempfile.TemporaryDirectory(prefix='inkstone-render-') as tmp:
  expected={W:'caaf26b5e25e784f80b6e11dad16df7dc4ac0c1ff38a7bd6f23d7949de02df1a',A:'705bc242b5616beda4a127c60a9434503478de72fa971b7e19b194b29cf452c4',U:'c382fe160bc60b41b24f75123af1346891617c5e9a892b326b30c6a69ea86f71'}
  for n,h in expected.items():require(digest(work/n)==h,'final product mismatch: '+n);print(h,n,flush=True)
  # Final outputs appear only after both source trees, both endpoints and their embedded CSP were generated.
+ from windows_takeover import render
+ render(work/W,d/'windows-takeover.js')
+ require(digest(work/W)=='2564ccab16f11cf0a220dca99c701b9e95183689f39bc2c7aaf7b6cc09267801','Windows hotfix product mismatch')
  cp(work/W,repo/'app/dist/index.html');cp(base/'windows/dist/npm-bundled.json',repo/'app/dist/npm-bundled.json')
  if args.mobile_out:cp(work/A,args.mobile_out)
 
