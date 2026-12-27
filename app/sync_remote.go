@@ -70,6 +70,7 @@ type inkSyncCommit struct {
 }
 
 type inkSyncReply struct {
+	ErrorKind   string           `json:"errorKind,omitempty"`
 	Unified     any              `json:"unified,omitempty"`
 	Delta       *deltaReport     `json:"delta,omitempty"`
 	OK          bool             `json:"ok"`
