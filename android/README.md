@@ -1,8 +1,8 @@
 # 砚记 Android：新的独立应用
 
-[Windows / Android 统一下载页](https://github.com/Congee55/Inkstone/releases/tag/v0.2.24)提供原签名 0.1.13 APK、该 APK 对应的源码和校验和。历史构建仍固定在 `android-v0.1.13`；此修订改变了共享同步核心，未更换已签发 APK。要复现该 APK 的工作程序与签名构建输入，请从该历史标签构建；本提交生成的是新候选工作程序，不能当作已发布 APK 的来源。
+**Android 0.1.14（code 15）**：[下载原签名 APK](https://github.com/Congee55/Inkstone/releases/download/v0.2.24/Inkstone-Android-0.1.14.apk) · [SHA-256](https://github.com/Congee55/Inkstone/releases/download/v0.2.24/Inkstone-Android-0.1.14-SHA256SUMS.txt) · [对应源码](https://github.com/Congee55/Inkstone/releases/download/v0.2.24/Inkstone-Android-0.1.14-Source.zip)。0.1.13 用户可直接覆盖安装，**不要卸载**。更早的独立包名请按[迁移指南](android/MIGRATION.md)备份导入。
 
-发行版本 **0.1.13 / versionCode 14**，正式应用 ID **`io.github.congee55.inkstone`**。旧正式应用 `io.github.congee55.inkstone.android` 可保留并与它共存；安装新包不会覆盖、自动接管或删除旧笔记。Java 源码的 namespace 沿用历史名称，与安装包 ID 不同是有意设计。正式发行标签为 `android-v0.1.13`，APK 与公开的签名指纹、SHA-256 对应。已在 Android 15 隔离模拟器通过旧正式版 → 新正式版的完整 ZIP 副本迁移与回退检查；没有测试真机或真实账户。Windows 发布线不变。
+正式应用 ID 为 `io.github.congee55.inkstone`；0.1.13 / 0.1.14 使用同一发布证书。0.1.14 的应用构建源码是 [ddadf83cd4b7](https://github.com/Congee55/Inkstone/tree/ddadf83cd4b73f4bfb5b45baf3ebc584e67ce0e8)，签名 APK SHA-256 为 `c81d1331762aecaf6cedffcabc2729ff6005f1c6d347d28e7d2fa168acb479e4`。[历史版本 android-v0.1.13](https://github.com/Congee55/Inkstone/releases/tag/android-v0.1.13) 保留，不代表 0.1.14 的源码。
 
 ## 从可编辑源重建
 
