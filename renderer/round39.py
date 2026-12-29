@@ -27,6 +27,7 @@ def render(page,mobile):
   one('const proof=!forks32','const proof=!held39&&!forks32')
   one("const reviewedForks=!!(forks32","const reviewedForks=!held39&&!!(forks32")
   one("set(pillLabel,saving?","set(pillLabel,held39?'已暂停':saving?")
+  one("else if(s?.queued32)desc='本机已保存 · '+s.queued32+' 项等待推送';","else if(s?.queued32)desc='本机已保存，等待后台核对并推送。';")
   one("set(status,desc);status.title","if(held39)desc='自动同步已暂停';set(status,desc);status.title")
   one("set(emptyCopy,saving?","set(emptyCopy,held39?'同步已暂停；尚未核实的项目将在继续后核对。':saving?")
   one("hide(empty,!!items&&!saving","hide(empty,!held39&&!!items&&!saving")
