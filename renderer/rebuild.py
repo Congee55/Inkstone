@@ -60,6 +60,9 @@ with tempfile.TemporaryDirectory(prefix='inkstone-render-') as tmp:
  from windows_write import render as write38
  write38(work/W,d/'windows-write.js')
  require(digest(work/W)=='a61bb1785e748ece4ddda8f852fded5448c8762e9b012e26c45722140aba77a2','write audit product mismatch')
+ from round39 import render as apply39
+ for path,m,h in [(W,False,'cd04963d8144e02d4ed66f6e08b96c38af796c84ff6514339fdf7ec1dd496aee'),(A,True,'f84466208f89d36b28d7c1305e11d4760a58a36eefcd3f89c10ff517ca8482aa')]:
+  apply39(work/path,m);require(digest(work/path)==h,'shared round39 product mismatch: '+path)
  cp(work/W,repo/'app/dist/index.html');cp(base/'windows/dist/npm-bundled.json',repo/'app/dist/npm-bundled.json')
  if args.mobile_out:cp(work/A,args.mobile_out)
 

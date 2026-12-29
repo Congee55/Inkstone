@@ -1,0 +1,23 @@
+/* Use the same per-library width on the sheet and a proportional illustration in settings.
+   Gutter shrinks with the chosen width on narrow viewports rather than pinning every step to 600px+. */
+#paper article,body.cp-open #app #paper article,
+.ink-mobile #app.ink-navigation-v2 #paper article{
+ width:min(var(--paper-width),calc(100% - var(--ink-gutters39,64px)))!important;
+ max-width:100%;margin-inline:auto;box-sizing:border-box
+}
+@media(max-width:650px){
+ #paper article,body.cp-open #app #paper article,.ink-mobile #app.ink-navigation-v2 #paper article{
+  width:min(var(--paper-width),calc(100% - var(--ink-narrow-gutters39,38px)))!important;
+  margin-inline:auto!important
+ }
+}
+#settings-content .ink-pref-sample .ink-style-preview{
+ width:var(--ink-width-preview39,78%);max-width:100%;min-width:min(13em,100%);box-sizing:border-box;margin-inline:auto;
+ overflow-wrap:anywhere
+}
+/* Only top-level prose siblings. No enlarged gaps in table cells, lists or quotes.
+   Keep the original two-edge contract; normal block layout collapses adjacent margins. */
+#editor .ProseMirror>p+p,#editor.ProseMirror>p+p,#editor .fold-content>p+p,
+#settings-content .ink-pref-sample .ink-style-preview>p+p{margin-block-start:var(--ink-paragraph-gap,.61em)}
+#editor .ProseMirror>p:has(+p),#editor.ProseMirror>p:has(+p),#editor .fold-content>p:has(+p),
+#settings-content .ink-pref-sample .ink-style-preview>p:has(+p){margin-block-end:var(--ink-paragraph-gap,.61em)}

@@ -143,7 +143,7 @@ func (s *winResumeStore) scopeFor(q *u.Request) (r u.Reply, handled, folderAppro
 	known := control33(q.Op) || q.Op == "persistent-pause" || q.Op == "persistent-unpause" || q.Op == "persistent-state" || q.Op == "persistent-start" || q.Op == "persistent-stop" || q.Op == "resume-on-open" || q.Op == "resume-close"
 	if resumeLocalRE.MatchString(q.Local) {
 		switch q.Op {
-		case "index-preview32", "pair-start", "hint-stage", "scan", "read", "get", "has", "put", "put-batch", "background-start", "background-queue", "commit", "watch", "join", "create", "resume-on-open", "persistent-start":
+		case "index-flush35", "index-preview32", "pair-start", "hint-stage", "scan", "read", "get", "has", "put", "put-batch", "background-start", "background-queue", "commit", "watch", "join", "create", "resume-on-open", "persistent-start":
 			s.mu.Lock()
 			hold := s.held(q.Local)
 			s.mu.Unlock()
@@ -290,7 +290,7 @@ func (s *winResumeStore) scopeFor(q *u.Request) (r u.Reply, handled, folderAppro
 		return refuse()
 	}
 	switch q.Op {
-	case "index-preview32", "pair-start", "join", "hint-stage", "scan", "read", "get", "put", "has", "commit", "watch":
+	case "index-flush35", "index-preview32", "pair-start", "join", "hint-stage", "scan", "read", "get", "put", "put-batch", "has", "commit", "watch":
 	default:
 		return refuse()
 	}

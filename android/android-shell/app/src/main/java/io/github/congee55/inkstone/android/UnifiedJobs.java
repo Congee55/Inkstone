@@ -76,7 +76,7 @@ public final class UnifiedJobs extends JobService {
     }
     private static String resumeHandle="",resumeSlot="",resumeGeneration="",resumedJob="";
     private static void forgetResume(){resumeHandle="";resumeSlot="";resumeGeneration="";}
-    private static boolean resumeOp(String op){return Arrays.asList("index-flush35","index-preview32","join","hint-stage","scan","read","get","put","has","commit","watch","background-start","background-stop","background-status","background-queue","background-invalidate").contains(op);}
+    private static boolean resumeOp(String op){return Arrays.asList("index-flush35","index-preview32","join","hint-stage","scan","read","get","put","put-batch","has","commit","watch","background-start","background-stop","background-status","background-queue","background-invalidate").contains(op);}
     private static JSONObject openResume(Context c,JSONObject q)throws Exception{
         forgetResume();
         if(!foreground||q.has("Target")||q.has("ResumeHandle"))throw new IOException();
@@ -172,7 +172,7 @@ public final class UnifiedJobs extends JobService {
  q=resolveResume(c,q);
  }
         if(Arrays.asList("index-flush35","index-preview32","join","create","persistent-start","hint-stage","scan","read","get","has","put","put-batch","background-start","background-queue","commit","watch").contains(op)&&SyncAutoPullWorker.held(c,SyncAutoProfile.slot(q.getString("Local"))))return new JSONObject().put("Error","手动暂停中，请先继续同步。").put("ErrorKind","user-paused");
-        if(Arrays.asList("index-flush35","index-preview32","hint-stage","scan","read","get","has","put","commit","watch").contains(op)&&!SyncLinkPolicy.permit(c,q))
+        if(Arrays.asList("index-flush35","index-preview32","hint-stage","scan","read","get","has","put","put-batch","commit","watch").contains(op)&&!SyncLinkPolicy.permit(c,q))
             return new JSONObject().put("Error","已按本机移动数据策略等待合适的网络。").put("ErrorKind","network-policy");
         // A join using the short-lived grant verifies the very same already enrolled connection.
         // Only a *fresh* manual join/create replaces an earlier grant. This branch must not
