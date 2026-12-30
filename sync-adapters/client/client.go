@@ -33,6 +33,8 @@ type BatchPart struct {
 	Data []byte
 }
 type Request struct {
+ ReviewMode44 string `json:",omitempty"`
+ ReviewHeads44 string `json:",omitempty"`
  lane35 string
  release35 func()
  ControlDraft33 string `json:",omitempty"`
@@ -225,6 +227,7 @@ func failureKind(err error) string {
 	if err == nil {
 		return ""
 	}
+	if errors.Is(err, errReview44) {return "item-review44"}
 	if errors.Is(err, c.ErrPrecondition) {
 		return "stale-position"
 	}
@@ -687,7 +690,9 @@ func execute(ctx context.Context, root string, q Request) (r Reply, err error) {
 			return r, e
 		}
 		var observed33 *c.Snapshot
- if err = engine.CommitObserved33(ctx, s, rev, q.Confirm, source(data), q.StrictHeads32,&observed33); err != nil {
+ guard,e:=removalGuard44(ctx,engine,q,rev)
+ if e!=nil{return r,e}
+ if err = engine.CommitGuarded44(ctx, s, rev, q.Confirm, source(data), q.StrictHeads32 || guard!=nil,&observed33,guard); err != nil {
 			return
 		}
 		s=observed33

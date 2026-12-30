@@ -75,6 +75,9 @@ with tempfile.TemporaryDirectory(prefix='inkstone-render-') as tmp:
  from version43 import render as version43
  version43(work/W,json.loads((repo/'app/package.json').read_bytes())['version'])
  require(digest(work/W)=='56a7c05b8b4d42d8b673254c02c53d4509207c4fc5be6f1c1c520b0abc8e6d55','desktop release version/CSP mismatch')
+ from round44 import render as review44
+ for path,m,h in [(W,False,'36ab05415a1a6cef909ae5e21e1574234223f168c29009f3144ea1de52973f34'),(A,True,'1c35ea73549ec7a70aefb644951072fab17abbb2941b65029dc856ef5767b752')]:
+  review44(work/path,m);require(digest(work/path)==h,'review44 product mismatch: '+path)
  print('Release desktop',digest(work/W),'Android',digest(work/A),flush=True)
  cp(work/W,repo/'app/dist/index.html');cp(base/'windows/dist/npm-bundled.json',repo/'app/dist/npm-bundled.json')
  if args.mobile_out:cp(work/A,args.mobile_out)

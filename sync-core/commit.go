@@ -22,8 +22,13 @@ func (e *Engine) Commit(ctx context.Context, previous *Snapshot, r Revision, con
 func (e *Engine) CommitExpected32(ctx context.Context, previous *Snapshot, r Revision, confirmDelete bool, src Source, strict bool) error {
 	return e.CommitObserved33(ctx, previous, r, confirmDelete, src, strict, nil)
 }
-func (e *Engine) CommitObserved33(ctx context.Context, previous *Snapshot, r Revision, confirmDelete bool, src Source, strict bool, observed **Snapshot) (retErr error) {
-	phase := "check"
+func (e *Engine) CommitObserved33(ctx context.Context, previous *Snapshot, r Revision, confirmDelete bool, src Source, strict bool, observed **Snapshot) error {
+ return e.CommitGuarded44(ctx,previous,r,confirmDelete,src,strict,observed,nil)
+}
+// guard fences checked removals against the scan inside this specific publication.
+// Device manifests are independent: a later concurrent branch is not discarded.
+func (e *Engine) CommitGuarded44(ctx context.Context, previous *Snapshot, r Revision, confirmDelete bool, src Source, strict bool, observed **Snapshot, guard func(*Snapshot)error) (retErr error) {
+ phase := "check"
 	defer func() {
 		if retErr != nil {
 			retErr = &WritePhase38{phase, retErr}
@@ -54,6 +59,7 @@ func (e *Engine) CommitObserved33(ctx context.Context, previous *Snapshot, r Rev
 		}
 		return nil
 	}
+	if guard != nil { if err=guard(s);err!=nil{return err} }
 	current := s.Heads[r.Item]
 	if strict {
 		if len(r.Parents) != len(current) {
@@ -153,11 +159,15 @@ func (e *Engine) CommitObserved33(ctx context.Context, previous *Snapshot, r Rev
 	written36, putErr := e.backend.Put(ctx, deviceKey(e.device), bytes.NewReader(data), int64(len(data)), &tag)
 	back, verifiedTag35, getErr := e.readSmall(ctx, deviceKey(e.device))
 	if getErr != nil && ReadLost38(getErr) && ctx.Err() == nil && (putErr == nil || ReadLost38(putErr)) {
-		// Do not retransmit CAS. One bounded fresh GET only; require identical bytes
+		// Do not retransmit CAS. At most three fresh GETs in one bounded window; require identical bytes
 		// and a freshly verified non-retired vault before returning success.
 		rx, done := context.WithTimeout(ctx, 4*time.Second)
-		back, verifiedTag35, getErr = e.readSmall(rx, deviceKey(e.device))
-		done()
+		for i,delay:=range []time.Duration{0,180*time.Millisecond,480*time.Millisecond} {
+   if i>0 { select {case <-rx.Done():; case <-time.After(delay):} }
+   if rx.Err()!=nil {break}
+   back,verifiedTag35,getErr=e.readSmall(rx,deviceKey(e.device))
+   if getErr==nil || !ReadLost38(getErr) { break }
+  }; done()
 	}
 	if getErr == nil && bytes.Equal(back, data) {
 		phase = "confirm"

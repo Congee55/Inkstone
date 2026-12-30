@@ -71,7 +71,7 @@ func TestWriteReceipt38(t *testing.T) {
 		loss                 int
 		bad, denied, cas, ok bool
 		gets                 int
-	}{{"plain", 0, false, false, false, true, 1}, {"lost_once", 1, false, false, false, true, 2}, {"lost_twice", 2, false, false, false, false, 2}, {"corrupt", 0, true, false, false, false, 1}, {"unsupported", 0, false, true, false, false, 1}, {"stale_cas", 0, false, false, true, false, 0}} {
+	}{{"plain", 0, false, false, false, true, 1}, {"lost_once", 1, false, false, false, true, 2}, {"lost_twice", 2, false, false, false, true, 3}, {"lost_thrice", 3, false, false, false, true, 4}, {"lost_all_receipts", 5, false, false, false, false, 4}, {"corrupt", 0, true, false, false, false, 1}, {"unsupported", 0, false, true, false, false, 1}, {"stale_cas", 0, false, false, true, false, 0}} {
 		t.Run(c.name, func(t *testing.T) {
 			b := &receiptStore38{data: map[string][]byte{}, device: deviceKey(dev), loss: c.loss, bad: c.bad, denied: c.denied, changed: c.cas}
 			en, err := New(b, vault, dev)
