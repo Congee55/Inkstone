@@ -3,7 +3,7 @@
   "javaNamespace": "io.github.congee55.inkstone.android",
   "versionName": "0.1.16",
   "versionCode": 17,
-  "status": "awaiting-publisher-signature",
+  "status": "published-signed",
   "updateMode": "in-place-only-after-matching-publisher-signature",
   "replacesLegacyPackage": false,
   "legacyApplicationId": "io.github.congee55.inkstone.android",
@@ -12,5 +12,7 @@
     "app/src/main/assets/index.html": "1d46e2a604f79f13ba2cd1cd0c413a5c003d55121a73dd7d90c51df828d7f9fa",
     "app/src/main/jniLibs/arm64-v8a/libinkworker.so": "41bbc65b4ea068352b0d5d63316bc3a145d47aed1f84551a93802cd070f40c26",
     "app/src/main/jniLibs/x86_64/libinkworker.so": "0498087c475ef320ca1dc05e236a515a1620f42ce82818dbdb4362acaee9eb22"
-  }
+  },
+  "publishedApkSha256": "861f23d2ebba59bd532bf7263cb6c4504f051ae40efb6f1196c02a2ed90a41e0",
+  "buildSourceCommit": "dddf99d8ebe1536dbb256c3161096d670f8b2e2f"
 }
