@@ -1,0 +1,14 @@
+.ink-removal45{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;padding-block:.4rem;cursor:pointer}.ink-option-copy45{display:grid;gap:.2rem;min-width:0;text-align:start}.ink-option-copy45 small{color:var(--muted,currentColor);white-space:normal}.ink-removal45 input{flex:none}.c31-review>[data-write38]{min-width:0;max-width:100%;margin-block-start:.65rem;color:inherit}.c31-review>[data-write38]>summary{cursor:pointer}.c31-review>[data-write38] pre{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;font:inherit;line-height:1.45}.c31-review>[data-write38]>button{min-height:32px}.c31-review .c31-count[hidden],.c31-review .c31-refresh[hidden]{display:none!important}
+
+#settings-content :is(.ink-codepref45,.ink-removal45){display:flex!important;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+#settings-content .ink-switch45{display:inline-flex!important;align-items:center;justify-content:center;position:relative;flex:0 0 46px!important;width:46px!important;min-width:46px;height:42px;color:var(--accent)}
+#settings-content .ink-switch45 input[type=checkbox]{position:absolute!important;inset:0!important;z-index:1;opacity:0!important;min-width:0!important;width:100%!important;height:100%!important;margin:0!important;cursor:pointer}
+#settings-content .ink-switch45>i{display:block!important;position:relative;box-sizing:border-box;width:38px;height:22px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:99px;background:color-mix(in srgb,var(--fg,#595563) 30%,var(--panel,Canvas));pointer-events:none}
+#settings-content .ink-switch45>i::after{content:'';display:block;position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:100%;background:#fff;box-shadow:0 1px 2px #0003}
+#settings-content .ink-switch45 input:checked+i{background:var(--accent,#6454aa)}
+#settings-content .ink-switch45 input:checked+i::after{transform:translateX(16px)}
+#settings-content .ink-switch45 input:focus-visible+i{outline:2px solid currentColor;outline-offset:3px}
+#settings-content .ink-switch45 input:disabled+i{opacity:.6}
+@media(forced-colors:active){#settings-content .ink-switch45>i{forced-color-adjust:none;background:Canvas;border-color:ButtonText}#settings-content .ink-switch45>i::after{background:ButtonText}#settings-content .ink-switch45 input:checked+i{background:Highlight}#settings-content .ink-switch45 input:checked+i::after{background:HighlightText}}
+
+#settings-content .ink-switch45 input.ink-switch-input45::before,#settings-content .ink-switch45 input.ink-switch-input45::after{display:none!important}

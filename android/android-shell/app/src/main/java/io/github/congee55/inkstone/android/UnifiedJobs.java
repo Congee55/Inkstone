@@ -154,6 +154,14 @@ public final class UnifiedJobs extends JobService {
     }
     static synchronized void destroyed(Context c){c29Verified="";c29Until=0;RemotePlanWorker30.forget();clear(c);forgetResume();}
     static boolean local33(State s,JSONObject q){return s.cfg.optString("Local").equals(q.optString("Local"));}
+
+    // Mirror the foreground Windows safety hold. Only a user action may clear it.
+    static boolean holdUnknown45(Context c,JSONObject q,JSONObject r)throws Exception{
+        if(!"commit".equals(q.optString("Op"))||!"webdav".equals(q.optString("Provider"))||q.optBoolean("ReadOnly")||!q.optString("BackupID").isEmpty()||!q.optString("ReviewID").isEmpty()||q.has("Pair")||q.has("Target")||q.has("Rollback")||!r.has("Error")||"stale-position".equals(r.optString("ErrorKind")))return false;
+        if(!Arrays.asList("manifest","confirm","checkpoint").contains(r.optString("WritePhase38")))return false;
+        boolean held=SyncAutoPullWorker.holdUnknown45(c,SyncAutoProfile.slot(q.getString("Local")));
+        r.put("Paused",held).put("ErrorKind","attention").put("Error",held?"未能确认远端写入，自动同步已暂停。":"未能确认远端写入；无法保存暂停状态，请先核对远端。");return true;
+    }
     static boolean enabled(){return session!=null;}
     private static String c29Verified="";private static long c29Until=0;
     static synchronized JSONObject dispatch(Context c,JSONObject q,Uri uri)throws Exception{
@@ -244,6 +252,7 @@ public final class UnifiedJobs extends JobService {
         RemotePlanWorker30.before(q,foreground);try{result=UnifiedWorker.run(c,q,uri);}catch(Exception e){foregroundProof=null;throw e;}
         if(!fromResume&&foreground&&(op.equals("join")||op.equals("create"))&&!q.optBoolean("ReadOnly")&&!result.has("Error")&&result.optJSONObject("Capability")!=null&&result.getJSONObject("Capability").optBoolean("ConditionalWrites")){c29Verified=VerifiedScan.fingerprint(q);c29Until=android.os.SystemClock.elapsedRealtime()+3600000;}
         if(op.equals("scan")&&!result.has("Error"))Admission35.completed(q);RemotePlanWorker30.observed(c,q,result,foreground);
+        if(holdUnknown45(c,q,result)&&s!=null&&s.matches(q))s.paused=true;
         if(result.has("Error"))foregroundProof=null;
         else if(op.equals("scan")&&foreground&&SyncAutoProfile.supported(q.optString("Provider")))foregroundProof=new VerifiedScan(q,result.optJSONObject("Heads"));
         if(s!=null&&s.matches(q)&&result.optString("Error").contains("已暂停"))s.paused=true;
@@ -259,6 +268,7 @@ public final class UnifiedJobs extends JobService {
         synchronized(UnifiedJobs.class){
             if(!valid(s)||s.lanOnly&&!onLocalLink()||!SyncLinkPolicy.text(this,s.cfg.getString("Local")))throw new InterruptedException();
             JSONObject result=UnifiedWorker.run(this,q,null);
+            if(holdUnknown45(this,q,result)){s.paused=true;throw new IOException();}
             if(result.has("Error")){
                 if("temporary".equals(result.optString("ErrorKind")))throw new NetworkRetry();
                 if("attention".equals(result.optString("ErrorKind"))||result.optString("Error").contains("已暂停"))s.paused=true;

@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"sort"
 	"sync"
-	"time"
 )
 
 // Commit publishes one revision. Immutable objects are verified remotely before
@@ -157,27 +156,29 @@ func (e *Engine) CommitGuarded44(ctx context.Context, previous *Snapshot, r Revi
 	} // An old-target retirement arriving during a long upload must win before publication.
 	phase = "manifest"
 	written36, putErr := e.backend.Put(ctx, deviceKey(e.device), bytes.NewReader(data), int64(len(data)), &tag)
-	back, verifiedTag35, getErr := e.readSmall(ctx, deviceKey(e.device))
-	if getErr != nil && ReadLost38(getErr) && ctx.Err() == nil && (putErr == nil || ReadLost38(putErr)) {
-		// Do not retransmit CAS. At most three fresh GETs in one bounded window; require identical bytes
-		// and a freshly verified non-retired vault before returning success.
-		rx, done := context.WithTimeout(ctx, 4*time.Second)
-		for i,delay:=range []time.Duration{0,180*time.Millisecond,480*time.Millisecond} {
-   if i>0 { select {case <-rx.Done():; case <-time.After(delay):} }
-   if rx.Err()!=nil {break}
-   back,verifiedTag35,getErr=e.readSmall(rx,deviceKey(e.device))
-   if getErr==nil || !ReadLost38(getErr) { break }
-  }; done()
+	// A lost PUT response is not permission to issue another PUT. Both reads stay
+	// inside the caller's lifetime, so manual stop / session cancellation wins.
+	var back []byte
+	var verifiedTag35 string
+	readManifest := func(c context.Context) error {
+		var readErr error
+		back, verifiedTag35, readErr = e.readSmall(c, deviceKey(e.device))
+		return readErr
 	}
-	if getErr == nil && bytes.Equal(back, data) {
-		phase = "confirm"
-		// There is no multi-key transaction between the global identity record and
-		// a device's own manifest. If retirement overlaps its in-flight PUT, report
-		// the old location as retired instead of acknowledging the editor's edit as
-		// delivered to the new primary. The old revision is kept for recovery.
-		if err = e.requireVault(ctx); err != nil {
-			return err
+	getErr := readManifest(ctx)
+	if (putErr == nil || ReadLost38(putErr)) && ReadLost38(getErr) {
+		getErr = reconcileRead45(ctx, getErr, readManifest)
+	}
+	if getErr == nil && bytes.Equal(back, data) && (putErr == nil || ReadLost38(putErr)) {
+		if strong35(written36.Validator) && verifiedTag35 != written36.Validator {
+			return fmt.Errorf("%w: receipt validator changed", ErrPrecondition)
 		}
+		phase = "confirm"
+		if err = e.requireVault(ctx); ReadLost38(err) {
+			err = reconcileRead45(ctx, err, e.requireVault)
+		}
+		if err != nil { return err }
+		if err = ctx.Err(); err != nil { return err }
 		if observed != nil {
 			// The new revision has only validated, already observed parents. A concurrent
 			// other device remains discoverable at the next scan; this is not a claim of

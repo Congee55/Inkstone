@@ -26,6 +26,7 @@ public final class SyncAutoPullWorker extends Worker {
             }catch(Exception ignored){}
         },"inkstone-background-safety");task.setDaemon(true);task.start();
     }
+    static boolean holdUnknown45(Context c,String slot){synchronized(SyncAutoProfile.class){return counts(c).edit().putBoolean(slot+":hold",true).commit();}}
     static boolean held(Context c,String slot){return counts(c).getBoolean(slot+":hold",false);}
     static boolean available(String provider){return SyncAutoProfile.supported(provider);}
     static JSONObject configure(Context c,JSONObject q)throws Exception{
@@ -86,7 +87,7 @@ public final class SyncAutoPullWorker extends Worker {
             JSONObject r;
             synchronized(UnifiedWorker.class){synchronized(SyncAutoProfile.class){
                 if(Admission35.yield()||isStopped()||!SyncAutoProfile.active(c,slot,gen)||!SyncLinkPolicy.text(c,cfg.getString("Local"))||!ColdSavedNotes.beginPublish())return null;
-                try{r=UnifiedWorker.run(c,publish,null);}finally{ColdSavedNotes.finishPublish();}
+                try{r=UnifiedWorker.run(c,publish,null);if(UnifiedJobs.holdUnknown45(c,publish,r)&&r.optBoolean("Paused"))return Result.success();}finally{ColdSavedNotes.finishPublish();}
             }}
             if(r.has("Error")){
                 if("attention".equals(r.optString("ErrorKind")))return failure(c,slot,gen,r);

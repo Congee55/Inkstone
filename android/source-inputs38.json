@@ -2,12 +2,12 @@
   "status": "reviewed-native-inputs-not-a-signed-APK",
   "signedOriginalTag": "android-v0.1.13",
   "generatedInputs": {
-    "app/src/main/assets/index.html": "1c35ea73549ec7a70aefb644951072fab17abbb2941b65029dc856ef5767b752",
-    "app/src/main/jniLibs/arm64-v8a/libinkworker.so": "452bd02a2511d71d83791c44007dcc1087426e976e2f198ca448f6bee40bca8d",
-    "app/src/main/jniLibs/x86_64/libinkworker.so": "3a31d246aaf8b391a0e5b6ae4aa5baffdf798e878b043b0327dd106e23d4597b"
+    "app/src/main/assets/index.html": "1d46e2a604f79f13ba2cd1cd0c413a5c003d55121a73dd7d90c51df828d7f9fa",
+    "app/src/main/jniLibs/arm64-v8a/libinkworker.so": "a124334c722c085dcfcb8b9a45086e8df83effe86a2ffa80fed2270da3f048ac",
+    "app/src/main/jniLibs/x86_64/libinkworker.so": "66a64e1ff738d995671eedd6649781cd6fcb81e371efacc19704c10e20e9560b"
   },
   "goLinkBuildIds": {
-    "arm64-v8a": "AFyU29QIPNsVMaQ90mMP/6TTP0MGnaIDNKjG2YVfr/_-vTOevs_FL7-nKySUAI/lpRei99mbKn1cY2Jvz-Y",
-    "x86_64": "s_aleM-ZLE05w2mbpHq_/g-RHhMRhJrPY75_bavVY/5vPThyHcLWsHQJI_6ojW/YLT0c65OvYAIGRnuJnxr"
+    "arm64-v8a": "4OKQylAMnDJv8LzA1Zce/aqV8M74y9JzJctfZ3A3z/TiMCW1CJBnykYaa3qS8S/uDv6GkPgTLoL8ZF0LSc7",
+    "x86_64": "rVYgQD45b53qMbmt8qLW/BsO_AkA93GIVUwWzcz1M/Q1_eI6acePmY21Gv-tXJ/jPY34SDgHPLOIRG2Ffjv"
   }
 }
