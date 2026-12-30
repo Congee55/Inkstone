@@ -1,18 +1,16 @@
 {
   "applicationId": "io.github.congee55.inkstone",
   "javaNamespace": "io.github.congee55.inkstone.android",
-  "versionName": "0.1.14",
-  "versionCode": 15,
-  "status": "published-signed",
+  "versionName": "0.1.15",
+  "versionCode": 16,
+  "status": "release-inputs-pending-owner-signature",
   "updateMode": "in-place-only-after-matching-publisher-signature",
   "replacesLegacyPackage": false,
   "legacyApplicationId": "io.github.congee55.inkstone.android",
   "publisherCertificateSha256": "97581ad0245aab289d954c22212df08d12486af188ef7dc8f727d979909cc0e7",
   "generatedInputs": {
-    "app/src/main/assets/index.html": "5d626b8a36830987076ae7cd4589187daec418697c2e2fedd34de9707e64d16a",
-    "app/src/main/jniLibs/arm64-v8a/libinkworker.so": "0806fb3ead1c29ecc11acfe36a1d0a2af9be971ab26744b6971f7377b112c43d",
-    "app/src/main/jniLibs/x86_64/libinkworker.so": "1ac0cab3338da11498b22274138f536687355c479deda327c3acb2736ea350cc"
-  },
-  "publishedApkSha256": "c81d1331762aecaf6cedffcabc2729ff6005f1c6d347d28e7d2fa168acb479e4",
-  "buildSourceCommit": "ddadf83cd4b73f4bfb5b45baf3ebc584e67ce0e8"
+    "app/src/main/assets/index.html": "d953be42aa8157a51c08b43f6a3e2998190501c867e8682baacec6d9795f7cee",
+    "app/src/main/jniLibs/arm64-v8a/libinkworker.so": "4989acbfe78edacb055d70850ddfaff1df8caa0a15d6459c94081de7020c98d5",
+    "app/src/main/jniLibs/x86_64/libinkworker.so": "67e7830f6a2ea12470ea09a8b9b53a46910da3c1ebbb5f8cc40082ed9f2acfa7"
+  }
 }

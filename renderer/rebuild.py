@@ -63,6 +63,19 @@ with tempfile.TemporaryDirectory(prefix='inkstone-render-') as tmp:
  from round39 import render as apply39
  for path,m,h in [(W,False,'3addf060aa21242d6c3c43f548e93b3ddbcbb4f415f026889b567c4d28c218b5'),(A,True,'5d626b8a36830987076ae7cd4589187daec418697c2e2fedd34de9707e64d16a')]:
   apply39(work/path,m);require(digest(work/path)==h,'shared round39 product mismatch: '+path)
+ from round40 import render as apply40
+ for path,m,h in [(W,False,'2d752c42eacb763db582c64e4709e966ab5942ef22e8fa26e26e7468c487a77e'),(A,True,'a7a2a3053258f2043d8bcfd7dfc859dd1b584bf509acac5e7e4184d803a09024')]:
+  apply40(work/path,m);require(digest(work/path)==h,'shared round40 product mismatch: '+path)
+ from round41 import render as apply41
+ for path,m,h in [(W,False,'65e1b136b525932d3ae1333cd66add7ea2e6382ec92003e89757b77f4e65558a'),(A,True,'7866b4a8d72df584701d89bcd52c76c7ca81e7ad564bf094f04909a4ca9deb7a')]:
+  apply41(work/path,m);require(digest(work/path)==h,'shared round41 product mismatch: '+path)
+ from round42 import render as apply42
+ for path,m,h in [(W,False,'3f8d9f81e47398197c2ec3556b349bb81102a9dd2561175a139e3b204a9d3103'),(A,True,'d953be42aa8157a51c08b43f6a3e2998190501c867e8682baacec6d9795f7cee')]:
+  apply42(work/path,m);require(digest(work/path)==h,'shared round42 product mismatch: '+path)
+ from version43 import render as version43
+ version43(work/W,json.loads((repo/'app/package.json').read_bytes())['version'])
+ require(digest(work/W)=='56a7c05b8b4d42d8b673254c02c53d4509207c4fc5be6f1c1c520b0abc8e6d55','desktop release version/CSP mismatch')
+ print('Release desktop',digest(work/W),'Android',digest(work/A),flush=True)
  cp(work/W,repo/'app/dist/index.html');cp(base/'windows/dist/npm-bundled.json',repo/'app/dist/npm-bundled.json')
  if args.mobile_out:cp(work/A,args.mobile_out)
 

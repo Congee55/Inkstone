@@ -217,11 +217,11 @@ func TestArchiveScheduleDoesNotDeleteForeignFiles(t *testing.T) {
 	if e != nil || !p.Enabled {
 		t.Fatal(e)
 	}
-	first, e := s.runScheduledBackup(now)
+	first, e := s.legacyScheduledZIP(now)
 	if e != nil || first.Path == "" {
 		t.Fatal(e)
 	}
-	if second, e := s.runScheduledBackup(now.Add(15 * time.Minute)); e != nil || second.Path != "" {
+	if second, e := s.legacyScheduledZIP(now.Add(15 * time.Minute)); e != nil || second.Path != "" {
 		t.Fatal("ran before interval", e)
 	}
 	foreign := filepath.Join(dir, "Inkstone-Auto-20260101-120000-123.zip")
@@ -234,7 +234,7 @@ func TestArchiveScheduleDoesNotDeleteForeignFiles(t *testing.T) {
 	if e = os.Rename(path, path+".missing"); e != nil {
 		t.Fatal(e)
 	}
-	if _, e = s.runScheduledBackup(now.Add(time.Hour)); e == nil {
+	if _, e = s.legacyScheduledZIP(now.Add(time.Hour)); e == nil {
 		t.Fatal("missing asset accepted")
 	}
 	if _, e = verifyArchive(first.Path, ""); e != nil {
@@ -243,7 +243,7 @@ func TestArchiveScheduleDoesNotDeleteForeignFiles(t *testing.T) {
 	if e = os.Rename(path+".missing", path); e != nil {
 		t.Fatal(e)
 	}
-	next, e := s.runScheduledBackup(now.Add(2 * time.Hour))
+	next, e := s.legacyScheduledZIP(now.Add(2 * time.Hour))
 	if e != nil || next.Path == "" {
 		t.Fatal(e)
 	}
@@ -253,7 +253,7 @@ func TestArchiveScheduleDoesNotDeleteForeignFiles(t *testing.T) {
 	if e = os.WriteFile(next.Path, []byte("user replaced this file"), 0600); e != nil {
 		t.Fatal(e)
 	}
-	if _, e = s.runScheduledBackup(now.Add(3 * time.Hour)); e != nil {
+	if _, e = s.legacyScheduledZIP(now.Add(3 * time.Hour)); e != nil {
 		t.Fatal(e)
 	}
 	for _, p := range []string{next.Path, foreign} {
@@ -264,7 +264,7 @@ func TestArchiveScheduleDoesNotDeleteForeignFiles(t *testing.T) {
 	if _, e = s.configureBackups(false, "", 24, 7, true); e != nil {
 		t.Fatal(e)
 	}
-	if r, e := s.runScheduledBackup(now.Add(4 * 24 * time.Hour)); e != nil || r.Path != "" {
+	if r, e := s.legacyScheduledZIP(now.Add(4 * 24 * time.Hour)); e != nil || r.Path != "" {
 		t.Fatal("backup still active")
 	}
 }

@@ -16,6 +16,7 @@
         android:icon="@mipmap/inkstone_launcher"
         android:roundIcon="@mipmap/inkstone_launcher"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <provider android:name=".ClipboardImage40" android:authorities="${applicationId}.clipboard.image" android:exported="false" android:grantUriPermissions="true" />
         <activity
             android:name="io.github.congee55.inkstone.android.MainActivity"
             android:exported="true"

@@ -228,6 +228,11 @@ func archiveCheckTree(node any, depth int, assets map[string]int64) error {
 		return errors.New("备份缺少正文")
 	}
 	if a, ok := v["attrs"].(map[string]any); ok {
+		for _, k := range []string{"proseAlign", "cellVAlign"} {
+			if val, present := a[k]; present && !validAlignment40(t, k, val) {
+				return errors.New("正文或单元格对齐属性不正确")
+			}
+		}
 		for _, k := range []string{"rowHeight", "tableScale"} {
 			if val, present := a[k]; present && !validTableDimension(t, k, val) {
 				return errors.New("表格尺寸不符合类型与取值范围")

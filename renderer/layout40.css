@@ -1,0 +1,25 @@
+/* Explicit extra spacing is independent at both edges; default inherits the previous collapsed gap.
+   Padding contributes independently; keep cells/list items/callouts untouched. */
+#editor .ProseMirror>p,#editor .fold-content>p,#settings-content .ink-pref-sample .ink-style-preview>p{
+ padding-block-start:var(--ink-before40,0px);padding-block-end:var(--ink-after40,0px)
+}
+:root[data-body-align=center] .ink-pref-sample .ink-style-preview>p{text-align:center}
+:root[data-body-align=right] .ink-pref-sample .ink-style-preview>p{text-align:right}
+:root[data-body-align=justify] .ink-pref-sample .ink-style-preview>p{text-align:justify}
+.ink-axis40{display:grid;grid-template-columns:2.6em repeat(3,minmax(0,1fr));align-items:center;gap:2px;padding:3px 4px}
+.ink-axis40>span{font-size:.85em;color:var(--muted)}
+.ink-axis40 button{min-width:0;display:grid;place-items:center;padding:6px!important;font-size:0;position:relative}
+.ink-axis40 button span,.ink-axis40 button svg~svg{display:none}
+.ink-axis40 button[aria-checked=true]{color:var(--brand);background:var(--brand-wash)}
+.ink28-table-tools .ink40-row-move{position:fixed;pointer-events:auto;touch-action:none;cursor:grab;min-height:26px;min-width:24px;border-radius:6px;line-height:1;background:var(--panel,var(--sidebar));color:var(--text);border:1px solid var(--edge)}
+.ink28-table-tools .ink40-row-move.active,.ink40-moving{cursor:grabbing}
+.ink40-row-guide{position:fixed;pointer-events:none;z-index:55;border-top:2px solid var(--brand);height:0}
+.ink40-row-guide[hidden]{display:none}
+.ink-image-frame{cursor:grab}
+
+.ink-image-copy40{display:none}
+.ink-mobile figure.ink-image.ProseMirror-selectednode>.ink-image-copy40{display:block;position:absolute;inset:4px 4px auto auto;z-index:2;touch-action:manipulation;font:12px/1.4 system-ui;color:var(--title);background:var(--sidebar);border:1px solid var(--edge);border-radius:5px;padding:4px 6px}
+
+.ink40-resize-edge{position:fixed;height:6px;pointer-events:auto;touch-action:none;cursor:row-resize}
+.ink40-resize-edge:hover{background:linear-gradient(transparent 2px,var(--brand) 2px 4px,transparent 4px)}
+.ink-prose-menu40{display:flex;flex-wrap:wrap;gap:2px;padding:3px}.ink-prose-menu40 button{flex:1 1 auto;min-width:34px;font-size:12px;padding:4px}.ink-prose-menu40 button[aria-checked=true]{color:var(--brand);background:var(--brand-wash)}

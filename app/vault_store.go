@@ -498,6 +498,7 @@ func (s *vaultStore) transform(data any, split bool, listing *[]vaultAttachmentI
 					} else if err = saveAtomic(p, decoded); err != nil {
 						return err
 					}
+					delete(attrs, "assetId") // no empty/schema-default second reference on disk
 					attrs[diskRef] = file
 					if nodeType == "image" {
 						attrs["inkstoneDiskMime"] = mime

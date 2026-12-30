@@ -1,0 +1,33 @@
+/* Single owned edge per top-level paragraph. Numeric settings continue to mean pixels;
+   do not propagate paragraph spacing into cell/list/quote content. */
+#paper article>.note-meta{margin-block-end:12px}
+#editor .ProseMirror>p,#editor .fold-content>p,#settings-content .ink-pref-sample .ink-style-preview>p,
+#editor .ProseMirror>p+p,#editor .fold-content>p+p,#settings-content .ink-pref-sample .ink-style-preview>p+p{
+ margin-block-start:0;margin-block-end:var(--ink-paragraph-gap,6px);
+ padding-block-start:var(--ink-before40,0px);padding-block-end:0
+}
+#editor .ProseMirror>p:has(+p),#editor .fold-content>p:has(+p),#settings-content .ink-pref-sample .ink-style-preview>p:has(+p){margin-block-end:var(--ink-paragraph-gap,6px)}
+#editor .ProseMirror>p:last-child,#editor .fold-content>p:last-child,#settings-content .ink-pref-sample .ink-style-preview>p:last-child{margin-block-end:0}
+#editor .ProseMirror>:is(h1,h2,h3,h4,h5,h6):not(:first-child){margin-block-start:clamp(12px,.85em,20px)}
+#editor .ProseMirror>:is(h1,h2,h3,h4,h5,h6),#settings-content .ink-pref-sample .ink-style-preview>h2{margin-block-end:.35em}
+#editor .ProseMirror>.fold-block,#editor .fold-content>.fold-block{margin-block:.6em .45em}
+#editor .ProseMirror>.fold-block:first-child,#editor .fold-content>:first-child{margin-block-start:0}
+:root[data-body-align=justify]{--prose-align42:justify}
+:root[data-body-align=left]{--prose-align42:left}
+:root[data-body-align=center]{--prose-align42:center}
+:root[data-body-align=right]{--prose-align42:right}
+#editor .ProseMirror :is(li,blockquote) p:not([data-prose-align]):not(:where(td *,th *)){text-align:var(--prose-align42,start)}
+/* Preserved end-of-line spaces should hang outside the justified measure, not consume it.
+   A soft wrap is justified; a paragraph end or user-authored hard break is not stretched. */
+#editor .ProseMirror [data-prose-align=justify],:root[data-body-align=justify] #editor .ProseMirror p:not([data-prose-align]):not(:where(td *,th *)),:root[data-body-align=justify] .ink-pref-sample .ink-style-preview>p{
+ white-space:pre-wrap;text-justify:auto;text-align-last:start
+}
+#editor-submenu:is([data-branch=style],[data-branch=editor-prose-align]){box-sizing:border-box;width:min(184px,calc(100vw - 16px));overflow:auto;overscroll-behavior:contain}
+#editor-submenu:is([data-branch=style],[data-branch=editor-prose-align]) .menu-row,
+#popup .ink-prose-menu40 .menu-row{display:grid;grid-template-columns:18px minmax(0,1fr) 24px;align-items:center;gap:9px;width:100%;min-height:33px;height:33px;box-sizing:border-box;text-align:start;padding:0 9px;border-radius:5px;white-space:nowrap}
+#editor-submenu:is([data-branch=style],[data-branch=editor-prose-align]) .menu-row:hover,
+#popup .ink-prose-menu40 .menu-row:hover{background:var(--brand-wash);color:var(--title)}
+#editor-submenu:is([data-branch=style],[data-branch=editor-prose-align]) .menu-row:focus-visible,#popup .ink-prose-menu40 .menu-row:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+#editor-submenu .menu-row .ink-align-check42,#popup .menu-row .ink-align-check42{display:block;min-width:1em;color:var(--brand);font-style:normal;text-align:end}
+#editor-submenu[data-branch=style] .menu-row small{display:block;margin:0;max-width:none;text-align:end}
+#popup .ink-prose-menu40{display:grid;grid-template-columns:1fr;gap:1px;padding:0}

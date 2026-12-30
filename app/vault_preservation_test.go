@@ -17,7 +17,7 @@ func TestArchiveDoesNotRotateAfterObservedNoteVanishes(t *testing.T) {
 		t.Fatal(err)
 	}
 	now := time.Now()
-	good, err := s.runScheduledBackup(now)
+	good, err := s.legacyScheduledZIP(now)
 	if err != nil || good.Notes != 2 {
 		t.Fatalf("initial archive: %+v %v", good, err)
 	}
@@ -28,7 +28,7 @@ func TestArchiveDoesNotRotateAfterObservedNoteVanishes(t *testing.T) {
 	if err = os.Remove(filepath.Join(s.root, noteDir, "note-b.json")); err != nil {
 		t.Fatal(err)
 	}
-	if r, e := s.runScheduledBackup(now.Add(2 * time.Hour)); e == nil || r.Path != "" {
+	if r, e := s.legacyScheduledZIP(now.Add(2 * time.Hour)); e == nil || r.Path != "" {
 		t.Errorf("missing note produced a successful backup: %+v", r)
 	}
 	if check, e := verifyArchive(good.Path, ""); e != nil || check.Notes != 2 {

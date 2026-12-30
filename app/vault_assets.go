@@ -108,8 +108,30 @@ func (s *vaultStore) materializeNote(b []byte) (json.RawMessage, error) {
 					if !validAsset.MatchString(id) {
 						return errors.New("旧附件引用无效")
 					}
-					if _, has := a["assetId"]; has {
+					if other, has := a["assetId"]; has && other != nil {
 						return errors.New("附件引用重复")
+					}
+					// Older image nodes serialized the schema default assetId:null next to the
+					// packed local reference. It is not another ID. Verify the actual original
+					// before admitting this legacy form, without rewriting the note on open.
+					if _, hadNull := a["assetId"]; hadNull {
+						p := filepath.Join(s.root, attachmentDir, id)
+						if err := guardFile(p, false); err != nil {
+							return err
+						}
+						st, err := os.Stat(p)
+						if err != nil {
+							return err
+						}
+						if st.Size() > maxAssetSize {
+							return errors.New("oversized legacy asset")
+						}
+						if size, ok := a["size"].(float64); ok && size != float64(st.Size()) {
+							return errors.New("legacy asset size mismatch")
+						}
+						if err = s.checkAssetSeal(id, st); err != nil {
+							return err
+						}
 					}
 					a["assetId"] = id
 					delete(a, diskRef)

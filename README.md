@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/Congee55/Inkstone/releases/download/v0.2.24/Inkstone-0.2.24-Setup-x64.exe">下载 Windows 安装版</a>　·　<a href="https://github.com/Congee55/Inkstone/releases/download/v0.2.24/Inkstone-Android-0.1.14.apk">下载 Android APK</a>　·　<a href="#宣传片">观看宣传片</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#ai-智能体">AI 智能体</a>　·　<a href="#功能一览">功能一览</a>　·　<a href="#数据与隐私">数据与隐私</a></strong><br>
+  <strong><a href="https://github.com/Congee55/Inkstone/releases/download/v0.2.25/Inkstone-0.2.25-Setup-x64.exe">下载 Windows 安装版</a>　·　<a href="https://github.com/Congee55/Inkstone/releases/download/v0.2.25/Inkstone-Android-0.1.15.apk">下载 Android APK</a>　·　<a href="#宣传片">观看宣传片</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#ai-智能体">AI 智能体</a>　·　<a href="#功能一览">功能一览</a>　·　<a href="#数据与隐私">数据与隐私</a></strong><br>
   <sub>Windows 10 / 11 x64　·　离线可写　·　GPL-3.0</sub>
 </p>
 
@@ -28,9 +28,11 @@
 
 https://github.com/user-attachments/assets/20c95714-b2c7-4ebf-b7ea-4547175e9c50
 
-## Windows 0.2.24
+## Windows 0.2.25 · Android 0.1.15
 
-**同版本修订：旧同步自动接管。** 已在用 0.2.24 的 Windows 用户不会收到同版本更新提醒。请先做本地备份，在所有 Windows 会话中退出砚记（包括托盘），手动覆盖安装上方 EXE；不用卸载，也不用回到旧版关开关。便携版解压到新文件夹再启动，不覆盖正在运行的程序。
+本版修复切笔记时的空白、图片拖放、表格边线调整，以及段落对齐右键菜单。正文默认段前为 0px、段后为 6px，保留自定义值；两端对齐作用于自动换行的非末行。已落盘的编辑会较早触发同步，连续输入仍合并，不降低服务端版本与内容核验。本机增量备份在到期时会核对附件，源文件不完整时不会把异常标为已覆盖。
+
+Windows 0.2.24 打开更新检查后可收到 0.2.25 提醒。本次没有可信 Windows 发布者签名，**提醒不等于自动安装**：先备份，在所有会话退出砚记（含托盘），从本页手动覆盖安装；不用卸载、删除设置或断开同步。
 
 打开 **设置 → 同步与备份 → 多端同步**。旧版定时及启动同步在新引擎运行前停止，加密设置留存在本机；不会清空笔记、旧凭据或已授权的新版连接。已有新版连接仍按原先的恢复、暂停和确认设置运行。如果从未连接新版，**未连接不等于丢失数据**：先核对本机内容，再加入其他设备已有的新版库，或在独立的新位置创建。旧增量清单不是新版库，不会被直接导入或覆盖。接管若遇磁盘或权限错误，可在本页重试；本机备份与同步分开。
 
@@ -44,17 +46,17 @@ https://github.com/user-attachments/assets/20c95714-b2c7-4ebf-b7ea-4547175e9c50
 
 ## 快速开始
 
-**[安装版 EXE](https://github.com/Congee55/Inkstone/releases/download/v0.2.24/Inkstone-0.2.24-Setup-x64.exe)** · **[便携版 ZIP](https://github.com/Congee55/Inkstone/releases/download/v0.2.24/Inkstone-0.2.24-Windows-x64.zip)** · [SHA-256](https://github.com/Congee55/Inkstone/releases/download/v0.2.24/Inkstone-0.2.24-SHA256SUMS.txt) · [对应源码 ZIP](https://github.com/Congee55/Inkstone/releases/download/v0.2.24/Inkstone-0.2.24-Source.zip) · [其他发布文件](https://github.com/Congee55/Inkstone/releases/tag/v0.2.24)
+**[安装版 EXE](https://github.com/Congee55/Inkstone/releases/download/v0.2.25/Inkstone-0.2.25-Setup-x64.exe)** · **[便携版 ZIP](https://github.com/Congee55/Inkstone/releases/download/v0.2.25/Inkstone-0.2.25-Windows-x64.zip)** · [SHA-256](https://github.com/Congee55/Inkstone/releases/download/v0.2.25/Inkstone-0.2.25-SHA256SUMS.txt) · [对应源码 ZIP](https://github.com/Congee55/Inkstone/releases/download/v0.2.25/Inkstone-0.2.25-Source.zip) · [其他发布文件](https://github.com/Congee55/Inkstone/releases/tag/v0.2.25)
 
 1. 在 Windows 10 / 11 x64 上运行安装版，或完整解压便携版后打开 `Inkstone.exe`。需安装 Microsoft Edge WebView2 Runtime。
 2. 打开砚记，用一个空的本机笔记库开始试写。不需要账号，也不用先配置 AI。
 3. 想使用 AI 时，再配置模型并添加本轮要看的资料。
 
-已安装 Windows 0.2.24？本次同版本修订不会自动提示升级。先做备份，彻底退出砚记，再运行新安装包；不要卸载或删除配置。便携版建议解压到新目录。
+已安装 Windows 0.2.24？本版可在已开启的更新检查中提示。先做备份，彻底退出砚记，再运行新安装包；不要卸载或删除配置。便携版建议解压到新目录。
 
 本次 Windows 发布包未签名，Windows 可能提示未知发布者。请从此仓库下载并核对 SHA-256。
 
-**Android 0.1.14（code 15）**：[下载原签名 APK](https://github.com/Congee55/Inkstone/releases/download/v0.2.24/Inkstone-Android-0.1.14.apk) · [SHA-256](https://github.com/Congee55/Inkstone/releases/download/v0.2.24/Inkstone-Android-0.1.14-SHA256SUMS.txt) · [对应源码](https://github.com/Congee55/Inkstone/releases/download/v0.2.24/Inkstone-Android-0.1.14-Source.zip)。0.1.13 用户可直接覆盖安装，**不要卸载**。更早的独立包名请按[迁移指南](android/MIGRATION.md)备份导入。
+**Android 0.1.15（code 16）**：[下载原签名 APK](https://github.com/Congee55/Inkstone/releases/download/v0.2.25/Inkstone-Android-0.1.15.apk) · [SHA-256](https://github.com/Congee55/Inkstone/releases/download/v0.2.25/Inkstone-Android-0.1.15-SHA256SUMS.txt) · [对应源码](https://github.com/Congee55/Inkstone/releases/download/v0.2.25/Inkstone-Android-0.1.15-Source.zip)。0.1.14 与 0.1.13 的正式用户可直接覆盖安装，**不要卸载**。更早的独立包名请按[迁移指南](android/MIGRATION.md)备份导入。
 
 <details>
 <summary>在 Windows 上从源码构建</summary>

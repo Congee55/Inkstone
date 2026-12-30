@@ -147,17 +147,17 @@ func TestAssetPickerLimits(t *testing.T) {
 	if r := gatherAssets("attachment", []string{file}); r.State != "ready" || len(r.Files) != 1 || r.Files[0].Size != 0 {
 		t.Fatal("empty file should be accepted")
 	}
-	if err := os.Truncate(file, assetImageLimit+1); err != nil {
-		t.Fatal(err)
-	}
-	for _, kind := range []string{"image", "attachment"} {
+	for kind, limit := range map[string]int64{"image": assetImageLimit, "attachment": assetFileLimit} {
+		if err := os.Truncate(file, limit+1); err != nil {
+			t.Fatal(err)
+		}
 		for _, paths := range [][]string{{dir}, {file}, {file + ".missing"}, make([]string, 11)} {
 			if r := gatherAssets(kind, paths); r.State != "error" || len(r.Files) != 0 {
 				t.Error("invalid file result", r.State)
 			}
 		}
 	}
-	if err := os.Truncate(file, 7<<20); err != nil {
+	if err := os.Truncate(file, assetBatchLimit/3+1); err != nil {
 		t.Fatal(err)
 	}
 	if r := gatherAssets("attachment", []string{file, file, file}); r.State != "error" || len(r.Files) != 0 {

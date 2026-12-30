@@ -212,7 +212,10 @@ func (s *vaultStore) l30attempt(now time.Time, force bool) (r archiveReceipt, er
 	}
 	changed := n != l.Pending
 	l.Pending = n
-	if !force && !dirty && l.Failures == 0 {
+	// A note fingerprint does not cover external deletion or damage to its attachments.
+	// Audit at most once per configured period, without creating another unchanged point.
+	auditDue := l.LastTry <= 0 || nowms < l.LastTry || nowms-l.LastTry >= int64(time.Duration(p.Hours)*time.Hour/time.Millisecond)
+	if !force && !dirty && l.Failures == 0 && !auditDue {
 		if changed || priorFirst != l.First {
 			return r, l30save(file, l)
 		}
@@ -227,6 +230,7 @@ func (s *vaultStore) l30attempt(now time.Time, force bool) (r archiveReceipt, er
 	}
 	var disk map[string]string
 	var mh string
+	previousID := l.Snapshot
 	r, disk, mh, err = s.l30snapshot(p, now)
 	if err != nil {
 		return r, fail(err)
@@ -253,6 +257,10 @@ func (s *vaultStore) l30attempt(now time.Time, force bool) (r archiveReceipt, er
 	} else if n2 > 0 || m2 {
 		l.First = nowms
 		l.Pending = n2
+	}
+	if !force && !dirty && r.SnapshotID == previousID {
+		// A verified existing point is not a newly created user-visible backup.
+		r = archiveReceipt{}
 	}
 	return r, l30save(file, l)
 }

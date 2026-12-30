@@ -340,7 +340,14 @@ func execute(ctx context.Context, root string, q Request) (r Reply, err error) {
  defer func(){if released35{return};if wait:=a.RetryAfter32(err);wait>0{st.CooldownUntil32=time.Now().Add(wait).UnixMilli();err=errors.Join(err,write(path,st))}}()
  binding32:=bind32(q)
  // fast layout bypass is read-only AND includes explicit namespace election in the same batch.
- fastEligible:=binding32!=""&&binding32==st.Net32.Binding&&st.Net32.Tags!=nil&&(q.Op=="scan"||q.Op=="read")&&st.Net32.Check==cacheHash32(&st)
+ // Scope is this locked request only; neither open nor engine construction mutates the
+ // loaded checkpoint. A new request or a modified checkpoint must recompute its witness.
+ checked40, valid40 := false, false
+ verified40 := func() bool {
+     if !checked40 { checked40=true; valid40=binding32!="" && binding32==st.Net32.Binding && st.Net32.Check!="" && st.Net32.Check==cacheHash32(&st) }
+     return valid40
+ }
+ fastEligible:=st.Net32.Tags!=nil&&(q.Op=="scan"||q.Op=="read")&&verified40()
  if fastEligible&&q.Provider=="webdav"{q.layout32=st.Net32.Layout}
  if binding32!=""&&st.Net32.Binding!=""&&binding32!=st.Net32.Binding&&!setup&&!q.ReadOnly{return r,c.ErrUnconfirmed}
  defer func(){if !released35&&err!=nil&&binding32!=""&&invalidates32(err,q.Op){st.Net32=netState32{};st.Writable=false;_ = write(path,st)}}()
@@ -394,7 +401,7 @@ func execute(ctx context.Context, root string, q Request) (r Reply, err error) {
 		engine = engine.ReadOnlyView()
 	}
 	prev := &c.Snapshot{VaultID: q.Vault, Devices: st.Devices}
- if binding32!=""&&binding32==st.Net32.Binding&&st.Net32.Check!=""&&st.Net32.Check==cacheHash32(&st){prev.StrongTags35=st.Net32.Tags}
+ if verified40(){prev.StrongTags35=st.Net32.Tags}
  if q.Provider=="webdav"&&!setup&&!q.ReadOnly&&!archive&&st.Writable&&(q.Op=="put"||q.Op=="commit") {
  ctx=a.WithDAVRepair36(ctx,func(cx context.Context)error{_,e:=engine.Scan(cx,prev);return e})
  }

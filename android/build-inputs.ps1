@@ -1,4 +1,4 @@
-﻿# Rebuild the three omitted generated payloads from the preferred sources in this checkout.
+# Rebuild the three omitted generated payloads from the preferred sources in this checkout.
 [CmdletBinding()]param([Parameter(Mandatory=$true)][string]$Ndk,[Parameter(Mandatory=$true)][string]$LegacySource,[switch]$Offline)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
@@ -20,8 +20,12 @@ try{
  if($Offline){$env:GOPROXY='off'}
  $env:GOOS='android';$env:CGO_ENABLED='1'
  foreach($a in @(@('arm64','arm64-v8a','aarch64-linux-android26'),@('amd64','x86_64','x86_64-linux-android26'))){
-  $env:GOARCH=$a[0];$env:CC='"'+$cc+'" --target='+$a[2];$binDir=Join-Path $assets ('jniLibs\'+$a[1]);[void][IO.Directory]::CreateDirectory($binDir)
-  & go build -buildvcs=false -trimpath -buildmode=pie -ldflags '-s -w -extldflags=-Wl,-z,max-page-size=16384' -o (Join-Path $binDir 'libinkworker.so') ./cmd/inkworker
+  $env:GOARCH=$a[0];$cc=$cc.Replace('\','/');$llvm=(Split-Path (Split-Path $cc)).Replace('\','/');$env:CC='"'+$cc+'" --target='+$a[2]+' "--sysroot='+$llvm+'/sysroot" "-resource-dir='+$llvm+'/lib/clang/19"';$binDir=Join-Path $assets ('jniLibs\'+$a[1]);[void][IO.Directory]::CreateDirectory($binDir)
+  # Keep the non-executable Go ELF build note independent of the maintainer's absolute compiler path.
+  # The complete file (not a normalized image) must still match the reviewed SHA-256 below.
+  $buildId=$meta.goLinkBuildIds.PSObject.Properties[$a[1]].Value
+  if($buildId -cnotmatch '^[-_a-zA-Z0-9]{20}(/[-_a-zA-Z0-9]{20}){3}$'){throw 'Unrecognized Go link build identity'}
+  & go build -buildvcs=false -trimpath -buildmode=pie -ldflags "-s -w -buildid=$buildId -extldflags=-Wl,-z,max-page-size=16384" -o (Join-Path $binDir 'libinkworker.so') ./cmd/inkworker
   if($LASTEXITCODE -ne 0){throw 'Worker build failed'}
  }
 }finally{Pop-Location;foreach($k in $restore.Keys){[Environment]::SetEnvironmentVariable($k,$restore[$k],'Process')}}

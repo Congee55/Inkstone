@@ -448,11 +448,11 @@
   "270b6497c9a20d0c07ca3372fd22424c5bada8a81b12a101c48c1df8da7870ea"
  ],
  "windows/package.json": [
-  "app/package.json",
+  "renderer/seed24/package.json",
   "1d57e66694feb670fb94cd45e93c56dec7e549d80858f37082887fd3580af938"
  ],
  "windows/package-lock.json": [
-  "app/package-lock.json",
+  "renderer/seed24/package-lock.json",
   "53d40093f02531835ac12cdabd81bb7c9b64ec14b4515fcdefac34a8119ef050"
  ],
  "windows/third_party/qrcode-terminal/LICENSE": [

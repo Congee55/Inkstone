@@ -399,6 +399,13 @@ public final class MainActivity extends Activity {
         if (id.isEmpty() || id.length() > 80) return;
         String op = req.optString("op", "");
         switch (op) {
+            case "clipboardImage40":
+                if (!hasWindowFocus() || !req.has("png")) { respond(reply,id,false,"请在前台复制图片"); break; }
+                submit(id,reply,()->ClipboardImage40.copy(this,req.optString("png","")));break;
+            case "pasteOwnImage40":
+                try { respond(reply,id,true,ClipboardImage40.pasteOwn(this)); }
+                catch(RuntimeException e){respond(reply,id,false,"无法读取图片剪贴板");}
+                break;
             case "editorSelectionScope":
                 if ("editor-selection-scope".equals(id) && req.opt("active") instanceof Boolean) {
                     editorSelectionScope = req.optBoolean("active");

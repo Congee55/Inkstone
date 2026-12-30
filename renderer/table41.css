@@ -1,0 +1,13 @@
+/* Borders, not floating arrow buttons. Keep content, selection and taps off the edges unchanged. */
+.ink28-table-tools .ink28-row,.ink28-table-tools .ink28-column,.ink28-table-tools .ink28-scale,.ink28-table-tools .ink40-row-move{position:fixed;box-sizing:border-box;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;background:transparent!important;color:transparent;font-size:0!important;touch-action:none}
+.ink28-table-tools .ink28-row{height:10px;cursor:row-resize}.ink28-table-tools .ink28-column{width:10px;cursor:col-resize}
+.ink28-table-tools .ink28-scale{width:10px;height:10px;cursor:nwse-resize}
+.ink28-table-tools .ink40-row-move{width:16px;height:24px;cursor:grab}
+.ink28-table-tools .ink40-row-move:after{content:'';position:absolute;inset:5px 6px;border-radius:4px;background:var(--muted);opacity:.52}
+.ink28-table-tools :is(.ink28-row,.ink28-column,.ink28-scale):is(:hover,:focus-visible,.active)::after{content:'';position:absolute;background:var(--brand);border-radius:2px}
+.ink28-row::after{inset:4px 0}.ink28-column::after{inset:0 4px}.ink28-scale::after{inset:3px}
+.ink40-resize-edge{display:none!important}
+#editor .ProseMirror :is(td,th){position:relative}
+#editor .ProseMirror :is(td,th):not(.selectedCell)::after,#editor .ProseMirror :is(td,th):not(.selectedCell)::before{content:'';position:absolute;touch-action:none}
+#editor .ProseMirror :is(td,th):not(.selectedCell)::after{right:-2px;top:1px;bottom:1px;width:5px;cursor:col-resize}
+#editor .ProseMirror :is(td,th):not(.selectedCell)::before{bottom:-2px;left:1px;right:1px;height:5px;cursor:row-resize}

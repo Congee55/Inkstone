@@ -194,6 +194,7 @@ func l30verifyFile(path string, v archiveEntry) error {
 }
 
 type l30Proof struct {
+	hash   string
 	info   os.FileInfo
 	change int64
 }
@@ -204,7 +205,7 @@ func l30verifyCached(path string, v archiveEntry) error {
 	if e != nil {
 		return e
 	}
-	if old, ok := l30known[path]; ok && stamp != 0 && old.change == stamp && info.Size() == v.Bytes && os.SameFile(old.info, info) {
+	if old, ok := l30known[path]; ok && old.hash == v.SHA256 && stamp != 0 && old.change == stamp && info.Size() == v.Bytes && os.SameFile(old.info, info) {
 		return nil
 	}
 	if e = l30verifyFile(path, v); e != nil {
@@ -217,7 +218,7 @@ func l30verifyCached(path string, v archiveEntry) error {
 	if len(l30known) > 50000 {
 		clear(l30known)
 	}
-	l30known[path] = l30Proof{after, t}
+	l30known[path] = l30Proof{v.SHA256, after, t}
 	return nil
 }
 func (a l30Pool) put(v archiveEntry, get func() (io.ReadCloser, error)) error {
@@ -432,6 +433,12 @@ func (s *vaultStore) l30snapshot(p archivePolicy, now time.Time) (r archiveRecei
 		if strings.HasPrefix(v.Path, "attachments/") {
 			v := v
 			path := filepath.Join(root, filepath.FromSlash(v.Path))
+			// A previously verified pool object cannot attest to the current source file.
+			// Reuse only a proof bound to the same on-disk identity and change stamp.
+			// Check before allowing an identical hash to reuse a snapshot or rotate its predecessor.
+			if err = l30verifyCached(path, v); err != nil {
+				return
+			}
 			err = a.put(v, func() (io.ReadCloser, error) {
 				if e := guardFile(path, false); e != nil {
 					return nil, e

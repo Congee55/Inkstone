@@ -147,6 +147,15 @@ final class MobileSyncProjection {
         while (keys.hasNext()) {
             String k = keys.next();
             Object v = in.get(k);
+            if ("proseAlign".equals(k)||"cellVAlign".equals(k)) {
+                boolean prose="proseAlign".equals(k);
+                require(prose?("paragraph".equals(kind)||"heading".equals(kind)):("tableCell".equals(kind)||"tableHeader".equals(kind)));
+                if (!missing(v)) {
+                    require(prose?("left".equals(v)||"center".equals(v)||"right".equals(v)||"justify".equals(v)):("top".equals(v)||"middle".equals(v)||"bottom".equals(v)));
+                    out.put(k,v);
+                }
+                continue;
+            }
             if ("rowHeight".equals(k)||"tableScale".equals(k)) {
                 boolean row="rowHeight".equals(k);require(row?"tableRow".equals(kind):"table".equals(kind));
                 if (!missing(v)) {long n=integer(v);require(n>=(row?24:50)&&n<=(row?512:200));if(row||n!=100)out.put(k,n);} continue;

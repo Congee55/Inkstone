@@ -267,6 +267,12 @@ func deltaDocument(n deltaBody, sizes map[string]int64, project bool) ([]byte, [
 					return errDeltaInvalid
 				}
 				for key, value := range attrs {
+					if key == "proseAlign" || key == "cellVAlign" {
+						if !validAlignment40(kind, key, value) {
+							return errDeltaInvalid
+						}
+						continue
+					}
 					if key == "rowHeight" || key == "tableScale" {
 						if !validTableDimension(kind, key, value) {
 							return errDeltaInvalid
@@ -354,6 +360,18 @@ func deltaDocument(n deltaBody, sizes map[string]int64, project bool) ([]byte, [
 
 // Copy only changed ancestors: hashing must not rewrite a cached note, a
 // pull-preview object, a historical snapshot or the user's saved bytes.
+// Alignment is an optional presentation enum, never an arbitrary input string.
+func validAlignment40(kind, key string, value any) bool {
+	v, ok := value.(string)
+	switch key {
+	case "proseAlign":
+		return (kind == "paragraph" || kind == "heading") && (value == nil || ok && (v == "left" || v == "center" || v == "right" || v == "justify"))
+	case "cellVAlign":
+		return (kind == "tableHeader" || kind == "tableCell") && (value == nil || ok && (v == "top" || v == "middle" || v == "bottom"))
+	}
+	return false
+}
+
 func validTableDimension(kind, key string, value any) bool {
 	lo, hi := 24., 512.
 	if key == "tableScale" && kind == "table" {
