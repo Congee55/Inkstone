@@ -73,7 +73,7 @@ with tempfile.TemporaryDirectory(prefix='inkstone-render-') as tmp:
  for path,m,h in [(W,False,'3f8d9f81e47398197c2ec3556b349bb81102a9dd2561175a139e3b204a9d3103'),(A,True,'d953be42aa8157a51c08b43f6a3e2998190501c867e8682baacec6d9795f7cee')]:
   apply42(work/path,m);require(digest(work/path)==h,'shared round42 product mismatch: '+path)
  from version43 import render as version43
- version43(work/W,json.loads((repo/'app/package.json').read_bytes())['version'])
+ version43(work/W,'0.2.25')
  require(digest(work/W)=='56a7c05b8b4d42d8b673254c02c53d4509207c4fc5be6f1c1c520b0abc8e6d55','desktop release version/CSP mismatch')
  from round44 import render as review44
  for path,m,h in [(W,False,'36ab05415a1a6cef909ae5e21e1574234223f168c29009f3144ea1de52973f34'),(A,True,'1c35ea73549ec7a70aefb644951072fab17abbb2941b65029dc856ef5767b752')]:
@@ -81,6 +81,8 @@ with tempfile.TemporaryDirectory(prefix='inkstone-render-') as tmp:
  from round45 import render as review45
  for path,m,h in [(W,False,'160670f3a4e4eaf95fa30e282f708be369d2419e9b52ae4aad90d6e6533f67d8'),(A,True,'1d46e2a604f79f13ba2cd1cd0c413a5c003d55121a73dd7d90c51df828d7f9fa')]:
   review45(work/path,m);require(digest(work/path)==h,'review45 product mismatch: '+path)
+ from release46 import version as version46
+ version46(work/W,json.loads((repo/'app/package.json').read_bytes())['version'])
  print('Release desktop',digest(work/W),'Android',digest(work/A),flush=True)
  cp(work/W,repo/'app/dist/index.html');cp(base/'windows/dist/npm-bundled.json',repo/'app/dist/npm-bundled.json')
  if args.mobile_out:cp(work/A,args.mobile_out)

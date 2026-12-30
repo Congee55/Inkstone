@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/Congee55/Inkstone/releases/download/v0.2.25/Inkstone-0.2.25-Setup-x64.exe">下载 Windows 安装版</a>　·　<a href="https://github.com/Congee55/Inkstone/releases/download/v0.2.25/Inkstone-Android-0.1.15.apk">下载 Android APK</a>　·　<a href="#宣传片">观看宣传片</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#ai-智能体">AI 智能体</a>　·　<a href="#功能一览">功能一览</a>　·　<a href="#数据与隐私">数据与隐私</a></strong><br>
+  <strong><a href="https://github.com/Congee55/Inkstone/releases/download/v0.2.26/Inkstone-0.2.26-Setup-x64.exe">下载 Windows 安装版</a>　·　<a href="https://github.com/Congee55/Inkstone/releases/download/v0.2.26/Inkstone-Android-0.1.16.apk">下载 Android APK</a>　·　<a href="#宣传片">观看宣传片</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#ai-智能体">AI 智能体</a>　·　<a href="#功能一览">功能一览</a>　·　<a href="#数据与隐私">数据与隐私</a></strong><br>
   <sub>Windows 10 / 11 x64　·　离线可写　·　GPL-3.0</sub>
 </p>
 
@@ -28,17 +28,17 @@
 
 https://github.com/user-attachments/assets/20c95714-b2c7-4ebf-b7ea-4547175e9c50
 
-## Windows 0.2.25 · Android 0.1.15
+## Windows 0.2.26 · Android 0.1.16
 
-本版修复切笔记时的空白、图片拖放、表格边线调整，以及段落对齐右键菜单。正文默认段前为 0px、段后为 6px，保留自定义值；两端对齐作用于自动换行的非末行。已落盘的编辑会较早触发同步，连续输入仍合并，不降低服务端版本与内容核验。本机增量备份在到期时会核对附件，源文件不完整时不会把异常标为已覆盖。
+本版减少网络交互，而不是缩短超时或跳过校验：WebDAV 在同一轮检查中直接读已枚举的不可变清单代次；仅查看已有库时不再重复扫描；WebDAV / S3 上传单个原件时不重复验证同一入口。常规删除、移除少量附件引用与空目录在具备可恢复历史时可自动处理，批量或冲突仍须确认。开关位于「设备与连接选项」。
 
-Windows 0.2.24 打开更新检查后可收到 0.2.25 提醒。本次没有可信 Windows 发布者签名，**提醒不等于自动安装**：先备份，在所有会话退出砚记（含托盘），从本页手动覆盖安装；不用卸载、删除设置或断开同步。
+Windows 0.2.25 可查看新版本提醒。**提醒不等于自动安装**：先备份，在所有会话退出砚记（含托盘），再手动覆盖安装，不必卸载。正文全选后在选区内右击保留选区；代码块换行是本机显示设置，统一即时生效，不改变笔记或触发同步。
 
 打开 **设置 → 同步与备份 → 多端同步**。旧版定时及启动同步在新引擎运行前停止，加密设置留存在本机；不会清空笔记、旧凭据或已授权的新版连接。已有新版连接仍按原先的恢复、暂停和确认设置运行。如果从未连接新版，**未连接不等于丢失数据**：先核对本机内容，再加入其他设备已有的新版库，或在独立的新位置创建。旧增量清单不是新版库，不会被直接导入或覆盖。接管若遇磁盘或权限错误，可在本页重试；本机备份与同步分开。
 
 核对正文时，Windows 一次只向原生同步服务读取一项。设置会显示本轮正文进度；待处理数未定不代表没有差异。远端长时间没有返回时，本轮会结束并保留已核实的数据。可暂停或在服务恢复后重试，不需要断开连接、清库或去掉校验。未经确认的写入不会自动重发。
 
-桌面端把笔记记录与目录分开统计。“笔记记录”还包括回收站、本机没有的远端笔记和须保留的删除记录，并非侧栏在用篇数。若写入停在最后一条，展开「查看脱敏诊断」即可复制阶段、原因代码和计数，不含正文、标题、库编号、连接地址或凭据。看到“暂存正文失败”时先按原因处理；若“发布并回读设备清单”未确认，本机会暂停自动任务，重开后仍暂停。服务恢复后在同一处点「继续同步」：先重新核对，不要删库或反复上传。
+桌面端把笔记记录与目录分开统计。“笔记记录”还包括回收站、本机没有的远端笔记和须保留的删除记录，并非侧栏在用篇数。若写入停在最后一条，展开「查看脱敏诊断」即可复制阶段、原因代码和计数，不含正文、标题、库编号、连接地址或凭据。看到“暂存正文失败”时先按原因处理；若设备清单写入的响应中断，先用只读核验确认结果，不会盲目重传；仍无法确认时，本机会暂停自动任务，重开后仍暂停。服务恢复后在同一处点「继续同步」：先重新核对，不要删库或反复上传。
 
 同一篇笔记只因尾部的无格式空白或内部块标识不同，不再反复产生冲突副本。原文、附件和真正的格式差异仍保留。已有副本不会自动删除。[完整更新记录](CHANGELOG.md)。
 
@@ -46,7 +46,7 @@ Windows 0.2.24 打开更新检查后可收到 0.2.25 提醒。本次没有可信
 
 ## 快速开始
 
-**[安装版 EXE](https://github.com/Congee55/Inkstone/releases/download/v0.2.25/Inkstone-0.2.25-Setup-x64.exe)** · **[便携版 ZIP](https://github.com/Congee55/Inkstone/releases/download/v0.2.25/Inkstone-0.2.25-Windows-x64.zip)** · [SHA-256](https://github.com/Congee55/Inkstone/releases/download/v0.2.25/Inkstone-0.2.25-SHA256SUMS.txt) · [对应源码 ZIP](https://github.com/Congee55/Inkstone/releases/download/v0.2.25/Inkstone-0.2.25-Source.zip) · [其他发布文件](https://github.com/Congee55/Inkstone/releases/tag/v0.2.25)
+**[安装版 EXE](https://github.com/Congee55/Inkstone/releases/download/v0.2.26/Inkstone-0.2.26-Setup-x64.exe)** · **[便携版 ZIP](https://github.com/Congee55/Inkstone/releases/download/v0.2.26/Inkstone-0.2.26-Windows-x64.zip)** · [SHA-256](https://github.com/Congee55/Inkstone/releases/download/v0.2.26/Inkstone-0.2.26-SHA256SUMS.txt) · [对应源码 ZIP](https://github.com/Congee55/Inkstone/releases/download/v0.2.26/Inkstone-0.2.26-Source.zip) · [其他发布文件](https://github.com/Congee55/Inkstone/releases/tag/v0.2.26)
 
 1. 在 Windows 10 / 11 x64 上运行安装版，或完整解压便携版后打开 `Inkstone.exe`。需安装 Microsoft Edge WebView2 Runtime。
 2. 打开砚记，用一个空的本机笔记库开始试写。不需要账号，也不用先配置 AI。
@@ -56,7 +56,7 @@ Windows 0.2.24 打开更新检查后可收到 0.2.25 提醒。本次没有可信
 
 本次 Windows 发布包未签名，Windows 可能提示未知发布者。请从此仓库下载并核对 SHA-256。
 
-**Android 0.1.15（code 16）**：[下载原签名 APK](https://github.com/Congee55/Inkstone/releases/download/v0.2.25/Inkstone-Android-0.1.15.apk) · [SHA-256](https://github.com/Congee55/Inkstone/releases/download/v0.2.25/Inkstone-Android-0.1.15-SHA256SUMS.txt) · [对应源码](https://github.com/Congee55/Inkstone/releases/download/v0.2.25/Inkstone-Android-0.1.15-Source.zip)。0.1.14 与 0.1.13 的正式用户可直接覆盖安装，**不要卸载**。更早的独立包名请按[迁移指南](android/MIGRATION.md)备份导入。
+**Android 0.1.16（code 17）**：[下载原签名 APK](https://github.com/Congee55/Inkstone/releases/download/v0.2.26/Inkstone-Android-0.1.16.apk) · [SHA-256](https://github.com/Congee55/Inkstone/releases/download/v0.2.26/Inkstone-Android-0.1.16-SHA256SUMS.txt) · [对应源码](https://github.com/Congee55/Inkstone/releases/download/v0.2.26/Inkstone-Android-0.1.16-Source.zip)。0.1.15、0.1.14 与 0.1.13 的正式用户可直接覆盖安装，**不要卸载**。更早的独立包名请按[迁移指南](android/MIGRATION.md)备份导入。
 
 <details>
 <summary>在 Windows 上从源码构建</summary>

@@ -3,11 +3,11 @@
   "signedOriginalTag": "android-v0.1.13",
   "generatedInputs": {
     "app/src/main/assets/index.html": "1d46e2a604f79f13ba2cd1cd0c413a5c003d55121a73dd7d90c51df828d7f9fa",
-    "app/src/main/jniLibs/arm64-v8a/libinkworker.so": "a124334c722c085dcfcb8b9a45086e8df83effe86a2ffa80fed2270da3f048ac",
-    "app/src/main/jniLibs/x86_64/libinkworker.so": "66a64e1ff738d995671eedd6649781cd6fcb81e371efacc19704c10e20e9560b"
+    "app/src/main/jniLibs/arm64-v8a/libinkworker.so": "41bbc65b4ea068352b0d5d63316bc3a145d47aed1f84551a93802cd070f40c26",
+    "app/src/main/jniLibs/x86_64/libinkworker.so": "0498087c475ef320ca1dc05e236a515a1620f42ce82818dbdb4362acaee9eb22"
   },
   "goLinkBuildIds": {
-    "arm64-v8a": "4OKQylAMnDJv8LzA1Zce/aqV8M74y9JzJctfZ3A3z/TiMCW1CJBnykYaa3qS8S/uDv6GkPgTLoL8ZF0LSc7",
-    "x86_64": "rVYgQD45b53qMbmt8qLW/BsO_AkA93GIVUwWzcz1M/Q1_eI6acePmY21Gv-tXJ/jPY34SDgHPLOIRG2Ffjv"
+    "arm64-v8a": "_bf89lAjS-1dJ_UiMU9R/GZHBqmSV9uynfEJatyBS/SdQys8yEBD4Y8TBvcD5s/TgumW6MxFt2KQipxQZ0O",
+    "x86_64": "Rzuhxd_xP8I_p1E-MJZp/xdXAe8uRpVe6YIlGx28o/gFVKNohNnqLOISGXfwhf/ynMLOw3Hw8VDqwF5CGKl"
   }
 }

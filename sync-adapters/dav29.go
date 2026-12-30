@@ -196,15 +196,27 @@ func (s *davSlots) read32(ctx context.Context,phys string,tag *string)([]byte,er
 	}
 	return data, nil
 }
+// Each scope belongs to one synchronous devices/ listing and its subsequent
+// bounded readers only. They read the exact bytes of the listed immutable
+// generation; no weak XML ETag is treated as content or a write validator.
+type davReadPass46 struct { owner *davSlots; listed map[string]uint64 }
+type davReadPassKey46 struct{}
+func ScanContext46(ctx context.Context, raw c.Backend) context.Context {
+ if s,ok:=raw.(*davSlots);ok {return context.WithValue(ctx,davReadPassKey46{},&davReadPass46{s,map[string]uint64{}})}
+ return ctx
+}
 func (s *davSlots) Get(ctx context.Context, k string) (io.ReadCloser, c.ObjectInfo, error) {
 	var z c.ObjectInfo
 	if !validKey(k) {
 		return nil, z, c.ErrIntegrity
 	}
-	n, e := s.generation(ctx, k, false)
-	if e != nil {
-		return nil, z, e
-	}
+	var n uint64
+ if pass,_:=ctx.Value(davReadPassKey46{}).(*davReadPass46);pass!=nil&&pass.owner==s {n=pass.listed[k]}
+ if n==0 {
+  var e error
+  n,e=s.generation(ctx,k,false)
+  if e!=nil{return nil,z,e}
+ }
 	if n == 0 {
 		if k == "meta/vault.json" && s.PendingDevicePublications() > 0 {
 			return nil, z, ErrDAVClaim
@@ -266,7 +278,9 @@ func (s *davSlots) List(ctx context.Context, prefix string) ([]string, error) {
 			if er != nil {
 				return nil, er
 			}
-			if s.observe(k, list, n) && n == 0 && k == "meta/vault.json" {
+			pending:=s.observe(k,list,n)
+   if pass,_:=ctx.Value(davReadPassKey46{}).(*davReadPass46); pass!=nil&&pass.owner==s&&prefix=="devices/"&&seenGen&&!pending&&strings.HasPrefix(k,"devices/"){pass.listed[k]=n}
+   if pending && n == 0 && k == "meta/vault.json" {
 				return nil, ErrDAVClaim
 			}
 		}

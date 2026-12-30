@@ -115,6 +115,7 @@ func invalidates32(e error, op string) bool {
 
 // Distinguish listing hints from the exact raw tag read for a decrypted body.
 // DAV slots deliberately decline: a generation plus reservation proof is needed.
+func(w *witness32) ScanContext46(ctx context.Context) context.Context {return a.ScanContext46(ctx,w.raw)}
 func(w *witness32) DeviceList35(ctx context.Context)([]string,map[string]string,error){
  if v,ok:=w.raw.(interface{DeviceList35(context.Context)([]string,map[string]string,error)});ok{return v.DeviceList35(ctx)}
  keys,e:=w.Backend.List(ctx,"devices/");return keys,nil,e

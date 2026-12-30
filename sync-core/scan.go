@@ -23,6 +23,9 @@ func (e *Engine) scan(ctx context.Context, previous *Snapshot) (*Snapshot, strin
 	if previous != nil && previous.VaultID != e.vault {
 		return nil, "", ErrVaultMismatch
 	}
+	// A scan may pin immutable generation names from its own enumeration.
+	// No proof escapes this read pass into publication, receipts or another scan.
+	if p,ok:=e.backend.(interface{ ScanContext46(context.Context) context.Context });ok { ctx=p.ScanContext46(ctx) }
 	var keys []string
 	var listed map[string]string
 	var err error

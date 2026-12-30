@@ -536,15 +536,13 @@ func execute(ctx context.Context, root string, q Request) (r Reply, err error) {
 		if q.Ref.Size < 0 || q.Ref.Size > PartSize {
 			return r, c.ErrIntegrity
 		}
-		if err = engine.CheckVault(ctx); err != nil {
-			return
-		}
 		if q.Op == "put" {
 			if int64(len(q.Data)) != q.Ref.Size || sum(q.Data) != q.Ref.SHA256 {
 				return r, c.ErrIntegrity
 			}
-			return r, engine.Stage(ctx, q.Ref, source(q.Data))
+			return r, engine.Stage(ctx, q.Ref, source(q.Data)) // Stage verifies the live vault itself.
 		}
+		if err=engine.CheckVault(ctx);err!=nil{return}
 		var buf bytes.Buffer
 		err = engine.WriteVerified(ctx, &buf, q.Ref)
 		if q.Op == "has" && errors.Is(err, c.ErrNotFound) {
@@ -561,9 +559,19 @@ func execute(ctx context.Context, root string, q Request) (r Reply, err error) {
 		reader = engine.ReadOnlyView()
 	}
 	var s *c.Snapshot
- if r.CapabilityCached32{s=joined32}
+ // A read-only join performs no publication probe between these two points.
+ if r.CapabilityCached32 || q.Op=="join" && q.ReadOnly {s=joined32}
  cleanCommit33:=!q.ReadOnly&&q.Op=="commit"&&(q.Provider=="webdav"||q.Provider=="s3")&&(q.Body==nil||len(q.Body.Files)==0)
  if cleanCommit33{s=prev}
+ // Attachment commits: use only authenticated local parent memberships to
+ // avoid enumerating devices twice. Body.check36 reads immutable objects,
+ // never mutates the remote. The guarded commit still scans from this prior
+ // checkpoint and validates every original before CAS and readback.
+ if !cleanCommit33 && q.Op=="commit" && !q.ReadOnly && (q.Provider=="webdav"||q.Provider=="s3") && verified40() {
+  if err=engine.CheckVault(ctx);err!=nil{return r,err}
+  prior,e:=c.RestoreObserved32(q.Vault,st.Devices);if e!=nil{return r,e}
+  prior.StrongTags35=prev.StrongTags35;s=prior
+ }
  if fastEligible {
  var same bool
  if st.Net32.SyncSupported&&st.Net32.SyncToken!=""{d,er:=a.SyncReport32(ctx,plain,st.Net32.SyncToken,"");if er!=nil{return r,er};same=d.Empty&&d.Token==st.Net32.SyncToken;tokenBefore32=d.Token}
